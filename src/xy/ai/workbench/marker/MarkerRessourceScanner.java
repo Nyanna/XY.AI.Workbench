@@ -3,8 +3,6 @@ package xy.ai.workbench.marker;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.eclipse.core.filebuffers.FileBuffers;
@@ -24,9 +22,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.jface.text.BadLocationException;
-import org.eclipse.jface.text.DocumentEvent;
 import org.eclipse.jface.text.IDocument;
-import org.eclipse.jface.text.IDocumentListener;
 import org.eclipse.jface.text.ITextSelection;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.swt.widgets.Display;
@@ -34,11 +30,7 @@ import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IEditorReference;
 import org.eclipse.ui.IFileEditorInput;
-import org.eclipse.ui.IPartListener2;
-import org.eclipse.ui.IWindowListener;
 import org.eclipse.ui.IWorkbenchPage;
-import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.texteditor.ITextEditor;
@@ -169,7 +161,7 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
           doc.replace(range[0], range[1], ans.answer);
           replaced[0] = true;
           if (autoFollow)
-            moveCursorToLastLineStart(editor, doc);
+            moveCursorToDocumentEnd(editor, doc);
         } catch (BadLocationException e) {
           LOG.error(e.getMessage(), e);
         }
@@ -262,7 +254,7 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
       doc.replace(range[0], range[1], ans.answer);
       editor.doSave(new NullProgressMonitor());
       if (autoFollow)
-        moveCursorToLastLineStart(editor, doc);
+        moveCursorToDocumentEnd(editor, doc);
       return true;
     } catch (BadLocationException e) {
       LOG.error(e.getMessage(), e);
@@ -314,139 +306,14 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
     }
   }
 
-  /**
-   * Holds, per doc, the auto-follow {@link IDocumentListener} together with the
-   * editor it was registered for, so it can be located/removed again when the
-   * editor closes.
-   */
-  private static final class AutoFollowState {
-    final ITextEditor editor;
-    final IDocumentListener listener;
-
-    AutoFollowState(ITextEditor editor, IDocumentListener listener) {
-      this.editor = editor;
-      this.listener = listener;
-    }
-  }
-  /**
-   * Auto-follow listeners currently registered, keyed by doc. Only ever accessed
-   * on the UI thread.
-   */
-  private final Map<IDocument, AutoFollowState> autoFollowListeners = new HashMap<>();
-  private boolean partCloseCleanupRegistered = false;
-
-  /**
-   * Moves the cursor to the end of the doc (start of the last line, i.e. an empty
-   * selection at the doc's end) and, as long as auto-follow stays applicable,
-   * keeps it there for every future change of the doc. A one-shot retry with a
-   * fixed delay cannot work reliably here: further, independent edits (e.g. from
-   * other pending AI answers) can arrive at any time after a move has already
-   * been verified as successful, moving the "end of doc" target again. Reacting
-   * to every {@link DocumentEvent} instead removes the race entirely, since each
-   * change immediately re-evaluates and re-applies the cursor position.
-   */
-  private void moveCursorToLastLineStart(ITextEditor editor, IDocument doc) {
-    tryMoveCursorToLastLineStart(editor, doc);
-    ensureAutoFollowListener(editor, doc);
-  }
-
-  private void ensureAutoFollowListener(ITextEditor editor, IDocument doc) {
-    if (autoFollowListeners.containsKey(doc))
-      return;
-    IDocumentListener listener = new IDocumentListener() {
-      private boolean follow;
-
-      @Override
-      public void documentAboutToBeChanged(DocumentEvent event) {
-        // Edits inside the last line (e.g. user typing) must not move the cursor.
-        follow = event.getOffset() + event.getLength() >= doc.getLength() && isAutoFollowModeEnabled() && shouldAutoFollow(editor, doc);
-      }
-
-      @Override
-      public void documentChanged(DocumentEvent event) {
-        if (follow) {
-          follow = false;
-          tryMoveCursorToLastLineStart(editor, doc);
-        }
-      }
-    };
-    doc.addDocumentListener(listener);
-    autoFollowListeners.put(doc, new AutoFollowState(editor, listener));
-    ensurePartCloseCleanupRegistered();
-  }
-
-  private void ensurePartCloseCleanupRegistered() {
-    if (partCloseCleanupRegistered)
-      return;
-    partCloseCleanupRegistered = true;
-    IPartListener2 cleanupListener = new IPartListener2() {
-
-      @Override
-      public void partClosed(IWorkbenchPartReference partRef) {
-        ITextEditor editor = unwrapTextEditor(partRef.getPart(false));
-        if (editor != null)
-          removeAutoFollowListenerFor(editor);
-      }
-    };
-    for (IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) window.getPartService().addPartListener(cleanupListener);
-    PlatformUI.getWorkbench().addWindowListener(new IWindowListener() {
-
-      @Override
-      public void windowOpened(IWorkbenchWindow window) {
-        window.getPartService().addPartListener(cleanupListener);
-      }
-
-      @Override
-      public void windowClosed(IWorkbenchWindow window) {
-        // nothing to do
-      }
-
-      @Override
-      public void windowActivated(IWorkbenchWindow window) {
-        // nothing to do
-      }
-
-      @Override
-      public void windowDeactivated(IWorkbenchWindow window) {
-        // nothing to do
-      }
-    });
-  }
-
-  private ITextEditor unwrapTextEditor(IWorkbenchPart part) {
-    if (part instanceof AISessionEditor)
-      part = ((AISessionEditor) part).getEditor();
-    return part instanceof ITextEditor ? (ITextEditor) part : null;
-  }
-
-  private void removeAutoFollowListenerFor(ITextEditor editor) {
-    autoFollowListeners.entrySet().removeIf(e -> {
-      if (e.getValue().editor != editor)
-        return false;
-      e.getKey().removeDocumentListener(e.getValue().listener);
-      return true;
-    });
-  }
-
-  /**
-   * Attempts to place the cursor at the end of the doc and verifies that the
-   * editor's selection actually reflects the requested position afterwards.
-   *
-   * @return {@code true} when the move could be verified to have succeeded.
-   */
-  private boolean tryMoveCursorToLastLineStart(ITextEditor editor, IDocument doc) {
+  private void moveCursorToDocumentEnd(ITextEditor editor, IDocument doc) {
     try {
       int targetOffset = doc.getLength();
+      // A direct reveal may not scroll after replacement if the caret is already at EOF.
       editor.selectAndReveal(0, 0);
       editor.selectAndReveal(targetOffset, 0);
-      ISelection selection = editor.getSelectionProvider().getSelection();
-      if (!(selection instanceof ITextSelection))
-        return false;
-      ITextSelection tsel = (ITextSelection) selection;
-      return tsel.getOffset() == targetOffset && tsel.getLength() == 0;
-    } catch (Exception e) {
+    } catch (RuntimeException e) {
       LOG.error(e.getMessage(), e);
-      return false;
     }
   }
 
