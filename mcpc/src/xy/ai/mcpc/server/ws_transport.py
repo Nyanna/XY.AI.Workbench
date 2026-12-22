@@ -55,7 +55,7 @@ from xy.ai.mcpc.server.json_codec import JsonCodec
 from xy.ai.mcpc.server.jsonrpc import JsonRpcRequest, MessageKind
 from xy.ai.mcpc.utils.logging_utils import EVENT, IN, OUT
 from xy.ai.mcpc.server.session import Session, is_valid_uuid
-from xy.ai.mcpc.server.http_transport import apply_ccprofile_header, apply_tools_header, is_origin_allowed
+from xy.ai.mcpc.server.http_transport import apply_allow_header, apply_ccprofile_header, apply_tools_header, is_origin_allowed
 try:
     from websockets.asyncio.server import Server as _WsServer
     from websockets.asyncio.server import ServerConnection
@@ -187,6 +187,10 @@ class WebSocketMcpServer:
         session.touch()
         apply_tools_header(self.config, self.comm_log, session_id, session, headers.get(self.config.tools_header))
         apply_ccprofile_header(self.comm_log, session_id, session, headers.get(self.config.ccprofile_header))
+        allow_raw = headers.get(self.config.allow_header)
+        if not allow_raw:
+            allow_raw = (query.get(self.config.allow_header) or query.get('allow') or [None])[0]
+        apply_allow_header(self.comm_log, session_id, session, allow_raw)
         self.comm_log.log(session_id, EVENT, {'event': 'session.ws_connected'})
         try:
             async for raw in connection:

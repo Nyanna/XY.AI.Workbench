@@ -78,7 +78,7 @@ def _request_fields(item: RagItem) -> dict[str, Any]:
             request[key] = value
     return request
 
-def _visible_result_path(root: Path, value: Any) -> bool:
+def _visible_result_path(root: Path, value: Any, extra_rules: list[str] | tuple[str, ...] | None=None) -> bool:
     if not isinstance(value, str) or not value:
         return False
     relative = Path(value)
@@ -89,15 +89,18 @@ def _visible_result_path(root: Path, value: Any) -> bool:
         resolved = path.resolve()
     except (OSError, RuntimeError, ValueError):
         return False
-    return resolved.is_relative_to(root) and is_allowed(path) and (resolved == path or is_allowed(resolved))
+    return resolved.is_relative_to(root) and is_allowed(
+        path, extra_rules) and (
+            resolved == path or is_allowed(
+                resolved, extra_rules))
 
-def _visible_results(root: Path, results: list[Any]) -> list[dict[str, Any]]:
+def _visible_results(root: Path, results: list[Any], extra_rules: list[str] | tuple[str, ...] | None=None) -> list[dict[str, Any]]:
     visible = []
     for result in results:
         if not isinstance(result, dict):
             continue
         paths = [result[key] for key in ('File', 'Directory') if key in result]
-        if not paths or not all((_visible_result_path(root, path) for path in paths)):
+        if not paths or not all((_visible_result_path(root, path, extra_rules) for path in paths)):
             continue
         '# Comma-joined child names are ambiguous and may include hidden paths.'
         entry = {
@@ -146,7 +149,7 @@ def _group_match_lines(root: Path, result: dict[str, Any], *, with_lines: bool) 
         del grouped['Lines']
     return grouped
 
-def _search_one(item: RagItem, *, with_nodes: bool, with_lines: bool) -> RagResult:
+def _search_one(item: RagItem, *, with_nodes: bool, with_lines: bool, extra_rules: list[str] | tuple[str, ...] | None=None) -> RagResult:
     from xy.ai.mcpc.tools.rag.openapi.QueryClientImpl import QueryClientImpl
     from xy.ai.mcpc.tools.rag.openapi.request.query.post.json.QueryRequest import QueryRequest
     try:
@@ -187,12 +190,12 @@ def _search_one(item: RagItem, *, with_nodes: bool, with_lines: bool) -> RagResu
         elif layer.get('aborted'):
             warnings.append(f'{layer_id} stopped before completing the search.')
     root = Path(request_fields['root'])
-    visible = _visible_results(root, results)
+    visible = _visible_results(root, results, extra_rules)
     if with_nodes:
         visible = [_group_match_lines(root, result, with_lines=with_lines) for result in visible]
     return RagResult(item=item, results=visible, layers=layers if item.diagnostics else None, warnings=tuple(warnings))
 
-def rag(items: list[RagItem], *, with_nodes: bool=False, with_lines: bool=False) -> RagBatchResult:
+def rag(items: list[RagItem], *, with_nodes: bool=False, with_lines: bool=False, extra_rules: list[str] | tuple[str, ...] | None=None) -> RagBatchResult:
     """Search projects lexically, semantically, or both. Limits apply per layer and item.
 
     Set ``with_nodes`` to group match lines by AST node ID and ``with_lines`` to
@@ -205,7 +208,7 @@ def rag(items: list[RagItem], *, with_nodes: bool=False, with_lines: bool=False)
     errors: list[RagItemError] = []
     for item in items:
         try:
-            results.append(_search_one(item, with_nodes=with_nodes, with_lines=with_lines))
+            results.append(_search_one(item, with_nodes=with_nodes, with_lines=with_lines, extra_rules=extra_rules))
         except RagError as exc:
             errors.append(RagItemError(item=item, error=str(exc)))
     return RagBatchResult(results=results, errors=errors)
@@ -257,7 +260,7 @@ class RagTool(ToolDefinition):
             return rag(
                 items, with_nodes=ctx.has_feature(
                     ToolFeature.INPUT_ASTID), with_lines=ctx.has_feature(
-                        ToolFeature.INPUT_LINENO))
+                        ToolFeature.INPUT_LINENO), extra_rules=ctx.session.extra_allow)
         return handle_batch_tool(ctx, lambda item: RagItem(**item), run, RagError)
 
 def register_rag_tool(registry: ToolRegistry, functions: FunctionRegistry) -> None:

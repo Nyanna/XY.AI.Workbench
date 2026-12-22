@@ -244,7 +244,7 @@ def _file_selected(name: str, include: list[str], exclude: list[str]) -> bool:
         return False
     return not include or any((fnmatch.fnmatchcase(name, glob) for glob in include))
 
-def _candidate_files(paths: list[Path], dir_masks: _DirMasks, file_include: list[str], file_exclude: list[str]) -> list[Path]:
+def _candidate_files(paths: list[Path], dir_masks: _DirMasks, file_include: list[str], file_exclude: list[str], extra_rules: list[str] | tuple[str, ...] | None=None) -> list[Path]:
     """Visible regular files at or below ``paths`` (a file path stands for itself), in a stable order.
 
     Explicitly excluded directories and directories pruned by ``dir_masks`` are not entered, so large
@@ -253,13 +253,13 @@ def _candidate_files(paths: list[Path], dir_masks: _DirMasks, file_include: list
     found: dict[Path, None] = {}
 
     def consider(file: Path) -> None:
-        if _file_selected(file.name, file_include, file_exclude) and dir_masks.selects(file) and is_allowed(file):
+        if _file_selected(file.name, file_include, file_exclude) and dir_masks.selects(file) and is_allowed(file, extra_rules):
             found.setdefault(file, None)
     for path in paths:
         if path.is_file():
             consider(path)
             continue
-        if is_excluded(path) or dir_masks.prunes(path):
+        if is_excluded(path, extra_rules) or dir_masks.prunes(path):
             continue
         stack = [path]
         while stack:
@@ -274,7 +274,7 @@ def _candidate_files(paths: list[Path], dir_masks: _DirMasks, file_include: list
                 try:
                     if entry.is_dir(follow_symlinks=False):
                         sub = Path(entry.path)
-                        if not is_excluded(sub) and (not dir_masks.prunes(sub)):
+                        if not is_excluded(sub, extra_rules) and (not dir_masks.prunes(sub)):
                             subdirs.append(sub)
                     elif entry.is_file(follow_symlinks=False):
                         consider(Path(entry.path))
@@ -299,7 +299,7 @@ def _arg_chunks(files: list[Path]) -> list[list[str]]:
         chunks.append(chunk)
     return chunks
 
-def _run_search(directory: list[str], pattern: str, *, file_exclude_mask: list[str] | None=None, file_include_mask: list[str] | None=None, dir_exclude_mask: list[str] | None=None, dir_include_mask: list[str] | None=None) -> ProcessResult:
+def _run_search(directory: list[str], pattern: str, *, file_exclude_mask: list[str] | None=None, file_include_mask: list[str] | None=None, dir_exclude_mask: list[str] | None=None, dir_include_mask: list[str] | None=None, extra_rules: list[str] | tuple[str, ...] | None=None) -> ProcessResult:
     """Recursively search one or more directories for ``pattern`` (extended regexp).
 
     Files are collected first (see :func:`_candidate_files`) and then handed to grep, so ignored
@@ -313,6 +313,7 @@ def _run_search(directory: list[str], pattern: str, *, file_exclude_mask: list[s
         file_include_mask: Globs on the file base name (grep --include semantics); if given, only files whose base name matches one are searched.
         dir_exclude_mask: Gitignore-style glob masks; files whose absolute directory path matches one are skipped.
         dir_include_mask: Gitignore-style glob masks; if given, only files whose absolute directory path matches one are searched.
+        extra_rules: Additional ``.mcpcignore`` allow lines for this call.
 
     Returns:
         A ProcessResult with:
@@ -344,7 +345,8 @@ def _run_search(directory: list[str], pattern: str, *, file_exclude_mask: list[s
             dir_exclude_mask,
             dir_include_mask),
         _as_list(file_include_mask),
-        _as_list(file_exclude_mask))
+        _as_list(file_exclude_mask),
+        extra_rules)
     cmd = [
         'grep',
         '--with-filename',
@@ -371,7 +373,7 @@ def _run_search(directory: list[str], pattern: str, *, file_exclude_mask: list[s
     stdout = re.sub(f'^(?:{prefix_pattern})', '', stdout, flags=re.MULTILINE)
     return ProcessResult(exit_code=exit_code, stdout=stdout, stderr=stderr)
 
-def _search_one(item: SearchItem) -> SearchResult:
+def _search_one(item: SearchItem, extra_rules: list[str] | tuple[str, ...] | None=None) -> SearchResult:
     if not 1 <= item.limit <= _MAX_LIMIT:
         raise SearchError(f'limit must be between 1 and {_MAX_LIMIT}.')
     result = _run_search(
@@ -380,7 +382,8 @@ def _search_one(item: SearchItem) -> SearchResult:
         file_exclude_mask=item.file_exclude_mask,
         file_include_mask=item.file_include_mask,
         dir_exclude_mask=item.dir_exclude_mask,
-        dir_include_mask=item.dir_include_mask)
+        dir_include_mask=item.dir_include_mask,
+        extra_rules=extra_rules)
     if result.exit_code >= 2:
         raise SearchError(f'search failed (exit code {result.exit_code}): {result.stderr}')
     matches = _parse_search_stdout(result.stdout)
@@ -431,13 +434,14 @@ def _resolve_nodes(match: SearchMatch, roots: list[str]) -> SearchMatch:
         nodes=nodes,
         hidden=match.hidden)
 
-def search(items: list[SearchItem], *, with_nodes: bool=False) -> SearchBatchResult:
+def search(items: list[SearchItem], *, with_nodes: bool=False, extra_rules: list[str] | tuple[str, ...] | None=None) -> SearchBatchResult:
     """Run one or more independent searches. Limits apply per item, not per batch.
 
     Args:
         items: Searches to run. Must be non-empty.
         with_nodes: If true, items with a location intent resolve matched lines to AST node ids
             (see :class:`SearchMatch`).
+        extra_rules: Additional ``.mcpcignore`` allow lines for this call.
 
     Returns:
         SearchBatchResult: one result per successful search, one error per failed search.
@@ -453,7 +457,7 @@ def search(items: list[SearchItem], *, with_nodes: bool=False) -> SearchBatchRes
         try:
             effective = item.intent if item.intent is not None else _DEFAULT_INTENT
             _check_intent(effective)
-            result = _search_one(item)
+            result = _search_one(item, extra_rules)
             if effective in _INTENTS_WITH_LOCATION and with_nodes:
                 result = replace(result, matches=[_resolve_nodes(m, item.directory) for m in result.matches])
             results.append(result)
@@ -565,7 +569,7 @@ class SearchTool(ToolDefinition):
             results: list[SearchResult] = []
             errors: list[SearchItemError] = []
             for item in items:
-                batch = search([item], with_nodes=with_nodes)
+                batch = search([item], with_nodes=with_nodes, extra_rules=ctx.session.extra_allow)
                 effective = item.intent if item.intent is not None else _DEFAULT_INTENT
                 for r in batch.results:
                     intents[id(r)] = effective

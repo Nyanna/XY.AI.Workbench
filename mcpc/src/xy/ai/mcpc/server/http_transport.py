@@ -78,6 +78,15 @@ def apply_ccprofile_header(comm_log, session_id: str, session, raw: str | None) 
         session.cc_profile = raw
         comm_log.log(session_id, EVENT, {'event': 'session.cc_profile', 'cc_profile': raw})
 
+def apply_allow_header(comm_log, session_id: str, session, raw: str | None) -> None:
+    """Reconcile *session*'s additional ignore allow lines with an ``X-MCPC-ALLOW`` value."""
+    if raw is None:
+        return
+    lines = tuple((part.strip() for part in raw.split(',') if part.strip()))
+    if session.extra_allow != lines:
+        session.extra_allow = lines
+        comm_log.log(session_id, EVENT, {'event': 'session.allow', 'allow': list(lines)})
+
 def apply_control_header(comm_log, session_id: str, session, raw: str | None) -> None:
     """Reconcile *session*'s control-bypass flag with an ``X-MCPC-CONTROL`` value.
 
@@ -180,6 +189,7 @@ class StreamableHttpHandler(BaseHTTPRequestHandler):
         self._apply_tools_header(session_id, session)
         self._apply_ccprofile_header(session_id, session)
         self._apply_control_header(session_id, session)
+        self._apply_allow_header(session_id, session)
         if kind is MessageKind.REQUEST:
             '# type: ignore[arg-type]'
             self._handle_request(session_id, session, request)
@@ -258,6 +268,11 @@ class StreamableHttpHandler(BaseHTTPRequestHandler):
         """
         raw = self._param(self.config.ccprofile_header)
         apply_ccprofile_header(self.comm_log, session_id, session, raw)
+
+    def _apply_allow_header(self, session_id: str, session) -> None:
+        """Reconcile the session's additional ignore allow lines with the ``X-MCPC-ALLOW`` header."""
+        raw = self._param(self.config.allow_header, 'allow')
+        apply_allow_header(self.comm_log, session_id, session, raw)
 
     def _apply_control_header(self, session_id: str, session) -> None:
         """Reconcile the session's control-bypass flag with the ``X-MCPC-CONTROL`` header."""

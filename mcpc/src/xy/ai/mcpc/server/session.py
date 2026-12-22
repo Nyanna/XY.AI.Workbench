@@ -60,6 +60,8 @@ class Session:
     '#: Names of tools enabled for this session. An empty set means'
     '#: no tools are enabled.'
     enabled_tools: set[str] = field(default_factory=set)
+    '#: Additional .mcpcignore allow lines for this session.'
+    extra_allow: tuple[str, ...] = ()
     '#: When True, request/result approval is bypassed for this session'
     '#: (see ``X-MCPC-CONTROL`` header).'
     control_disabled: bool = False

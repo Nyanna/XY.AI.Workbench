@@ -20,6 +20,7 @@ State is cached lazily and re-checked at most every :data:`CHECK_INTERVAL_SECOND
 A configuration whose file was removed stays in the chain and contributes no rules.
 """
 from __future__ import annotations
+import hashlib
 import os
 import re
 import threading
@@ -40,6 +41,7 @@ IGNORE_FILE_NAME = '.mcpcignore'
 CHECK_INTERVAL_SECONDS = 5.0
 _MAX_ABSENT_CACHE = 8192
 _MAX_REGISTRY = 1024
+_MAX_EXTENDED_REGISTRY = 256
 _MAX_RESULT_CACHE = 4096
 _NEVER = float('-inf')
 DEFAULT_EXCLUDED_DIRS = (
@@ -147,17 +149,20 @@ class IgnoreConfiguration:
     Paths are evaluated lexically (no filesystem access, symlinks are not followed).
     """
 
-    def __init__(self, directory: str | os.PathLike[str]) -> None:
+    def __init__(self, directory: str | os.PathLike[str], extra_lines: tuple[str, ...]=(), base: IgnoreConfiguration | None=None) -> None:
         self._dir = os.path.abspath(directory)
         self.directory = Path(self._dir)
         self._prefix = self._dir if self._dir.endswith(os.sep) else self._dir + os.sep
         self._file = os.path.join(self._dir, IGNORE_FILE_NAME)
         self._lock = threading.Lock()
         self._rules: _Rules | None = None
+        self._lines: list[str] | None = None
         self._stamp: tuple[int, int] | None = None
         self._id = getrandbits(64)
         self._checked = _NEVER
         self._state: tuple[_RuleChain, dict[str, bool], dict[str, bool]] | None = None
+        self._extra_lines = extra_lines
+        self._base = base
 
     def _reload_if_changed(self) -> None:
         try:
@@ -170,24 +175,35 @@ class IgnoreConfiguration:
         self._id = getrandbits(64)
         if stamp is None:
             self._rules = None
+            self._lines = None
             self._stamp = None
             return
         try:
             with open(self._file, encoding='utf-8-sig') as handle:
                 lines = handle.read().splitlines()
             self._rules = _Rules(lines)
+            self._lines = lines
             self._stamp = stamp
         except (OSError, ValueError):
             '# Keep previous rules; if there were none, fail closed.'
             if self._rules is None:
                 self._rules = _Rules(['!*'])
+                self._lines = ['!*']
             self._stamp = stamp
 
     def _refresh(self, now: float) -> None:
         with self._lock:
             if now - self._checked < CHECK_INTERVAL_SECONDS:
                 return
-            self._reload_if_changed()
+            if self._base is None:
+                self._reload_if_changed()
+            else:
+                self._base._refresh(now)
+                if self._state is None or self._stamp != self._base._stamp:
+                    self._id = getrandbits(64)
+                    self._stamp = self._base._stamp
+                    lines = [*(self._base._lines or ()), *self._extra_lines]
+                    self._rules = _Rules(lines) if lines else None
             above = _parent_dir(self._dir)
             parent = None if above == self._dir else _ignore_for(above, now)
             parent_chain = None
@@ -237,6 +253,7 @@ class IgnoreConfiguration:
 '# Reads are lock-free (single dict operations); every mutation holds _registry_lock.'
 _registry: dict[str, IgnoreConfiguration] = {}
 _absent: dict[str, float] = {}
+_extended_registry: dict[tuple[str, str], IgnoreConfiguration] = {}
 _registry_lock = threading.Lock()
 
 def _prune_registry() -> None:
@@ -253,6 +270,7 @@ def _prune_registry() -> None:
                 del _registry[directory]
         if len(_registry) >= _MAX_REGISTRY:
             _registry.clear()
+        _extended_registry.clear()
 
 def _level(directory: str, now: float) -> IgnoreConfiguration | None:
     """The configuration of exactly this directory, or ``None`` (re-checked after the interval)."""
@@ -277,6 +295,25 @@ def _level(directory: str, now: float) -> IgnoreConfiguration | None:
         _absent[directory] = now
     return None
 
+def _content_hash(extra: tuple[str, ...]) -> str:
+    return hashlib.sha256('\n'.join(extra).encode('utf-8')).hexdigest()
+
+def _extended(configuration: IgnoreConfiguration, extra: tuple[str, ...]) -> IgnoreConfiguration:
+    """Extended variant of *configuration* with *extra* allow lines appended."""
+    key = (configuration._dir, _content_hash(extra))
+    known = _extended_registry.get(key)
+    if known is not None:
+        return known
+    if len(_extended_registry) >= _MAX_EXTENDED_REGISTRY:
+        with _registry_lock:
+            _extended_registry.clear()
+    with _registry_lock:
+        known = _extended_registry.get(key)
+        if known is None:
+            known = IgnoreConfiguration(configuration._dir, extra, configuration)
+            _extended_registry[key] = known
+        return known
+
 def _ignore_for(base: str, now: float) -> IgnoreConfiguration | None:
     """``ignore_for`` for an already normalized absolute directory."""
     current = base
@@ -297,20 +334,24 @@ def ignore_for(directory: str | os.PathLike[str]) -> IgnoreConfiguration | None:
     """First configuration at or above ``directory``, or ``None`` if there is no ``.mcpcignore``."""
     return _ignore_for(os.path.abspath(directory), time.monotonic())
 
-def is_allowed(path: str | os.PathLike[str]) -> bool:
+def is_allowed(path: str | os.PathLike[str], extra_rules: list[str] | tuple[str, ...] | None=None) -> bool:
     """Whether ``path`` (a file or a directory, no difference) is visible."""
     target = os.path.abspath(path)
     now = time.monotonic()
     configuration = _ignore_for(_parent_dir(target), now)
     if configuration is None:
         return not _default_denied(target)
+    if extra_rules:
+        configuration = _extended(configuration, tuple(extra_rules))
     return configuration._cached(target, now, False)
 
-def is_excluded(directory: str | os.PathLike[str]) -> bool:
+def is_excluded(directory: str | os.PathLike[str], extra_rules: list[str] | tuple[str, ...] | None=None) -> bool:
     """Whether ``directory`` is explicitly excluded (see module docstring); a shortcut for directory walks."""
     target = os.path.abspath(directory)
     now = time.monotonic()
     configuration = _ignore_for(_parent_dir(target), now)
     if configuration is None:
         return _default_denied(target)
+    if extra_rules:
+        configuration = _extended(configuration, tuple(extra_rules))
     return configuration._cached(target, now, True)

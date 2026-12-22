@@ -49,6 +49,8 @@ class ServerConfig:
     '# : (this is what lets a spawned sub-agent inherit a pre-configured toolset'
     '# : without ever sending the header itself).'
     tools_header: str = 'X-MCPC-TOOLS'
+    '# : Header carrying additional .mcpcignore allow lines for the session.'
+    allow_header: str = 'X-MCPC-ALLOW'
     '# : Central directory into which per-session communication logs are written.'
     log_dir: Path = field(default=Path('.claude/logs'))
     '# : Directory into which the CLI-session manager replicates the input/output'
@@ -164,6 +166,8 @@ class ServerConfig:
             kwargs['session_header'] = env['MCPC_SESSION_HEADER']
         if 'MCPC_TOOLS_HEADER' in env:
             kwargs['tools_header'] = env['MCPC_TOOLS_HEADER']
+        if 'MCPC_ALLOW_HEADER' in env:
+            kwargs['allow_header'] = env['MCPC_ALLOW_HEADER']
         if 'MCPC_AGENT_SESSION_TTL' in env:
             kwargs['agent_session_ttl_seconds'] = float(env['MCPC_AGENT_SESSION_TTL'])
         '# type: ignore[arg-type]'

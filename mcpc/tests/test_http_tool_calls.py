@@ -36,21 +36,20 @@ def http_client():
 
     class Client:
 
-        def rpc(self, method: str, params: dict | None=None, *, notification: bool=False):
+        def rpc(self, method: str, params: dict | None=None, *, notification: bool=False, headers: dict | None=None):
             body: dict = {'jsonrpc': '2.0', 'method': method, 'params': params or {}}
             if not notification:
                 body['id'] = 1
             payload = json.dumps(body).encode('utf-8')
             conn = http.client.HTTPConnection(host, port, timeout=10)
             try:
-                conn.request(
-                    'POST',
-                    config.path,
-                    body=payload,
-                    headers={
-                        'Content-Type': 'application/json',
-                        config.session_header: session_id,
-                        config.tools_header: enabled_tools})
+                request_headers = {
+                    'Content-Type': 'application/json',
+                    config.session_header: session_id,
+                    config.tools_header: enabled_tools}
+                if headers:
+                    request_headers.update(headers)
+                conn.request('POST', config.path, body=payload, headers=request_headers)
                 resp = conn.getresponse()
                 raw = resp.read()
             finally:
@@ -63,12 +62,13 @@ def http_client():
             assert 'error' not in message, message['error']
             return message['result']
 
-        def call_tool(self, name: str, arguments: dict) -> dict:
+        def call_tool(self, name: str, arguments: dict, headers: dict | None=None) -> dict:
             """# The registry injects a mandatory "reason" property onto every"""
             "# tool's input schema (shown to a human authorizer); supply it."
             full_arguments = {'reason': f"automated test of the '{name}' tool", **arguments}
-            return self.rpc('tools/call', {'name': name, 'arguments': full_arguments})
+            return self.rpc('tools/call', {'name': name, 'arguments': full_arguments}, headers=headers)
     client = Client()
+    client.config = config
     client.rpc('initialize', {'protocolVersion': '2025-06-18', 'clientInfo': {'name': 'test', 'version': '0'}})
     client.rpc('notifications/initialized', notification=True)
     try:
@@ -91,6 +91,16 @@ def test_http_list_tool(http_client, tmp_path):
     assert result.get('isError') is not True
     entries = result['structuredContent']['results'][0]['entries']
     assert sorted(entries) == ['.:', 'a.txt', 'b.txt']
+
+def test_http_list_tool_with_allow_header(http_client, tmp_path):
+    (tmp_path / '.mcpcignore').write_text('*.py\n')
+    (tmp_path / 'a.py').write_text('a')
+    (tmp_path / 'b.txt').write_text('b')
+    result = http_client.call_tool('list', {'items': [{'path': str(tmp_path)}]}, headers={
+                                   http_client.config.allow_header: '*.txt'})
+    assert result.get('isError') is not True
+    entries = result['structuredContent']['results'][0]['entries']
+    assert sorted(entries) == ['.:', 'a.py', 'b.txt']
 
 def test_http_bash_tool(http_client, tmp_path):
     result = http_client.call_tool('bash', {'items': [{'cwd': str(tmp_path), 'script': ['echo hello', 'echo -mcpc']}]})

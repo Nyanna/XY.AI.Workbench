@@ -11,6 +11,7 @@ from types import SimpleNamespace
 def _fresh_registry(monkeypatch):
     monkeypatch.setattr(ignore, '_registry', {})
     monkeypatch.setattr(ignore, '_absent', {})
+    monkeypatch.setattr(ignore, '_extended_registry', {})
 
 def _expire(monkeypatch, seconds: float=6.0) -> None:
     real = ignore.time.monotonic
@@ -335,3 +336,51 @@ def test_ast_read_without_ids_warns_about_outline_fallback(tmp_path: Path):
     result = ast_read([ReadItem(path=str(source), ids=[])]).results[0]
     assert result.nodes
     assert any(('fell back to ast_outline' in w for w in result.warnings))
+
+def test_session_extra_rules_extend_the_lowest_file(tmp_path: Path):
+    (tmp_path / '.mcpcignore').write_text('*.py\n')
+    assert ignore.is_allowed(tmp_path / 'a.py')
+    assert not ignore.is_allowed(tmp_path / 'a.txt')
+    assert ignore.is_allowed(tmp_path / 'a.txt', ['*.txt'])
+    assert ignore.is_allowed(tmp_path / 'a.py', ['*.txt'])
+
+def test_session_extra_rules_are_limited_by_higher_files(tmp_path: Path):
+    (tmp_path / '.mcpcignore').write_text('*.py\n')
+    sub = tmp_path / 'sub'
+    sub.mkdir()
+    (sub / '.mcpcignore').write_text('*.py\n')
+    assert ignore.is_allowed(sub / 'a.py', ['*.md'])
+    assert not ignore.is_allowed(sub / 'a.md', ['*.md'])
+
+def test_session_extra_rules_do_not_override_deny(tmp_path: Path):
+    (tmp_path / '.mcpcignore').write_text('*.py\n!secret.py\n')
+    assert ignore.is_allowed(tmp_path / 'a.py', ['secret.py'])
+    assert not ignore.is_allowed(tmp_path / 'secret.py', ['secret.py'])
+
+def test_session_extra_rules_use_a_separate_extended_cache(tmp_path: Path):
+    (tmp_path / '.mcpcignore').write_text('*.py\n')
+    assert ignore.is_allowed(tmp_path / 'a.txt', ['*.txt'])
+    assert ignore.is_allowed(tmp_path / 'a.txt', ['*.txt'])
+    assert len(ignore._extended_registry) == 1
+    assert ignore.is_allowed(tmp_path / 'a.md', ['*.md'])
+    assert len(ignore._extended_registry) == 2
+    configuration = ignore.ignore_for(tmp_path)
+    assert not configuration.is_allowed(configuration.directory / 'a.txt')
+    assert not ignore.is_allowed(tmp_path / 'a.txt')
+
+def test_session_extra_rules_track_file_changes(tmp_path: Path, advance_ignore_clock):
+    (tmp_path / '.mcpcignore').write_text('*.py\n')
+    target = tmp_path / 'a.txt'
+    assert ignore.is_allowed(target, ['*.txt'])
+    (tmp_path / '.mcpcignore').write_text('*.py\n!a.txt\n')
+    advance_ignore_clock()
+    assert not ignore.is_allowed(target, ['*.txt'])
+    assert ignore.is_allowed(tmp_path / 'b.txt', ['*.txt'])
+
+def test_session_extra_rules_apply_to_is_excluded(tmp_path: Path):
+    (tmp_path / '.mcpcignore').write_text('*.py\n!blocked\n')
+    assert ignore.is_excluded(tmp_path / 'blocked', ['*.txt'])
+    assert not ignore.is_excluded(tmp_path / 'a.txt', ['*.txt'])
+
+def test_session_extra_rules_do_not_apply_without_ignore_file(tmp_path: Path):
+    assert not ignore.is_allowed(tmp_path / 'node_modules' / 'a.js', ['node_modules/'])

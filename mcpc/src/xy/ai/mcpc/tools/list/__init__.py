@@ -20,6 +20,7 @@ deepest level upwards and evenly across the directories of the same depth, leavi
 by one, leaving ``N subdirectories hidden`` (and the files hidden below) in their parent; a single removed directory is named: ``name/ hidden``.
 Use ``pattern`` to narrow down large directories instead.
 """
+from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
@@ -313,7 +314,7 @@ def _group_items(items: list[ListItem]) -> list[list[ListItem]]:
             tops.append((directory, index))
     return [groups[index] for index in sorted(groups)]
 
-def _list_group(items: list[ListItem]) -> ListResult:
+def _list_group(items: list[ListItem], extra_rules: list[str] | tuple[str, ...] | None=None) -> ListResult:
     """List the topmost item ``items[0]``, filtered by the patterns of all ``items`` (see :func:`_group_items`).
 
     Raises:
@@ -352,7 +353,7 @@ def _list_group(items: list[ListItem]) -> ListResult:
         )
     tree = _Node(name='.', depth=0, rel='.')
     for root, dirs, files in os.walk(top):
-        dirs[:] = [d for d in dirs if not is_excluded(Path(root) / d)]
+        dirs[:] = [d for d in dirs if not is_excluded(Path(root) / d, extra_rules)]
         rel_dir = os.path.relpath(root, top)
         root_path = Path(root)
         active = []
@@ -364,7 +365,7 @@ def _list_group(items: list[ListItem]) -> ListResult:
                 active.append((selection, header))
         matched_files = []
         for file in sorted(files):
-            if not active or not is_allowed(root_path / file):
+            if not active or not is_allowed(root_path / file, extra_rules):
                 continue
             for selection, header in active:
                 candidate = f'{header}/{file}' if selection.on_path else file
@@ -381,7 +382,7 @@ def _list_group(items: list[ListItem]) -> ListResult:
         notes += (f"Result reduced because the number of entries ({original}) exceeds the limit of {_MAX_ENTRIES}: files and subdirectories were hidden. Narrow down the result using the 'pattern' regular expression parameter.",)
     return ListResult(path=item.path, entries=entries, warnings=notes)
 
-def list(items: list[ListItem]) -> ListBatchResult:
+def list(items: list[ListItem], extra_rules: list[str] | tuple[str, ...] | None=None) -> ListBatchResult:
     """List each directory in ``items``.
 
     Items whose directory lies at or below another *recursive* item are merged into that
@@ -391,6 +392,7 @@ def list(items: list[ListItem]) -> ListBatchResult:
 
     Args:
         items: Directories to list. Must be non-empty.
+        extra_rules: Additional ``.mcpcignore`` allow lines for this call.
 
     Returns:
         ListBatchResult: one result per topmost directory, one error per failed directory.
@@ -404,7 +406,7 @@ def list(items: list[ListItem]) -> ListBatchResult:
     errors: list[ListItemError] = []
     for group in _group_items(items):
         try:
-            results.append(_list_group(group))
+            results.append(_list_group(group, extra_rules))
         except ListError as exc:
             errors.append(ListItemError(path=group[0].path, error=str(exc)))
     return ListBatchResult(results=results, errors=errors)
@@ -446,7 +448,10 @@ class ListTool(ToolDefinition):
                 style=it.get(
                     'style',
                     'flat'))
-        return handle_batch_tool(ctx, item_factory, list, ListError)
+
+        def run(items: list[ListItem]) -> ListBatchResult:
+            return list(items, extra_rules=ctx.session.extra_allow)
+        return handle_batch_tool(ctx, item_factory, run, ListError)
 
 def register_list_tool(registry: ToolRegistry, functions: FunctionRegistry) -> None:
     registry.register(ListTool())
