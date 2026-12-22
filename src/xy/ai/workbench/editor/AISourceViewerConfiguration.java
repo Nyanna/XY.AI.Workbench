@@ -21,8 +21,6 @@ import org.eclipse.jface.text.contentassist.IContentAssistant;
 import org.eclipse.jface.text.hyperlink.IHyperlinkDetector;
 import xy.ai.workbench.editor.navigate.NavigationHyperlinkDetector;
 import xy.ai.workbench.editor.suggest.IncludeCompletionProcessor;
-import org.eclipse.jface.text.TextPresentation;
-import org.eclipse.jface.text.TypedRegion;
 import org.eclipse.jface.text.TextAttribute;
 
 public class AISourceViewerConfiguration extends SourceViewerConfiguration {
@@ -61,13 +59,8 @@ public class AISourceViewerConfiguration extends SourceViewerConfiguration {
   @Override
   public IPresentationReconciler getPresentationReconciler(ISourceViewer sourceViewer) {
     PresentationReconciler reconciler = new PresentationReconciler();
-    updateManager.highlighting().setTokenizer(new AIRuleScanner(sourceViewer.getTextWidget().getFont()), (offset, length) -> {
-      var range = new TypedRegion(offset, length, IDocument.DEFAULT_CONTENT_TYPE);
-      var presentation = new TextPresentation(range, 32);
-      dmg.createPresentation(presentation, range);
-      // Apply the cache via JFace so the AnnotationPainter still contributes its styles.
-      sourceViewer.changeTextPresentation(presentation, false);
-    });
+    SourceEditorPresentation presentation = new SourceEditorPresentation(sourceViewer, dmg);
+    updateManager.highlighting().setTokenizer(new AIRuleScanner(sourceViewer.getTextWidget().getFont()), presentation);
     reconciler.setDamager(dmg, IDocument.DEFAULT_CONTENT_TYPE);
     reconciler.setRepairer(dmg, IDocument.DEFAULT_CONTENT_TYPE);
     return reconciler;

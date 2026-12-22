@@ -5,50 +5,40 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.eclipse.jface.text.DocumentEvent;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IDocumentListener;
 import org.eclipse.jface.text.ITextInputListener;
 import org.eclipse.jface.text.ITextViewer;
-import org.eclipse.jface.text.ITextViewerExtension2;
 import org.eclipse.swt.widgets.Display;
 import xy.ai.conscious.tools.RegionList;
 import xy.ai.workbench.editor.mdast.MarkdownDocument;
 import xy.ai.workbench.editor.mdast.ModificationRange;
-import xy.ai.workbench.editor.mdast.nodes.Node;
-import java.util.ConcurrentModificationException;
 
 public class EditorManager {
   public static final int DEBOUNCE_DELAY_MS = 500;
-  private static final long IDLE_KEEP_ALIVE_MS = 30_000L;
   private final List<IManagerListener> listeners = new CopyOnWriteArrayList<>();
-  private final ThreadPoolExecutor background = createBackgroundPool();
   private final ViewportHighlighting highlighting = new ViewportHighlighting(this);
 
   ViewportHighlighting highlighting() {
     return highlighting;
   }
 
-  private static ThreadPoolExecutor createBackgroundPool() {
-    int maxThreads = Math.max(1, Math.min(16, Runtime.getRuntime().availableProcessors()));
-    ThreadFactory factory = new ThreadFactory() {
-      private final AtomicInteger counter = new AtomicInteger();
+  void reconcileSpelling(int start, int end, long revision, SourceEditorPresentation presentation) {
+    if (spell != null && doc != null && ast != null)
+      spell.reconcileViewport(doc, ast.getRoot(), start, end, revision, presentation);
+  }
 
-      @Override
-      public Thread newThread(Runnable r) {
-        Thread t = new Thread(r, "EditorManager-Background-" + counter.incrementAndGet());
-        t.setDaemon(true);
-        return t;
-      }
-    };
-    ThreadPoolExecutor executor = new ThreadPoolExecutor(1, maxThreads, IDLE_KEEP_ALIVE_MS, TimeUnit.MILLISECONDS, new SynchronousQueue<>(), factory, new ThreadPoolExecutor.CallerRunsPolicy());
-    executor.allowCoreThreadTimeOut(false);
-    return executor;
+  /**
+   * Checks whether a result still belongs to the current document revision. Call on SWT.
+   */
+  public boolean isCurrentDocument(IDocument document, long revision) {
+    return highlighting.isCurrentDocument(document, revision);
+  }
+
+  void deferSpelling() {
+    if (spell != null)
+      spell.defer();
   }
   private ITextViewer viewer;
   private Display display;
@@ -75,7 +65,8 @@ public class EditorManager {
   public void uninstall() {
     cancelPending();
     highlighting.uninstall();
-    background.shutdownNow();
+    if (spell != null)
+      spell.dispose();
     if (doc != null)
       doc.removeDocumentListener(documentLst);
     if (viewer != null)
@@ -108,15 +99,15 @@ public class EditorManager {
   }
 
   public void setSpellChecker(ISpellChecker spellChecker) {
-    this.spell = spellChecker;
-    if (spellChecker != null && doc != null && ast != null) {
-      spellChecker.onDocumentChanged(doc);
-      update(new ModificationRange(ast.getRoot(), 0, doc.getLength()));
-    }
+    if (spell != null && spell != spellChecker)
+      spell.dispose();
+    spell = spellChecker;
+    highlighting.astReady();
   }
 
   private void changed(int offset, int removedLen, int insertedLen) {
     highlighting.documentChanged();
+    deferSpelling();
     int accStart = offset;
     int accOldLen = removedLen;
     int accSpan = removedLen;
@@ -155,25 +146,9 @@ public class EditorManager {
   }
 
   private void update(ModificationRange range) {
-    Node node = range.getNode();
-    for (IManagerListener l : listeners) l.onAstUpdated(node);
-    if (spell != null && !background.isShutdown())
-      background.execute(() -> {
-        try {
-          spell.reconcile(range);
-        } catch (ConcurrentModificationException e) {
-          // AST was mutated on the UI thread; the resulting update() schedules a fresh reconcile.
-          return;
-        }
-        viewer.getTextWidget().getDisplay().asyncExec(() -> {
-          if (viewer instanceof ITextViewerExtension2 ext2)
-            try {
-              ext2.invalidateTextPresentation(node.getOffset(), node.length());
-            } catch (IllegalArgumentException e) {
-              // region outside the (possibly just replaced) doc - ignore.
-            }
-        });
-      });
+    if (spell != null)
+      spell.astUpdated(range.getNode());
+    for (IManagerListener l : listeners) l.onAstUpdated(range.getNode());
   }
 
   private void scheduleFlush() {
@@ -228,6 +203,8 @@ public class EditorManager {
     public void inputDocumentAboutToBeChanged(IDocument oldInput, IDocument newInput) {
       cancelPending();
       highlighting.reset();
+      if (spell != null)
+        spell.reset();
       if (oldInput != null)
         oldInput.removeDocumentListener(documentLst);
     }
@@ -245,8 +222,6 @@ public class EditorManager {
         buffer = null;
         ast = null;
       }
-      if (spell != null)
-        spell.onDocumentChanged(newInput);
       for (IManagerListener l : listeners) l.onDocumentChanged(oldInput, newInput);
       if (initial != null) {
         update(initial);

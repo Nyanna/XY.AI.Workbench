@@ -81,7 +81,7 @@ final class AIRuleScanner {
     register(Elements.Chat.AGENT, new LineMatchRule(EditorInterface.AGENT, agentToken));
     register(Elements.Tools.CONTROL_REQUEST, new LineMatchRule(EditorInterface.CONTROL_REQUEST, agentToken));
     // block: protocol prefix lines, each tied 1:1 to its own AST element
-    register(Elements.Agent.THINKING_META, new PrefixLineRule(EditorInterface.THINKING_META, commentToken, 8000));
+    register(Elements.Agent.THINKING_META, new PrefixLineRule(EditorInterface.THINKING_META, commentToken, 10000));
     register(Elements.Agent.THINKING, new PrefixLineRule(EditorInterface.THINKING, agentToken));
     register(Elements.Agent.TEXT, new PrefixLineRule(EditorInterface.TEXT, agentToken));
     register(Elements.Tools.TOOLUSE, new PrefixLineRule(EditorInterface.TOOLUSE, agentToken));

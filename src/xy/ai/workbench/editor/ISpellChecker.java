@@ -1,12 +1,23 @@
 package xy.ai.workbench.editor;
 
 import org.eclipse.jface.text.IDocument;
-
-import xy.ai.workbench.editor.mdast.ModificationRange;
+import xy.ai.workbench.editor.mdast.nodes.Node;
 
 public interface ISpellChecker {
 
-	public void onDocumentChanged(IDocument document);
+  void reconcileViewport(IDocument document, Node root, int start, int end, long revision, SourceEditorPresentation presentation);
 
-	public void reconcile(ModificationRange range);
+  /**
+   * Drops queued work without invalidating checked leaves.
+   */
+  void defer();
+
+  /**
+   * Marks an AST node that was updated in place as unchecked.
+   */
+  void astUpdated(Node node);
+
+  void reset();
+
+  void dispose();
 }

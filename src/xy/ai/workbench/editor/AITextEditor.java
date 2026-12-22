@@ -31,6 +31,7 @@ import xy.ai.workbench.Activator;
 import xy.ai.conscious.harness.PromptHandler;
 import xy.ai.workbench.editor.intern.TokenFactorTracker;
 import xy.ai.workbench.editor.mdast.MarkdownDocument;
+import org.eclipse.jface.text.IPainter;
 
 public class AITextEditor extends TextEditor {
   private static final int RULER_MAX_FILESIZE = 512 * 1024;
@@ -58,6 +59,9 @@ public class AITextEditor extends TextEditor {
   public void createPartControl(Composite parent) {
     super.createPartControl(parent);
     installPainter(getSourceViewer());
+    // The viewer is now configured and its annotation painter is ready. Don't
+    // rely on a later edit to kick off the first viewport check.
+    manager.highlighting().astReady();
     if (getSourceViewer().getTextWidget() != null)
       IdleMeasurement.disable(getSourceViewer().getTextWidget());
     IncludeDropSupport.install(getSourceViewer());
@@ -94,6 +98,9 @@ public class AITextEditor extends TextEditor {
     if (sourceViewer instanceof SourceViewer)
       ((SourceViewer) sourceViewer).addTextPresentationListener(painter);
     ((ITextViewerExtension2) sourceViewer).addPainter(painter);
+    // Opening or scrolling a document does not necessarily trigger a text or
+    // selection event that activates the painter through the paint manager.
+    painter.paint(IPainter.CONFIGURATION);
   }
 
   @Override

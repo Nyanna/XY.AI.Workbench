@@ -20,7 +20,6 @@ import org.eclipse.swt.widgets.Listener;
 import xy.ai.workbench.editor.AIRuleScanner.ScanPlan;
 import xy.ai.workbench.editor.AIRuleScanner.TokenRun;
 import java.util.Objects;
-import java.util.function.BiConsumer;
 import org.eclipse.jface.text.ITextViewerExtension5;
 
 final class ViewportHighlighting {
@@ -42,7 +41,7 @@ final class ViewportHighlighting {
   private StyledText widget;
   private Display display;
   private AIRuleScanner tokenizer;
-  private BiConsumer<Integer, Integer> refresh;
+  private SourceEditorPresentation presentation;
   private Window observedWindow;
   private long revision;
   private boolean scrollWaiting;
@@ -78,11 +77,15 @@ final class ViewportHighlighting {
     worker.shutdownNow();
   }
 
-  void setTokenizer(AIRuleScanner tokenizer, BiConsumer<Integer, Integer> refresh) {
+  void setTokenizer(AIRuleScanner tokenizer, SourceEditorPresentation presentation) {
     this.tokenizer = tokenizer;
-    this.refresh = refresh;
+    this.presentation = presentation;
     reset();
     viewportChanged();
+  }
+
+  boolean isCurrentDocument(IDocument document, long version) {
+    return !worker.isShutdown() && manager.getDocument() == document && revision == version;
   }
 
   void reset() {
@@ -112,7 +115,8 @@ final class ViewportHighlighting {
       // Repaints of the same view must not keep restarting the timer.
       return;
     observedWindow = visible;
-    if (visible == null || covers(visible))
+    manager.deferSpelling();
+    if (visible == null)
       return;
     scrollWaiting = true;
     display.timerExec(SCROLL_DEBOUNCE_MS, afterScroll);
@@ -157,12 +161,16 @@ final class ViewportHighlighting {
   }
 
   private void request() {
-    if (running || tokenizer == null || worker.isShutdown() || manager.hasPendingDocumentChanges() || manager.getAst() == null)
+    if (tokenizer == null || worker.isShutdown() || manager.hasPendingDocumentChanges() || manager.getAst() == null)
       return;
     Window visible = visibleWindow();
-    if (visible == null || covers(visible))
+    if (visible == null)
       return;
     IDocument document = manager.getDocument();
+    long version = revision;
+    manager.reconcileSpelling(visible.start(), visible.end(), version, presentation);
+    if (running || covers(visible))
+      return;
     int start = Math.max(0, visible.start() - CACHE_PADDING);
     int end = visible.end() + Math.min(CACHE_PADDING, document.getLength() - visible.end());
     ScanPlan plan;
@@ -173,7 +181,6 @@ final class ViewportHighlighting {
       return;
     }
     // At most one scan can be in flight. Its completion considers only the latest window.
-    long version = revision;
     AIRuleScanner scanner = tokenizer;
     Display ui = display;
     running = true;
@@ -201,10 +208,10 @@ final class ViewportHighlighting {
     if (worker.isShutdown())
       return;
     Window visible = visibleWindow();
-    boolean current = document == manager.getDocument() && version == revision;
+    boolean current = isCurrentDocument(document, version);
     if (current && result != null && visible != null && result.covers(visible)) {
       cache = result;
-      refresh.accept(result.start(), result.end() - result.start());
+      presentation.refresh(result.start(), result.end() - result.start());
     }
     // Don't immediately retry a failed scan of the same view. An edit or scroll can retry it.
     if (!scrollWaiting && (result != null || !current || !requested.equals(visible)))

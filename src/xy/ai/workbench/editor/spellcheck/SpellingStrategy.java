@@ -5,178 +5,108 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ISynchronizable;
-import org.eclipse.jface.text.ITextViewerExtension2;
 import org.eclipse.jface.text.Position;
 import org.eclipse.jface.text.source.Annotation;
 import org.eclipse.jface.text.source.IAnnotationModel;
 import org.eclipse.jface.text.source.IAnnotationModelExtension;
 import org.eclipse.jface.text.source.ISourceViewer;
-
-import xy.ai.workbench.editor.mdast.nodes.Node;
+import org.eclipse.jface.text.source.IAnnotationModelExtension2;
+import java.util.Optional;
 
 public class SpellingStrategy {
+  private final ISourceViewer viewer;
+  private final LanguageToolClient client = new LanguageToolClient();
 
-	private final ISourceViewer viewer;
-	private final LanguageToolClient client = new LanguageToolClient();
-	private static final int LIMIT = 512 * 1024;
+  public SpellingStrategy(ISourceViewer viewer) {
+    this.viewer = viewer;
+  }
 
-	private IDocument doc;
+  /**
+   * Keeps offsets relative to the leaf so a result can follow identical text.
+   */
+  Optional<List<SpellingProblem>> check(String text) {
+    return client.check(text);
+  }
 
-	public SpellingStrategy(ISourceViewer viewer) {
-		this.viewer = viewer;
-	}
+  enum AnnotationUpdate {
 
-	public void setDocument(IDocument doc) {
-		this.doc = doc;
-	}
+    NO_MODEL, UNCHANGED, CHANGED
+  }
 
-	public void reconcile(Node node, int rangeStart, int rangeEnd) {
-		if (doc == null)
-			return;
+  AnnotationUpdate applyAnnotations(IDocument doc, List<SpellingProblem> problems, int offset, int length) {
+    IAnnotationModel model = viewer.getAnnotationModel();
+    if (!(model instanceof IAnnotationModelExtension extension))
+      return AnnotationUpdate.NO_MODEL;
+    Map<String, SpellingProblem> desired = new HashMap<>();
+    for (SpellingProblem relative : problems) {
+      var p = new SpellingProblem(offset + relative.getOffset(), relative.getLength(), relative.getMessage(), relative.getSuggestions());
+      String text = textAt(doc, p.getOffset(), p.getLength());
+      if (text != null)
+        desired.put(contentKey(text, p.getMessage()), p);
+    }
+    boolean changed;
+    synchronized (lockObject(model)) {
+      Map<String, Annotation> existing = new HashMap<>();
+      List<Annotation> toRemove = new ArrayList<>();
+      Iterator<Annotation> it = model instanceof IAnnotationModelExtension2 scoped ? scoped.getAnnotationIterator(offset, length, false, true) : model.getAnnotationIterator();
+      while (it.hasNext()) {
+        Annotation a = it.next();
+        if (!(a instanceof SpellingAnnotation spelling) || !SpellingAnnotation.TYPE.equals(a.getType()))
+          continue;
+        Position pos = model.getPosition(a);
+        if (pos == null || pos.isDeleted() || pos.getOffset() < offset || pos.getOffset() >= offset + length)
+          continue;
+        String text = textAt(doc, pos.getOffset(), pos.getLength());
+        String key = text == null ? null : contentKey(text, spelling.getProblem().getMessage());
+        if (key != null && desired.containsKey(key))
+          existing.put(key, a);
+        else
+          toRemove.add(a);
+      }
+      Map<Annotation, Position> toAdd = new HashMap<>();
+      for (Map.Entry<String, SpellingProblem> e : desired.entrySet()) {
+        if (existing.containsKey(e.getKey()))
+          continue;
+        SpellingProblem p = e.getValue();
+        toAdd.put(new SpellingAnnotation(p), new Position(p.getOffset(), p.getLength()));
+      }
+      changed = !toRemove.isEmpty() || !toAdd.isEmpty();
+      if (changed)
+        extension.replaceAnnotations(toRemove.toArray(new Annotation[0]), toAdd);
+      for (Map.Entry<String, Annotation> e : existing.entrySet()) {
+        SpellingProblem p = desired.get(e.getKey());
+        Annotation a = e.getValue();
+        Position current = model.getPosition(a);
+        if (current != null && (current.getOffset() != p.getOffset() || current.getLength() != p.getLength())) {
+          extension.modifyAnnotationPosition(a, new Position(p.getOffset(), p.getLength()));
+          changed = true;
+        }
+      }
+    }
+    return changed ? AnnotationUpdate.CHANGED : AnnotationUpdate.UNCHANGED;
+  }
 
-		final int docLength = doc.getLength();
-		int start = clamp(rangeStart, docLength);
-		int end = clamp(rangeEnd, docLength);
-		if (end <= start)
-			return;
-		if (end - start > LIMIT)
-			return;
+  private static String textAt(IDocument doc, int offset, int length) {
+    try {
+      return doc.get(offset, length);
+    } catch (BadLocationException e) {
+      return null;
+    }
+  }
 
-		final int regionOffset = start;
-		final String regionText = textAt(start, end - start);
-		if (regionText == null)
-			return;
+  private static String contentKey(String text, String message) {
+    return Integer.toHexString(text.hashCode()) + ":" + text.length() + ":" + message;
+  }
 
-		List<SpellingProblem> problems = client.check(regionText);
-
-		// LT offsets are relative to regionText – shift them to doc offsets.
-		List<SpellingProblem> valid = new ArrayList<>();
-		for (SpellingProblem p : problems) {
-			int absOffset = p.getOffset() + regionOffset;
-			if (absOffset >= 0 && absOffset + p.getLength() <= docLength)
-				valid.add(new SpellingProblem(absOffset, p.getLength(), p.getMessage(), p.getSuggestions()));
-		}
-
-		final int checkedOffset = start;
-		final int checkedLength = end - start;
-		viewer.getTextWidget().getDisplay().syncExec(() -> applyAnnotations(valid, checkedOffset, checkedLength));
-	}
-
-	public void clear(Node node, int rangeStart, int rangeEnd) {
-		if (doc == null)
-			return;
-		int docLength = doc.getLength();
-		int start = clamp(rangeStart, docLength);
-		int end = clamp(rangeEnd, docLength);
-		if (end <= start)
-			return;
-		final int clearedOffset = start;
-		final int clearedLength = end - start;
-		viewer.getTextWidget().getDisplay()
-				.syncExec(() -> applyAnnotations(new ArrayList<>(), clearedOffset, clearedLength));
-	}
-
-	private static int clamp(int value, int max) {
-		return Math.max(0, Math.min(value, max));
-	}
-
-	// in UI thread
-	private void applyAnnotations(List<SpellingProblem> problems, int offset, int length) {
-		IAnnotationModel model = viewer.getAnnotationModel();
-		if (!(model instanceof IAnnotationModelExtension))
-			return;
-
-		int docLength = doc != null ? doc.getLength() : Integer.MAX_VALUE;
-		Map<String, SpellingProblem> desired = new HashMap<>();
-		for (SpellingProblem p : problems) {
-			if (p.getOffset() < 0 || p.getLength() < 0 || p.getOffset() + p.getLength() > docLength)
-				continue;
-			String text = textAt(p.getOffset(), p.getLength());
-			if (text != null)
-				desired.put(contentKey(text, p.getMessage()), p);
-		}
-
-		Object lock = lockObject(model);
-		synchronized (lock) {
-			// Every SpellingAnnotation that lies inside the just scanned
-			// region is either re-confirmed by a matching problem (same text
-			// + message) or is stale and must be removed – nothing from that
-			// region is allowed to survive unaccounted for.
-			Map<String, Annotation> existing = new HashMap<>();
-			List<Annotation> toRemove = new ArrayList<>();
-			Iterator<Annotation> it = model.getAnnotationIterator();
-			while (it.hasNext()) {
-				Annotation a = it.next();
-				if (!(a instanceof SpellingAnnotation) || !SpellingAnnotation.TYPE.equals(a.getType()))
-					continue;
-				Position pos = model.getPosition(a);
-				if (pos == null || pos.isDeleted() || pos.getOffset() < offset || pos.getOffset() >= offset + length)
-					continue;
-				String text = textAt(pos.getOffset(), pos.getLength());
-				String key = text == null ? null : contentKey(text, ((SpellingAnnotation) a).getProblem().getMessage());
-				if (key != null && desired.containsKey(key))
-					existing.put(key, a);
-				else
-					toRemove.add(a);
-			}
-
-			// Add: problems not represented by any still-valid annotation.
-			Map<Annotation, Position> toAdd = new HashMap<>();
-			for (Map.Entry<String, SpellingProblem> e : desired.entrySet()) {
-				if (existing.containsKey(e.getKey()))
-					continue;
-				SpellingProblem p = e.getValue();
-				toAdd.put(new SpellingAnnotation(p), new Position(p.getOffset(), p.getLength()));
-			}
-
-			if (!toRemove.isEmpty() || !toAdd.isEmpty())
-				((IAnnotationModelExtension) model).replaceAnnotations(toRemove.toArray(new Annotation[0]), toAdd);
-
-			// Change: matched annotations are kept as-is
-			for (Map.Entry<String, Annotation> e : existing.entrySet()) {
-				SpellingProblem p = desired.get(e.getKey());
-				Annotation a = e.getValue();
-				Position current = model.getPosition(a);
-				if (current != null && (current.getOffset() != p.getOffset() || current.getLength() != p.getLength()))
-					((IAnnotationModelExtension) model).modifyAnnotationPosition(a,
-							new Position(p.getOffset(), p.getLength()));
-			}
-		}
-
-		if (viewer instanceof ITextViewerExtension2)
-			try {
-				// ((ITextViewerExtension2) viewer).invalidateTextPresentation(offset, length);
-			} catch (IllegalArgumentException ex) {
-				// ignore out of bound errors
-			}
-		else
-			viewer.invalidateTextPresentation();
-	}
-
-	private String textAt(int offset, int length) {
-		if (doc == null)
-			return null;
-		try {
-			return doc.get(offset, length);
-		} catch (BadLocationException e) {
-			return null;
-		}
-	}
-
-	private static String contentKey(String text, String message) {
-		return Integer.toHexString(text.hashCode()) + ":" + text.length() + ":" + message;
-	}
-
-	private static Object lockObject(IAnnotationModel model) {
-		if (model instanceof ISynchronizable) {
-			Object lock = ((ISynchronizable) model).getLockObject();
-			if (lock != null)
-				return lock;
-		}
-		return model;
-	}
+  private static Object lockObject(IAnnotationModel model) {
+    if (model instanceof ISynchronizable) {
+      Object lock = ((ISynchronizable) model).getLockObject();
+      if (lock != null)
+        return lock;
+    }
+    return model;
+  }
 }
