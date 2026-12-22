@@ -8,7 +8,6 @@ import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.TextAttribute;
 import org.eclipse.jface.text.rules.IRule;
 import org.eclipse.jface.text.rules.IToken;
-import org.eclipse.jface.text.rules.ITokenScanner;
 import org.eclipse.jface.text.rules.RuleBasedScanner;
 import org.eclipse.jface.text.rules.Token;
 import org.eclipse.swt.SWT;
@@ -31,24 +30,13 @@ import xy.ai.workbench.editor.md.LineMatchRule;
 import xy.ai.workbench.editor.md.LinkRule;
 import xy.ai.workbench.editor.md.ListRule;
 import xy.ai.workbench.editor.md.PrefixLineRule;
-import xy.ai.workbench.editor.mdast.MarkdownDocument;
 import xy.ai.workbench.editor.mdast.nodes.AbstractNode;
 import xy.ai.workbench.editor.mdast.nodes.Elements;
 import xy.ai.workbench.editor.mdast.nodes.Node;
+import org.eclipse.jface.text.Document;
+import org.eclipse.jface.text.BadLocationException;
 
-/**
- * AST optimized token scanner: instead of trying every markdown rule at every
- * doc position, the scanner walks the region of the markdown AST
- * ({@link MarkdownDocument}) that overlaps the requested range and, for every
- * node, only applies the (small) subset of rules that is configured for that
- * node's own text. Text that belongs to a child node is only scanned once,
- * using the rules assigned to that child - never using the rules of an
- * ancestor. This way the changed/requested region is scanned exactly once,
- * split into disjoint sub-regions each processed with only the rules that are
- * allowed there.
- */
-public class AIRuleScanner implements ITokenScanner {
-  public static final TextAttribute DEFAULT_ATTR = new TextAttribute(Display.getCurrent().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND), null, SWT.NONE);
+final class AIRuleScanner {
   private static final TextAttribute USER_ATTR = new TextAttribute(Display.getCurrent().getSystemColor(SWT.COLOR_BLACK), new Color(Display.getCurrent(), new RGB(230, 230, 230)), SWT.BOLD);
   private static final TextAttribute AGENT_ATTR = new TextAttribute(Display.getCurrent().getSystemColor(SWT.COLOR_BLACK), new Color(Display.getCurrent(), new RGB(200, 200, 255)), SWT.BOLD);
   private static final TextAttribute BLUE_ATTR = new TextAttribute(new Color(Display.getCurrent(), new RGB(100, 100, 255)), null, SWT.NONE);
@@ -57,24 +45,10 @@ public class AIRuleScanner implements ITokenScanner {
   private static final TextAttribute COMMENT_DARK_ATTR = new TextAttribute(new Color(Display.getCurrent(), new RGB(130, 130, 130)), null, SWT.NONE);
   private static final TextAttribute COMMENT_WARN = new TextAttribute(Display.getCurrent().getSystemColor(SWT.COLOR_BLACK), Display.getCurrent().getSystemColor(SWT.COLOR_YELLOW), SWT.BOLD);
   private static final TextAttribute SPACER_ATTR = new TextAttribute(Display.getCurrent().getSystemColor(SWT.COLOR_BLACK), new Color(Display.getCurrent(), new RGB(200, 200, 200)), SWT.BOLD);
-  /**
-   * Token used to reset styling of regions for which no rule is configured.
-   */
-  private static final IToken RESET_TOKEN = new Token(null);
   private final Map<AbstractNode, RuleBasedScanner> scannerByNode = new IdentityHashMap<>();
   private final Map<RuleBasedScanner, IRule[]> ruleCache = new IdentityHashMap<>();
-  private final RuleBasedScanner fallbackScanner = new RuleBasedScanner();
-  private final List<TokenRun> pieces = new ArrayList<>();
-  private EditorManager updateManager;
-  private int pieceIndex;
-  private int tokenOffset;
-  private int tokenLength;
 
-  public void setUpdateManager(EditorManager updateManager) {
-    this.updateManager = updateManager;
-  }
-
-  public void init(Font basefont) {
+  AIRuleScanner(Font basefont) {
     Color c = Display.getCurrent().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND);
     IToken userToken = new Token(USER_ATTR);
     IToken agentToken = new Token(AGENT_ATTR);
@@ -107,7 +81,7 @@ public class AIRuleScanner implements ITokenScanner {
     register(Elements.Chat.AGENT, new LineMatchRule(EditorInterface.AGENT, agentToken));
     register(Elements.Tools.CONTROL_REQUEST, new LineMatchRule(EditorInterface.CONTROL_REQUEST, agentToken));
     // block: protocol prefix lines, each tied 1:1 to its own AST element
-    register(Elements.Agent.THINKING_META, new PrefixLineRule(EditorInterface.THINKING_META, commentToken, 5000));
+    register(Elements.Agent.THINKING_META, new PrefixLineRule(EditorInterface.THINKING_META, commentToken, 8000));
     register(Elements.Agent.THINKING, new PrefixLineRule(EditorInterface.THINKING, agentToken));
     register(Elements.Agent.TEXT, new PrefixLineRule(EditorInterface.TEXT, agentToken));
     register(Elements.Tools.TOOLUSE, new PrefixLineRule(EditorInterface.TOOLUSE, agentToken));
@@ -121,7 +95,6 @@ public class AIRuleScanner implements ITokenScanner {
     register(Elements.Basics.LINE_COMMENT, new PrefixLineRule(IEditorInterface.LINE_COMMENT + " warning:", commentWarn), new PrefixLineRule(IEditorInterface.LINE_COMMENT, commentToken));
     // block: fenced code, only valid inside a ScriptBlock
     register(Elements.Basics.SCRIPTBLOCK, new BlockRule("```", "```", blueToken));
-    
     // section: paragraph - lists, emphasis, links and quote/glossary prefixes
     List<IRule> rules = new ArrayList<>();
     rules.add(commentRule);
@@ -148,15 +121,7 @@ public class AIRuleScanner implements ITokenScanner {
     rules.add(new EmphasisRule("›", "‹", greyToken));
     rules.add(new PrefixLineRule("---", spacerToken));
     rules.add(new LinkRule(underline));
-
     register(Elements.Basics.PARAGRAPH, rules.toArray(new IRule[0]));
-    
-    // fallback (used while no AST is available
-    List<IRule> all = new ArrayList<>();
-    for (RuleBasedScanner s : scannerByNode.values()) for (IRule r : ruleCache.getOrDefault(s, new IRule[0])) all.add(r);
-    IRule[] allRules = all.toArray(new IRule[0]);
-    fallbackScanner.setRules(allRules);
-    ruleCache.put(fallbackScanner, allRules);
   }
 
   private void register(AbstractNode node, IRule... rules) {
@@ -166,139 +131,113 @@ public class AIRuleScanner implements ITokenScanner {
     ruleCache.put(scanner, rules);
   }
 
-  private void applyDocumentBounds(RuleBasedScanner scanner, IDocument document, int start, int end) {
-    IRule[] rules = ruleCache.get(scanner);
-    if (rules == null)
-      return;
-    boolean atDocStart = start == 0;
-    boolean atDocEnd = end == document.getLength();
-    for (IRule rule : rules) if (rule instanceof AbstractRule abstractRule)
-      abstractRule.setDocumentBounds(atDocStart, atDocEnd);
+  private record Gap(AbstractNode type, int start, int end) {
   }
 
-  @Override
-  public void setRange(IDocument document, int offset, int length) {
-    pieces.clear();
-    pieceIndex = 0;
-    tokenOffset = offset;
-    tokenLength = 0;
-    if (length <= 0)
-      return;
-    MarkdownDocument ast = updateManager.getAst();
-    if (ast == null) {
-      scanFlat(fallbackScanner, document, offset, offset + length);
-      return;
-    }
-    Node governing = ast.find(offset, offset + length).getNode();
-    collect(document, governing, offset, offset + length);
+  private record Slice(Gap gap, int textOffset, int textLength) {
+  }
+
+  record ScanPlan(String text, int documentLength, int start, int end, List<Slice> slices) {
   }
 
   /**
-   * Walks the subtree of {@code node} that overlaps [lo, hi), emitting rule
-   * matches for the node's own text (the "gaps" between its children) and
-   * recursing into every overlapping child using the child's own rules. Every
-   * character of [lo, hi) is visited exactly once.
+   * Called on the UI thread after the document's incremental AST has caught up.
    */
-  private void collect(IDocument document, Node node, int lo, int hi) {
-    int cursor = Math.max(node.getOffset(), lo);
-    for (Node child : node.children) {
-      int cs = child.getOffset();
-      int ce = child.getEndOffset();
-      if (ce <= lo || cs >= hi)
-        // no overlap with requested range
+  ScanPlan snapshot(IDocument document, Node root, int start, int end, int budget) throws BadLocationException {
+    int length = document.getLength();
+    List<Gap> gaps = new ArrayList<>();
+    collect(root, root.getOffset(), start, end, gaps);
+    List<Slice> slices = new ArrayList<>();
+    StringBuilder text = new StringBuilder();
+    for (Gap gap : gaps) {
+      int size = gap.end() - gap.start();
+      int remaining = budget - text.length();
+      if (size > remaining)
+        // An oversized rule area gets default styling, not a partial scan.
         continue;
-      if (cursor < cs)
-        scanGap(document, node.instance, cursor, Math.min(cs, hi));
-      collect(document, child, lo, hi);
-      cursor = ce;
+      // Some existing rules consume the LF at the closing boundary. Keep that
+      // delimiter when present, but don't scan into the adjacent AST rule area.
+      if (gap.end() < length && document.getChar(gap.end()) == '\n') {
+        if (size == remaining)
+          continue;
+        size++;
+      }
+      slices.add(new Slice(gap, text.length(), size));
+      text.append(document.get(gap.start(), size));
     }
-    int nodeEnd = Math.min(node.getEndOffset(), hi);
-    if (cursor < nodeEnd)
-      scanGap(document, node.instance, cursor, nodeEnd);
+    return new ScanPlan(text.toString(), length, start, end, List.copyOf(slices));
   }
 
-  private void scanGap(IDocument document, AbstractNode type, int start, int end) {
-    if (start >= end)
-      return;
-    RuleBasedScanner scanner = scannerByNode.get(type);
-    if (scanner == null) {
-      appendToken(start, end - start, RESET_TOKEN);
-      return;
-    }
-    applyDocumentBounds(scanner, document, start, end);
-    int widenedEnd = Math.min(document.getLength(), end + 1);
-    scanner.setRange(document, start, widenedEnd - start);
-    while (true) {
-      IToken token = scanner.nextToken();
-      if (token.isEOF())
-        break;
-      int off = scanner.getTokenOffset();
-      int len = scanner.getTokenLength();
-      if (off >= end)
-        break;
-      if (off + len > end)
-        len = end - off;
-      if (len <= 0)
-        continue;
-      appendToken(off, len, token);
-    }
+  private void addGap(AbstractNode type, int lo, int hi, int start, int end, List<Gap> gaps) {
+    if (lo < hi && lo < end && hi > start && scannerByNode.containsKey(type))
+      gaps.add(new Gap(type, lo, hi));
   }
 
-  private void scanFlat(RuleBasedScanner scanner, IDocument document, int lo, int hi) {
-    applyDocumentBounds(scanner, document, lo, hi);
-    scanner.setRange(document, lo, hi - lo);
-    while (true) {
-      IToken token = scanner.nextToken();
-      if (token.isEOF())
-        break;
-      appendToken(scanner.getTokenOffset(), scanner.getTokenLength(), token);
+  /**
+   * Uses only private scanner/rule state and an immutable plan, never the live document.
+   */
+  List<TokenRun> scan(ScanPlan plan) {
+    IDocument snapshot = new Document(plan.text());
+    List<TokenRun> runs = new ArrayList<>();
+    for (Slice slice : plan.slices()) {
+      Gap gap = slice.gap();
+      RuleBasedScanner scanner = scannerByNode.get(gap.type());
+      for (IRule rule : ruleCache.get(scanner)) if (rule instanceof AbstractRule abstractRule)
+        abstractRule.setDocumentBounds(gap.start() == 0, gap.end() == plan.documentLength());
+      scanner.setRange(snapshot, slice.textOffset(), slice.textLength());
+      for (IToken token = scanner.nextToken(); !token.isEOF(); token = scanner.nextToken()) {
+        int offset = gap.start() + (scanner.getTokenOffset() - slice.textOffset());
+        if (offset >= gap.end() || offset >= plan.end())
+          break;
+        int lo = Math.max(offset, plan.start());
+        int hi = Math.min(Math.min(offset + scanner.getTokenLength(), gap.end()), plan.end());
+        if (lo < hi && !token.isUndefined())
+          appendToken(runs, lo, hi, token);
+      }
     }
+    return List.copyOf(runs);
   }
 
-  private void appendToken(int offset, int length, IToken token) {
-    if (length <= 0)
+  private void collect(Node node, int offset, int start, int end, List<Gap> gaps) {
+    int nodeEnd = offset + node.length();
+    if (nodeEnd <= start || offset >= end)
       return;
-    // Ranges arrive in document order; only the last run can adjoin this token.
-    if (!pieces.isEmpty()) {
-      TokenRun last = pieces.get(pieces.size() - 1);
-      if (last.token == token && last.offset + last.length == offset) {
-        last.length += length;
+    // Children have ordered offsets relative to their parent. Skip the offscreen prefix.
+    var children = node.children;
+    int low = 0, high = children.size();
+    while (low < high) {
+      int mid = (low + high) >>> 1;
+      if (offset + children.get(mid).end <= start)
+        low = mid + 1;
+      else
+        high = mid;
+    }
+    int cursor = low == 0 ? offset : offset + children.get(low - 1).end;
+    for (int i = low; i < children.size(); i++) {
+      Node child = children.get(i);
+      int childStart = offset + child.start;
+      addGap(node.instance, cursor, childStart, start, end, gaps);
+      if (childStart >= end)
+        return;
+      collect(child, childStart, start, end, gaps);
+      cursor = offset + child.end;
+    }
+    addGap(node.instance, cursor, nodeEnd, start, end, gaps);
+  }
+
+  private static void appendToken(List<TokenRun> runs, int start, int end, IToken token) {
+    if (!runs.isEmpty()) {
+      int index = runs.size() - 1;
+      TokenRun last = runs.get(index);
+      if (last.token() == token && last.end() == start) {
+        runs.set(index, new TokenRun(last.start(), end, token));
         return;
       }
     }
-    pieces.add(new TokenRun(offset, length, token));
+    runs.add(new TokenRun(start, end, token));
   }
 
-  private static final class TokenRun {
-    final int offset;
-    int length;
-    final IToken token;
-
-    TokenRun(int offset, int length, IToken token) {
-      this.offset = offset;
-      this.length = length;
-      this.token = token;
-    }
-  }
-
-  @Override
-  public IToken nextToken() {
-    if (pieceIndex >= pieces.size())
-      return Token.EOF;
-    TokenRun piece = pieces.get(pieceIndex++);
-    tokenOffset = piece.offset;
-    tokenLength = piece.length;
-    return piece.token;
-  }
-
-  @Override
-  public int getTokenOffset() {
-    return tokenOffset;
-  }
-
-  @Override
-  public int getTokenLength() {
-    return tokenLength;
+  record TokenRun(int start, int end, IToken token) {
   }
   private static Font[] cachedFonts;
 

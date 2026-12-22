@@ -5,7 +5,6 @@ import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.ITypedRegion;
 import org.eclipse.jface.text.Region;
-import org.eclipse.jface.text.TextPresentation;
 import org.eclipse.jface.text.presentation.IPresentationReconciler;
 import org.eclipse.jface.text.presentation.PresentationReconciler;
 import org.eclipse.jface.text.quickassist.IQuickAssistAssistant;
@@ -22,17 +21,19 @@ import org.eclipse.jface.text.contentassist.IContentAssistant;
 import org.eclipse.jface.text.hyperlink.IHyperlinkDetector;
 import xy.ai.workbench.editor.navigate.NavigationHyperlinkDetector;
 import xy.ai.workbench.editor.suggest.IncludeCompletionProcessor;
+import org.eclipse.jface.text.TextPresentation;
+import org.eclipse.jface.text.TypedRegion;
+import org.eclipse.jface.text.TextAttribute;
 
 public class AISourceViewerConfiguration extends SourceViewerConfiguration {
-  private static final int LIMIT = 2 * 512 * 1024;
-  private AIRuleScanner rules = new AIRuleScanner();
-  private DefaultDamagerRepairer dmg;
+  private final EditorManager updateManager;
+  private final DefaultDamagerRepairer dmg;
   private final Supplier<Path> baseDirectory;
 
   public AISourceViewerConfiguration(EditorManager updateManager, Supplier<Path> baseDirectory) {
     this.baseDirectory = baseDirectory;
-    rules.setUpdateManager(updateManager);
-    dmg = new DamagerRepairer(rules, updateManager);
+    this.updateManager = updateManager;
+    dmg = new DamagerRepairer(updateManager.highlighting().newCacheReader(), updateManager);
   }
 
   @Override
@@ -60,7 +61,13 @@ public class AISourceViewerConfiguration extends SourceViewerConfiguration {
   @Override
   public IPresentationReconciler getPresentationReconciler(ISourceViewer sourceViewer) {
     PresentationReconciler reconciler = new PresentationReconciler();
-    rules.init(sourceViewer.getTextWidget().getFont());
+    updateManager.highlighting().setTokenizer(new AIRuleScanner(sourceViewer.getTextWidget().getFont()), (offset, length) -> {
+      var range = new TypedRegion(offset, length, IDocument.DEFAULT_CONTENT_TYPE);
+      var presentation = new TextPresentation(range, 32);
+      dmg.createPresentation(presentation, range);
+      // Apply the cache via JFace so the AnnotationPainter still contributes its styles.
+      sourceViewer.changeTextPresentation(presentation, false);
+    });
     reconciler.setDamager(dmg, IDocument.DEFAULT_CONTENT_TYPE);
     reconciler.setRepairer(dmg, IDocument.DEFAULT_CONTENT_TYPE);
     return reconciler;
@@ -74,21 +81,16 @@ public class AISourceViewerConfiguration extends SourceViewerConfiguration {
     private EditorManager updateManager;
 
     private DamagerRepairer(ITokenScanner scanner, EditorManager updateManager) {
-      super(scanner);
+      super(scanner, new TextAttribute(null));
       this.updateManager = updateManager;
     }
 
     @Override
-    public void createPresentation(TextPresentation presentation, ITypedRegion region) {
-      if (fDocument != null && fDocument.getLength() > LIMIT)
-        addRange(presentation, region.getOffset(), region.getLength(), AIRuleScanner.DEFAULT_ATTR);
-      else
-        super.createPresentation(presentation, region);
-    }
-
-    @Override
     public IRegion getDamageRegion(ITypedRegion partition, DocumentEvent e, boolean documentPartitioningChanged) {
-      var node = updateManager.getAst().find(e.getOffset(), e.getOffset() + e.getLength()).getNode();
+      var ast = updateManager.getAst();
+      if (ast == null)
+        return new Region(0, 0);
+      var node = ast.find(e.getOffset(), e.getOffset() + e.getLength()).getNode();
       // Only report damage when the event range matches a complete AST node.
       if (node != null && e.getOffset() == node.getOffset() && e.getLength() == node.length())
         return new Region(node.getOffset(), node.length());

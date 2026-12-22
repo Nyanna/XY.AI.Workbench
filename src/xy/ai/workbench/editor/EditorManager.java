@@ -28,6 +28,11 @@ public class EditorManager {
   private static final long IDLE_KEEP_ALIVE_MS = 30_000L;
   private final List<IManagerListener> listeners = new CopyOnWriteArrayList<>();
   private final ThreadPoolExecutor background = createBackgroundPool();
+  private final ViewportHighlighting highlighting = new ViewportHighlighting(this);
+
+  ViewportHighlighting highlighting() {
+    return highlighting;
+  }
 
   private static ThreadPoolExecutor createBackgroundPool() {
     int maxThreads = Math.max(1, Math.min(16, Runtime.getRuntime().availableProcessors()));
@@ -60,6 +65,7 @@ public class EditorManager {
     this.viewer = viewer;
     if (viewer.getTextWidget() != null)
       display = viewer.getTextWidget().getDisplay();
+    highlighting.install(viewer);
     viewer.addTextInputListener(textInputListener);
     IDocument doc = viewer.getDocument();
     if (doc != null)
@@ -68,6 +74,7 @@ public class EditorManager {
 
   public void uninstall() {
     cancelPending();
+    highlighting.uninstall();
     background.shutdownNow();
     if (doc != null)
       doc.removeDocumentListener(documentLst);
@@ -109,6 +116,7 @@ public class EditorManager {
   }
 
   private void changed(int offset, int removedLen, int insertedLen) {
+    highlighting.documentChanged();
     int accStart = offset;
     int accOldLen = removedLen;
     int accSpan = removedLen;
@@ -149,12 +157,6 @@ public class EditorManager {
   private void update(ModificationRange range) {
     Node node = range.getNode();
     for (IManagerListener l : listeners) l.onAstUpdated(node);
-    if (viewer instanceof ITextViewerExtension2 ext2)
-      try {
-        ext2.invalidateTextPresentation(node.getOffset(), node.length());
-      } catch (IllegalArgumentException e) {
-        // region outside the (possibly just replaced) doc - ignore.
-      }
     if (spell != null && !background.isShutdown())
       background.execute(() -> {
         try {
@@ -201,6 +203,7 @@ public class EditorManager {
       pending.clear();
       regions.sort(Comparator.comparingInt(RegionList.Region::offset));
       for (RegionList.Region<Integer> r : regions) update(ast.update(r.offset(), r.value(), r.length()));
+      highlighting.astReady();
     }
   }
 
@@ -224,6 +227,7 @@ public class EditorManager {
     @Override
     public void inputDocumentAboutToBeChanged(IDocument oldInput, IDocument newInput) {
       cancelPending();
+      highlighting.reset();
       if (oldInput != null)
         oldInput.removeDocumentListener(documentLst);
     }
@@ -244,8 +248,10 @@ public class EditorManager {
       if (spell != null)
         spell.onDocumentChanged(newInput);
       for (IManagerListener l : listeners) l.onDocumentChanged(oldInput, newInput);
-      if (initial != null)
+      if (initial != null) {
         update(initial);
+        highlighting.viewportChanged();
+      }
     }
   }
 }
