@@ -27,6 +27,8 @@ import com.fasterxml.jackson.databind.node.TextNode;
 import xy.ai.conscious.connector.claudecode.JsonUtil;
 import xy.ai.conscious.connector.claudecode.YamlRenderer;
 import xy.ai.conscious.core.LOG;
+import java.net.URLEncoder;
+import java.util.ArrayList;
 
 public class MCPClient {
   public static final String MCPC_REASON_ARGUMENT = "reason";
@@ -119,13 +121,17 @@ public class MCPClient {
   }
 
   public JsonNode callTool(String name, JsonNode arguments, JsonNode toolCallId, String sessionKey, Collection<String> sessionTools) {
+    return callTool(name, arguments, toolCallId, sessionKey, sessionTools, null);
+  }
+
+  public JsonNode callTool(String name, JsonNode arguments, JsonNode toolCallId, String sessionKey, Collection<String> sessionTools, String mcpcIgnoreAdditions) {
     Session session = sessionKey == null ? defaultSession : callSessions.computeIfAbsent(sessionKey, k -> new Session(toSessionUuid(k)));
     String tools = sessionKey == null ? ALL_TOOLS : toolsHeader(name, sessionTools);
     synchronized (session) {
       ObjectNode params = mapper.createObjectNode();
       params.put("name", name);
       params.set("arguments", arguments != null && arguments.isObject() ? arguments : mapper.createObjectNode());
-      JsonNode result = sendRequest(session, tools, "tools/call", params);
+      JsonNode result = sendRequest(session, tools, "tools/call", params, mcpcIgnoreAdditions);
       boolean hasToolCallId = toolCallId != null && !toolCallId.isMissingNode() && !toolCallId.isNull();
       boolean isError = result.path("isError").asBoolean(false);
       if (!hasToolCallId && isError)
@@ -209,8 +215,8 @@ public class MCPClient {
     ObjectNode info = params.putObject("clientInfo");
     info.put("name", "xy.ai.workbench");
     info.put("version", "1.0");
-    send(session, tools, request("initialize", params), true);
-    send(session, tools, notification("notifications/initialized"), false);
+    send(session, tools, request("initialize", params), true, null);
+    send(session, tools, notification("notifications/initialized"), false, null);
     session.initialized = true;
     if (session == defaultSession && !connectNotified) {
       connectNotified = true;
@@ -223,20 +229,28 @@ public class MCPClient {
   }
 
   private JsonNode sendRequest(Session session, String tools, String method, JsonNode params) {
+    return sendRequest(session, tools, method, params, null);
+  }
+
+  private JsonNode sendRequest(Session session, String tools, String method, JsonNode params, String allow) {
     ensureConnected(session, tools);
     try {
-      return send(session, tools, request(method, params), true);
+      return send(session, tools, request(method, params), true, allow);
     } catch (SessionNotInitializedException e) {
       // MCPC rejected the request before dispatching it, so it is safe to retry once.
       ensureConnected(session, tools);
-      return send(session, tools, request(method, params), true);
+      return send(session, tools, request(method, params), true, allow);
     }
   }
 
-  private JsonNode send(Session session, String tools, ObjectNode rpc, boolean expectResult) {
+  private JsonNode send(Session session, String tools, ObjectNode rpc, boolean expectResult, String allow) {
     try {
       String body = mapper.writeValueAsString(rpc);
-      HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(SERVER_URL)).timeout(TIMEOUT).header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream").header("X-MCPC-TOOLS", tools).header("X-MCPC-CONTROL", "off").header("X-MCPC-SESSION-ID", session.id);
+      String url = SERVER_URL;
+      String allowParam = toAllowQuery(allow);
+      if (allowParam != null)
+        url += "?allow=" + URLEncoder.encode(allowParam, StandardCharsets.UTF_8);
+      HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(url)).timeout(TIMEOUT).header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream").header("X-MCPC-TOOLS", tools).header("X-MCPC-CONTROL", "off").header("X-MCPC-SESSION-ID", session.id);
       String mcpSessionId = session.mcpSessionId;
       if (mcpSessionId != null)
         builder.header("Mcp-Session-Id", mcpSessionId);
@@ -267,6 +281,18 @@ public class MCPClient {
       LOG.error("MCP server unreachable", e);
       throw new IllegalStateException("MCP server unreachable", e);
     }
+  }
+
+  static String toAllowQuery(String additions) {
+    if (additions == null)
+      return null;
+    List<String> parts = new ArrayList<>();
+    for (String line : additions.split("[\\r\\n,]+")) {
+      String part = line.strip();
+      if (!part.isEmpty())
+        parts.add(part);
+    }
+    return String.join(",", parts);
   }
 
   private JsonNode parseMessage(HttpResponse<String> response) throws JsonProcessingException {

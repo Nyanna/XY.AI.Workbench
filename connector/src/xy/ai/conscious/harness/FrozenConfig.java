@@ -27,13 +27,18 @@ public class FrozenConfig {
   public final CacheMode cacheMode;
   public final OutputMode outputMode;
   /**
+   * Session-specific additional .mcpcignore allow lines. Not part of the hash:
+   * it can be changed at any time within the same session.
+   */
+  public final String mcpcIgnoreAdditions;
+  /**
    * Rule id to settings deviating from the rule defaults. Not part of the hash:
    * it only steers the evaluation of answers, not the session.
    */
   public final Map<String, RuleSettings> ruleSettings;
   private String hash;
 
-  private FrozenConfig(String keys, Model model, AgentProfile profile, Reasoning reasoning, List<String> tools, String systemPrompt, Double topP, Double temperature, Long maxOutputTokens, Integer reasoningBudget, CacheMode cacheMode, OutputMode outputMode, Map<String, RuleSettings> ruleSettings) {
+  private FrozenConfig(String keys, Model model, AgentProfile profile, Reasoning reasoning, List<String> tools, String systemPrompt, Double topP, Double temperature, Long maxOutputTokens, Integer reasoningBudget, CacheMode cacheMode, OutputMode outputMode, String mcpcIgnoreAdditions, Map<String, RuleSettings> ruleSettings) {
     this.keys = keys;
     this.model = model;
     this.profile = profile;
@@ -46,20 +51,14 @@ public class FrozenConfig {
     this.reasoningBudget = reasoningBudget;
     this.cacheMode = cacheMode;
     this.outputMode = outputMode;
+    this.mcpcIgnoreAdditions = mcpcIgnoreAdditions;
     this.ruleSettings = Map.copyOf(RuleSettings.copyOf(ruleSettings));
   }
 
-  /**
-   * Independent copy; {@code model} and {@code keys} are mutated by prompt preprocessing.
-   */
   public FrozenConfig copy() {
-    return new FrozenConfig(keys, model, profile, reasoning, tools, systemPrompt, topP, temperature, maxOutputTokens, reasoningBudget, cacheMode, outputMode, ruleSettings);
+    return new FrozenConfig(keys, model, profile, reasoning, tools, systemPrompt, topP, temperature, maxOutputTokens, reasoningBudget, cacheMode, outputMode, mcpcIgnoreAdditions, ruleSettings);
   }
 
-  /**
-   * Reads all relevant values from {@code cfg} once and renders the system
-   * prompt.
-   */
   public static FrozenConfig from(ConfigManager cfg) {
     String systemPrompt = null;
     if (cfg.isInputEnabled(InputMode.SystemPrompt)) {
@@ -76,7 +75,7 @@ public class FrozenConfig {
     String keys = cfg.getKeys();
     for (String key : keys.split(",")) if (cfg.getModel().cap.acceptsKey(key))
       keys = key;
-    return new FrozenConfig(keys, cfg.getModel(), cfg.getProfile(), cfg.getReasoning(), tools, systemPrompt, cfg.getTopP(), cfg.getTemperature(), cfg.getMaxOutputTokens(), cfg.getReasoningBudget(), cfg.getCacheMode(), cfg.getOuputMode(), cfg.getRuleSettings());
+    return new FrozenConfig(keys, cfg.getModel(), cfg.getProfile(), cfg.getReasoning(), tools, systemPrompt, cfg.getTopP(), cfg.getTemperature(), cfg.getMaxOutputTokens(), cfg.getReasoningBudget(), cfg.getCacheMode(), cfg.getOuputMode(), cfg.getMcpcIgnoreAdditions(), cfg.getRuleSettings());
   }
 
   /**

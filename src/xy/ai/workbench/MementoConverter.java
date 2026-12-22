@@ -28,6 +28,7 @@ public class MementoConverter {
     snap.temperature = cfg.temperature;
     snap.topP = cfg.topP;
     snap.freeText = cfg.freeText;
+    snap.mcpcIgnoreAdditions = cfg.getMcpcIgnoreAdditions();
     if (cfg.model != null) {
       snap.modelProvider = cfg.model.cap.getKeyPattern().name();
       snap.modelDisplayName = cfg.model.displayName;
@@ -69,6 +70,7 @@ public class MementoConverter {
     public Double temperature;
     public Double topP;
     public String freeText;
+    public String mcpcIgnoreAdditions;
     public String modelProvider;
     public String modelDisplayName;
     public String reasoning;

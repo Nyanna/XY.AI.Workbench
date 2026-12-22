@@ -14,18 +14,16 @@ public class SessionConfig {
   public Double topP = 0.1d;
   public Model model = Model.MCP_TOOLS;
   public AgentProfile profile;
-  public String[] systemPrompt = new String[] { //
-  "Answer very short and precise", //
-  "Be objective and neutral", //
-  "Don't repeat the input", //
-  "Don't ask follow-up questions", //
-  "#Use $ Markdown inline Latex syntax for math formulas", "#keep the input language", "#For generated code use english language", "#Replace all mathematical symbols and formulas in the input with a $ Latex inline syntax without changing or adding to the text." };
+  public String[] systemPrompt = new String[] {
+  "Answer very short and precise",
+  "Be objective and neutral", "Don't repeat the input", "Don't ask follow-up questions", "#Use $ Markdown inline Latex syntax for math formulas", "#keep the input language", "#For generated code use english language", "#Replace all mathematical symbols and formulas in the input with a $ Latex inline syntax without changing or adding to the text." };
   public OutputMode ouputMode = OutputMode.Append;
   public boolean[] inputModes = new boolean[InputMode.values().length];
   public Reasoning reasoning = Reasoning.minimal;
   public CacheMode cacheMode = CacheMode.Default;
   public Integer reasoningBudget = -1;
   public String freeText;
+  public String mcpcIgnoreAdditions;
   public String[] enabledTools = new String[0];
   /**
    * Rule id to settings that deviate from the rule defaults; absent means defaults.
@@ -51,6 +49,7 @@ public class SessionConfig {
     this.cacheMode = other.cacheMode;
     this.reasoningBudget = other.reasoningBudget;
     this.freeText = other.freeText;
+    this.mcpcIgnoreAdditions = other.mcpcIgnoreAdditions;
     this.enabledTools = other.enabledTools;
     this.ruleSettings = RuleSettings.copyOf(other.ruleSettings);
   }
@@ -145,6 +144,14 @@ public class SessionConfig {
 
   public void setFreeText(String freeText) {
     this.freeText = freeText;
+  }
+
+  public String getMcpcIgnoreAdditions() {
+    return mcpcIgnoreAdditions;
+  }
+
+  public void setMcpcIgnoreAdditions(String mcpcIgnoreAdditions) {
+    this.mcpcIgnoreAdditions = mcpcIgnoreAdditions;
   }
 
   public String getFreeText() {

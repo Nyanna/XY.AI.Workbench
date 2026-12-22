@@ -35,6 +35,7 @@ import java.nio.file.Files;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchListener;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import xy.ai.conscious.harness.FrozenConfig;
 
 /**
  * Tests the editor dependent configuration handling of
@@ -358,6 +359,54 @@ class ConfigManagerAdapterTest {
     assertEquals("persisted", cm.getFreeText());
     assertEquals(0.6, cm.getTemperature());
     assertEquals(OutputMode.Chat, cm.getOuputMode());
+  }
+
+  @Test
+  void setMcpcIgnoreAdditions_notifiesObserversAndReturnsValue() {
+    List<String> seen = new ArrayList<>();
+    cm.addMcpcIgnoreAdditionsObs(seen::add, true);
+    assertEquals(1, seen.size());
+    assertNull(seen.get(0));
+    cm.setMcpcIgnoreAdditions("tests/\ndocs/");
+    assertEquals("tests/\ndocs/", cm.getMcpcIgnoreAdditions());
+    assertEquals(2, seen.size());
+    assertEquals("tests/\ndocs/", seen.get(1));
+    cm.setMcpcIgnoreAdditions("tests/\ndocs/");
+    assertEquals(2, seen.size(), "unchanged value must not notify again");
+  }
+
+  @Test
+  void editorConfigs_areIndependentForMcpcIgnoreAdditions() {
+    activate(EDITOR_A);
+    cm.setMcpcIgnoreAdditions("a/");
+    activate(EDITOR_B);
+    cm.setMcpcIgnoreAdditions("b/");
+    assertEquals("b/", cm.getMcpcIgnoreAdditions());
+    activate(EDITOR_A);
+    assertEquals("a/", cm.getMcpcIgnoreAdditions());
+    activate(EDITOR_B);
+    assertEquals("b/", cm.getMcpcIgnoreAdditions());
+  }
+
+  @Test
+  void saveAndLoad_restoresMcpcIgnoreAdditions() {
+    var source = newAdapter(new CapturingListener());
+    source.setModel(MODEL);
+    source.setMcpcIgnoreAdditions("tests/\ndocs/");
+    IMemento memento = memento();
+    source.saveConfig(memento);
+    cm.loadConfig(memento);
+    assertEquals("tests/\ndocs/", cm.getMcpcIgnoreAdditions());
+  }
+
+  @Test
+  void mcpcIgnoreAdditions_doNotAffectSessionHash() {
+    cm.setMcpcIgnoreAdditions("tests/");
+    String hashBefore = FrozenConfig.from(cm).getHash();
+    cm.setMcpcIgnoreAdditions("docs/");
+    FrozenConfig frozen = FrozenConfig.from(cm);
+    assertEquals("docs/", frozen.mcpcIgnoreAdditions);
+    assertEquals(hashBefore, frozen.getHash());
   }
 
   @Test

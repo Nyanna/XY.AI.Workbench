@@ -16,7 +16,7 @@ public class InstructionSection {
   private final UpdateGuard guard = new UpdateGuard();
   private final SelectTab selectTab;
   private final EditTab editTab;
-  private final ToolsTab toolsTab = new ToolsTab();
+  private final ToolsTab toolsTab;
   private final RulesTab rulesTab = new RulesTab();
   private final PresetsTab presetsTab = new PresetsTab();
   private final InputsTable inputsTable = new InputsTable();
@@ -25,6 +25,7 @@ public class InstructionSection {
     this.toolkit = toolkit;
     this.selectTab = new SelectTab(toolkit, guard, reflow);
     this.editTab = new EditTab(toolkit, guard, reflow);
+    this.toolsTab = new ToolsTab(toolkit, guard, reflow);
   }
 
   public void create(Composite body, ConfigManager cfg, InputStats stats, Shell shell) {

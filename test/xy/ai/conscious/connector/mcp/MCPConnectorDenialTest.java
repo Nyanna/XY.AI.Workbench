@@ -42,6 +42,6 @@ class MCPConnectorDenialTest {
   }
 
   private MCPRequest request(String suffix, String yaml) {
-    return new MCPRequest("request", null, null, CommandRegistry.detect("/call " + CALL_ID + suffix), yaml);
+    return new MCPRequest("request", null, null, null, CommandRegistry.detect("/call " + CALL_ID + suffix), yaml);
   }
 }

@@ -35,7 +35,7 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
     Command command = prompt.arg.command;
     if (!(command instanceof ExitCommand) && !(command instanceof ToolCommand) && !(command instanceof CallCommand) && !(command instanceof CallEditCommand))
       throw new IllegalArgumentException(String.format("No command detected. [%s]", command == null ? "none" : command.getClass().getSimpleName()));
-    return new MCPRequest(UUID.randomUUID().toString(), prompt.config.systemPrompt, prompt.config.tools, command, prompt.arg.yaml);
+    return new MCPRequest(UUID.randomUUID().toString(), prompt.config.systemPrompt, prompt.config.tools, prompt.config.mcpcIgnoreAdditions, command, prompt.arg.yaml);
   }
 
   @Override
@@ -85,7 +85,7 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
       mon.setTaskName("MCP: calling — " + name);
     JsonNode tool = client.findTool(name);
     JsonNode arguments = control.fillReason(tool, call.path("arguments"));
-    JsonNode result = client.callTool(name, arguments, call.path("id"), sessionKeyOf(req.getPrompt()), req.tools);
+    JsonNode result = client.callTool(name, arguments, call.path("id"), sessionKeyOf(req.getPrompt()), req.tools, req.mcpcIgnoreAdditions);
     ObjectNode payload = ((ObjectNode) result).deepCopy();
     JsonNode toolCallId = payload.remove("id");
     return new MCPResponse(req.id, control.renderToolResult(toolCallId, payload));

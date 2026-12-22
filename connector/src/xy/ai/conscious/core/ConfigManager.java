@@ -24,6 +24,7 @@ public class ConfigManager {
   private AgentProfile[] enabledProfiles = new AgentProfile[0];
   private List<Consumer<SessionConfig>> systemPromptObs = new ArrayList<>();
   private List<Consumer<String>> systemFreeObs = new ArrayList<>();
+  private List<Consumer<String>> mcpcIgnoreAdditionsObs = new ArrayList<>();
   private List<Consumer<boolean[]>> inputObs = new ArrayList<>();
   private List<Consumer<InputMode>> inputModeObs = new ArrayList<>();
   private List<Consumer<Model>> modelObs = new ArrayList<>();
@@ -58,6 +59,7 @@ public class ConfigManager {
   public void clearObserver() {
     systemPromptObs.clear();
     systemFreeObs.clear();
+    mcpcIgnoreAdditionsObs.clear();
     inputObs.clear();
     inputModeObs.clear();
     keyObs.clear();
@@ -82,6 +84,7 @@ public class ConfigManager {
     cfg = target;
     systemPromptObs.forEach(c -> c.accept(cfg));
     systemFreeObs.forEach(c -> c.accept(cfg.freeText));
+    mcpcIgnoreAdditionsObs.forEach(c -> c.accept(cfg.getMcpcIgnoreAdditions()));
     inputObs.forEach(c -> c.accept(cfg.inputModes));
     if (cfg.keys != null)
       for (String key : cfg.keys.split(",")) keyObs.forEach(c -> c.accept(key));
@@ -318,6 +321,24 @@ public class ConfigManager {
     systemFreeObs.add(obs);
     if (initialize)
       obs.accept(cfg.freeText);
+  }
+
+  public void setMcpcIgnoreAdditions(String mcpcIgnoreAdditions) {
+    if (Objects.equals(cfg.getMcpcIgnoreAdditions(), mcpcIgnoreAdditions))
+      return;
+    ensureOwnConfig();
+    cfg.setMcpcIgnoreAdditions(mcpcIgnoreAdditions);
+    mcpcIgnoreAdditionsObs.forEach(c -> c.accept(cfg.getMcpcIgnoreAdditions()));
+  }
+
+  public String getMcpcIgnoreAdditions() {
+    return cfg.getMcpcIgnoreAdditions();
+  }
+
+  public void addMcpcIgnoreAdditionsObs(Consumer<String> obs, boolean initialize) {
+    mcpcIgnoreAdditionsObs.add(obs);
+    if (initialize)
+      obs.accept(cfg.getMcpcIgnoreAdditions());
   }
 
   public void addProfileObs(Consumer<AgentProfile> obs, boolean initialize) {

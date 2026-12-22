@@ -178,6 +178,8 @@ public class ConfigManagerAdapter extends ConfigManager {
         cm.setSystemPrompt(snap.systemPrompt);
       if (snap.freeText != null)
         cm.setSystemFree(snap.freeText);
+      if (snap.mcpcIgnoreAdditions != null)
+        cm.setMcpcIgnoreAdditions(snap.mcpcIgnoreAdditions);
       if (snap.outputMode != null)
         cm.setOuputMode(OutputMode.valueOf(snap.outputMode));
       if (snap.inputModes != null)
