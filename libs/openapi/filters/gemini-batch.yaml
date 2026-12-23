@@ -1,0 +1,157 @@
+# Filterschema fuer den OpenAI-Client.
+# Basis: die vollstaendige OpenAI-Spec
+base: gemini-v1-batch.yaml
+
+ops:
+  # nicht Retrieve/Cancel/List-Input-Items/Input-Tokens/Compact.
+  - op: keep-paths
+    values:
+      - /{api_version}/batches
+      - /{api_version}/batches/{generateContentBatch}
+      - /{api_version}/interactions/{id}/cancel
+      - /{api_version}/batches/{generateContentBatch}:cancel
+      - /{api_version}/batches/{generateContentBatch}:updateEmbedContentBatch
+      - /{api_version}/batches/{generateContentBatch}:updateGenerateContentBatch
+  - op: bind-path-parameter
+    name: api_version
+    value: v1
+      
+  - op: strip-refs
+    values:
+      - AudioContent
+      - AudioDelta
+      - AudioMediaProcessing
+      - AudioResponseFormat
+      - CodeExecution
+      - CodeExecutionCallArguments
+      - CodeExecutionCallDelta
+      - CodeExecutionCallStep
+      - CodeExecutionCallStepArguments
+      - CodeExecutionResultDelta
+      - CodeExecutionResultStep
+      - ComputerUse
+      - FileCitation
+      - FileSearch
+      - FileSearchCallDelta
+      - FileSearchCallStep
+      - FileSearchResult
+      - FileSearchResultDelta
+      - FileSearchResultStep
+      - GoogleMaps
+      - GoogleMapsCallArguments
+      - GoogleMapsCallDelta
+      - GoogleMapsCallStep
+      - GoogleMapsCallStepArguments
+      - GoogleMapsResult
+      - GoogleMapsResultDelta
+      - GoogleMapsResultItem
+      - GoogleMapsResultPlaces
+      - GoogleMapsResultStep
+      - GoogleSearch
+      - GoogleSearchCallArguments
+      - GoogleSearchCallDelta
+      - GoogleSearchCallStep
+      - GoogleSearchCallStepArguments
+      - GoogleSearchResult
+      - GoogleSearchResultDelta
+      - GoogleSearchResultItem
+      - GoogleSearchResultStep
+      - GroundingToolCount
+      - ImageDelta
+      - ImageResponseFormat
+      - InteractionSseEvent
+      - InteractionSseEventInteraction
+      - InteractionSseStreamEvent
+      - McpServer
+      - McpServerToolCallDelta
+      - McpServerToolCallStep
+      - McpServerToolResultDelta
+      - McpServerToolResultStep
+      - MediaResolution
+      - PlaceCitation
+      - Places
+      - ProcessingCallStep
+      - ProcessingResultStep
+      - UrlContext
+      - UrlContextCallArguments
+      - UrlContextCallDelta
+      - UrlContextCallStep
+      - UrlContextResult
+      - UrlContextResultDelta
+      - UrlContextResultStep
+      - VideoConfig
+      - VideoDelta
+      - VideoResponseFormat
+      - DocumentContent
+      - ImageContent
+      - VideoContent
+      - WebhookConfig
+      - AudioMetadata
+      - CitationMetadata
+      - CitationSource
+      - DocumentMetadata
+      - EmbedContentBatch
+      - EmbedContentBatchOutput
+      - EmbedContentBatchStats
+      - EmbedContentConfig
+      - EmbedContentRequest
+      - EmbedContentResponse
+      - EmbeddingUsageMetadata
+      - FileData
+      - GoogleSearchRetrieval
+      - GroundingAttribution
+      - GroundingChunk
+      - GroundingChunkCustomMetadata
+      - GroundingChunkStringList
+      - GroundingMetadata
+      - GroundingPassageId
+      - GroundingSupport
+      - Image
+      - ImageConfig
+      - LatLng
+      - Maps
+      - SearchEntryPoint
+      - SpreadsheetMetadata
+      - UrlContextMetadata
+      - UrlMetadata
+      - UsageMetadata
+      - VideoMetadata
+      - Web
+      
+  # correct missing type
+  - op: set
+    pointer: /components/schemas/Function/properties/parameters/type
+    value: object
+  - op: delete
+    pointer: /components/schemas/FunctionCallStep/properties/arguments/additionalProperties
+  - op: delete
+    pointer: /components/schemas/TextResponseFormat/properties/schema/additionalProperties
+  - op: delete
+    pointer: /components/schemas/Usage/properties/grounding_tool_count
+  - op: delete
+    pointer: /components/schemas/FunctionCall/properties/args/additionalProperties
+  - op: delete
+    pointer: /components/schemas/FunctionResponse/properties/response/additionalProperties
+  - op: delete
+    pointer: /components/schemas/InlinedRequest/properties/metadata/additionalProperties
+  - op: delete
+    pointer: /components/schemas/InlinedResponse/properties/metadata/additionalProperties
+  - op: delete
+    pointer: /components/schemas/Operation/properties/response/additionalProperties
+  - op: delete
+    pointer: /components/schemas/Operation/properties/metadata/additionalProperties
+  - op: delete
+    pointer: /components/schemas/Part/properties/partMetadata/additionalProperties
+  - op: delete
+    pointer: /components/schemas/Status/properties/details/items/additionalProperties
+  - op: delete
+    pointer: /components/schemas/ToolCall/properties/args/additionalProperties
+  - op: delete
+    pointer: /components/schemas/ToolResponse/properties/response/additionalProperties
+
+  # Alle durch obige Filter verwaisten Schemas/Parameter/Bodies entfernen.
+  - op: prune-orphan-schemas
+
+  # Tags und Vendor-Extensions (x-*) werden fuer die Client-Generierung nicht benoetigt.
+  - op: strip-tags
+  - op: strip-vendor-extensions

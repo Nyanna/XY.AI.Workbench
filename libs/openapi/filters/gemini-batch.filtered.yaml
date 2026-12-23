@@ -1,0 +1,1219 @@
+openapi: "3.0.3"
+info:
+  title: "Gemini API"
+  description: "The Gemini API allows developers to build generative AI applications using Gemini models. Gemini is our most capable model, built from the ground up to be multimodal. It can generalize and seamlessly understand, operate across, and combine different types of information including language, images, audio, video, and code. You can use the Gemini API for use cases like reasoning across text and images, content generation, dialogue agents, summarization and classification systems, and more.\n\nThis OpenAPI spec is the canonical description of the Gemini API. A [Discovery document](https://generativelanguage.googleapis.com/$discovery/rest?version=v1) is also available for Google API client libraries."
+  version: "v1"
+servers:
+  - url: "https://generativelanguage.googleapis.com"
+    description: "Global Endpoint"
+  - url: "https://generativelanguage.us.rep.googleapis.com/"
+    description: "Regional Endpoint"
+paths:
+  /v1/batches:
+    get:
+      operationId: "ListBatches"
+      description: "Lists operations that match the specified filter in the request. If the\nserver doesn't support this method, it returns `UNIMPLEMENTED`."
+      parameters:
+        - name: "filter"
+          in: "query"
+          description: "The standard list filter."
+          schema:
+            type: "string"
+        - name: "pageSize"
+          in: "query"
+          description: "The standard list page size."
+          schema:
+            type: "integer"
+            format: "int32"
+        - name: "pageToken"
+          in: "query"
+          description: "The standard list page token."
+          schema:
+            type: "string"
+        - name: "returnPartialSuccess"
+          in: "query"
+          description: "When set to `true`, operations that are reachable are returned as normal,\nand those that are unreachable are returned in the\nListOperationsResponse.unreachable\nfield.\n\nThis can only be `true` when reading across collections. For example, when\n`parent` is set to `\"projects/example/locations/-\"`.\n\nThis field is not supported by default and will result in an\n`UNIMPLEMENTED` error if set unless explicitly documented otherwise in\nservice or product specific documentation."
+          schema:
+            type: "boolean"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListOperationsResponse"
+      summary: "Listing batches"
+  /v1/batches/{generateContentBatch}:
+    delete:
+      operationId: "DeleteBatch"
+      description: "Deletes a long-running operation. This method indicates that the client is\nno longer interested in the operation result. It does not cancel the\noperation. If the server doesn't support this method, it returns\n`google.rpc.Code.UNIMPLEMENTED`."
+      parameters:
+        - name: "generateContentBatch"
+          in: "path"
+          description: "The batch ID. Forms the resource name `batches/{generateContentBatch}`."
+          required: true
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      summary: "Deleting a batch"
+    get:
+      operationId: "GetBatch"
+      description: "Gets the latest state of a long-running operation.  Clients can use this\nmethod to poll the operation result at intervals as recommended by the API\nservice."
+      parameters:
+        - name: "generateContentBatch"
+          in: "path"
+          description: "The batch ID. Forms the resource name `batches/{generateContentBatch}`."
+          required: true
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Operation"
+      summary: "Getting a batch"
+  /v1/batches/{generateContentBatch}:cancel:
+    post:
+      operationId: "CancelBatch"
+      description: "Starts asynchronous cancellation on a long-running operation.  The server\nmakes a best effort to cancel the operation, but success is not\nguaranteed.  If the server doesn't support this method, it returns\n`google.rpc.Code.UNIMPLEMENTED`.  Clients can use\nOperations.GetOperation or\nother methods to check whether the cancellation succeeded or whether the\noperation completed despite cancellation. On successful cancellation,\nthe operation is not deleted; instead, it becomes an operation with\nan Operation.error value with a google.rpc.Status.code of `1`,\ncorresponding to `Code.CANCELLED`."
+      parameters:
+        - name: "generateContentBatch"
+          in: "path"
+          description: "The batch ID. Forms the resource name `batches/{generateContentBatch}`."
+          required: true
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      summary: "Cancelling a batch"
+  /v1/batches/{generateContentBatch}:updateEmbedContentBatch:
+    patch:
+      operationId: "UpdateEmbedContentBatch"
+      description: "Updates a batch of EmbedContent requests for batch processing."
+      parameters:
+        - name: "generateContentBatch"
+          in: "path"
+          description: "The batch ID. Forms the resource name `batches/{generateContentBatch}`."
+          required: true
+          schema:
+            type: "string"
+        - name: "updateMask"
+          in: "query"
+          description: "Optional. The list of fields to update."
+          schema:
+            type: "string"
+            format: "google-fieldmask"
+            pattern: "^(\\s*[^,\\s.]+(\\s*[,.]\\s*[^,\\s.]+)*)?$"
+      summary: "Updating an embedding batch"
+  /v1/batches/{generateContentBatch}:updateGenerateContentBatch:
+    patch:
+      operationId: "UpdateGenerateContentBatch"
+      description: "Updates a batch of GenerateContent requests for batch processing."
+      parameters:
+        - name: "generateContentBatch"
+          in: "path"
+          description: "The batch ID. Forms the resource name `batches/{generateContentBatch}`."
+          required: true
+          schema:
+            type: "string"
+        - name: "updateMask"
+          in: "query"
+          description: "Optional. The list of fields to update."
+          schema:
+            type: "string"
+            format: "google-fieldmask"
+            pattern: "^(\\s*[^,\\s.]+(\\s*[,.]\\s*[^,\\s.]+)*)?$"
+      requestBody:
+        description: "Required. The batch to update."
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateContentBatch"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateContentBatch"
+      summary: "Updating a content generation batch"
+components:
+  parameters: {}
+  schemas:
+    BatchState:
+      type: "string"
+      enum:
+        - "BATCH_STATE_UNSPECIFIED"
+        - "BATCH_STATE_PENDING"
+        - "BATCH_STATE_RUNNING"
+        - "BATCH_STATE_SUCCEEDED"
+        - "BATCH_STATE_FAILED"
+        - "BATCH_STATE_CANCELLED"
+        - "BATCH_STATE_EXPIRED"
+    BatchStats:
+      description: "Stats about the batch."
+      type: "object"
+      properties:
+        requestCount:
+          description: "Output only. The number of requests in the batch."
+          type: "string"
+          format: "int64"
+          readOnly: true
+        successfulRequestCount:
+          description: "Output only. The number of requests that were successfully processed."
+          type: "string"
+          format: "int64"
+          readOnly: true
+        failedRequestCount:
+          description: "Output only. The number of requests that failed to be processed."
+          type: "string"
+          format: "int64"
+          readOnly: true
+        pendingRequestCount:
+          description: "Output only. The number of requests that are still pending processing."
+          type: "string"
+          format: "int64"
+          readOnly: true
+    Blob:
+      description: "Raw media bytes.\n\nText should not be sent as raw bytes, use the 'text' field."
+      type: "object"
+      properties:
+        mimeType:
+          description: "The IANA standard MIME type of the source data.\nExamples of supported types:\n- Images: image/png, image/jpeg, image/jpg, image/webp, image/heic,\nimage/heif, image/gif, image/avif\n- Audio: audio/*, video/audio/s16le, video/audio/wav\n- Video: video/*\n- Text: text/plain, text/html, text/css, text/javascript,\ntext/x-typescript, text/csv, text/markdown, text/x-python, text/xml,\ntext/rtf, video/text/timestamp\n- Applications: application/x-javascript, application/x-typescript,\napplication/x-python-code, application/json, application/x-ipynb+json,\napplication/rtf, application/pdf For additional context,\nsee [Supported file\nformats](https://aistudio.google.com/docs/file-input-methods#supported-content-types)."
+          type: "string"
+        data:
+          description: "Raw bytes for media formats."
+          type: "string"
+          format: "byte"
+    Candidate:
+      description: "A response candidate generated from the model."
+      type: "object"
+      properties:
+        index:
+          description: "Output only. Index of the candidate in the list of response candidates."
+          type: "integer"
+          format: "int32"
+          readOnly: true
+        content:
+          description: "Output only. Generated content returned from the model."
+          $ref: "#/components/schemas/Content"
+          readOnly: true
+        finishReason:
+          description: "Optional. Output only. The reason why the model stopped generating tokens.\n\nIf empty, the model has not stopped generating tokens."
+          type: "string"
+          enum:
+            - "FINISH_REASON_UNSPECIFIED"
+            - "STOP"
+            - "MAX_TOKENS"
+            - "SAFETY"
+            - "RECITATION"
+            - "LANGUAGE"
+            - "OTHER"
+            - "BLOCKLIST"
+            - "PROHIBITED_CONTENT"
+            - "SPII"
+            - "MALFORMED_FUNCTION_CALL"
+            - "IMAGE_SAFETY"
+            - "IMAGE_PROHIBITED_CONTENT"
+            - "IMAGE_OTHER"
+            - "NO_IMAGE"
+            - "IMAGE_RECITATION"
+            - "UNEXPECTED_TOOL_CALL"
+            - "TOO_MANY_TOOL_CALLS"
+            - "MISSING_THOUGHT_SIGNATURE"
+            - "MALFORMED_RESPONSE"
+            - "ESCALATION"
+            - "PUP_LIMITED_DISABLED"
+            - "CONTINUATION"
+          readOnly: true
+        finishMessage:
+          description: "Optional. Output only. Details the reason why the model stopped generating tokens.\nThis is populated only when `finish_reason` is set."
+          type: "string"
+          readOnly: true
+        safetyRatings:
+          description: "List of ratings for the safety of a response candidate.\n\nThere is at most one rating per category."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/SafetyRating"
+        tokenCount:
+          description: "Output only. Token count for this candidate."
+          type: "integer"
+          format: "int32"
+          readOnly: true
+        groundingAttributions:
+          description: "Output only. Attribution information for sources that contributed to a grounded answer.\n\nThis field is populated for `GenerateAnswer` calls."
+          type: "array"
+          readOnly: true
+        avgLogprobs:
+          description: "Output only. Average log probability score of the candidate."
+          type: "number"
+          format: "double"
+          readOnly: true
+        logprobsResult:
+          description: "Output only. Log-likelihood scores for the response tokens and top tokens"
+          $ref: "#/components/schemas/LogprobsResult"
+          readOnly: true
+        continuationToken:
+          description: "An optional opaque continuation token returned when `finish_reason` is\n`CONTINUATION`.\nClients can pass this token in a subsequent `GenerateContentRequest` to\ncontinue generation."
+          type: "string"
+          format: "byte"
+    CodeExecutionResult:
+      description: "Result of executing the `ExecutableCode`.\n\nGenerated only when the `CodeExecution` tool is used."
+      type: "object"
+      properties:
+        outcome:
+          description: "Required. Outcome of the code execution."
+          type: "string"
+          enum:
+            - "OUTCOME_UNSPECIFIED"
+            - "OUTCOME_OK"
+            - "OUTCOME_FAILED"
+            - "OUTCOME_DEADLINE_EXCEEDED"
+        id:
+          description: "Optional. The identifier of the `ExecutableCode` part this result is for.\nOnly populated if the corresponding `ExecutableCode` has an id."
+          type: "string"
+        output:
+          description: "Optional. Contains stdout when code execution is successful, stderr or other\ndescription otherwise."
+          type: "string"
+      required:
+        - "outcome"
+    Content:
+      description: "The base structured datatype containing multi-part content of a message.\n\nA `Content` includes a `role` field designating the producer of the `Content`\nand a `parts` field containing multi-part data that contains the content of\nthe message turn."
+      type: "object"
+      properties:
+        parts:
+          description: "Ordered `Parts` that constitute a single message. Parts may have different\nMIME types."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Part"
+        role:
+          description: "Optional. The producer of the content. Must be either 'user' or 'model'.\n\nUseful to set for multi-turn conversations, otherwise can be left blank\nor unset."
+          type: "string"
+    Empty:
+      description: "A generic empty message that you can re-use to avoid defining duplicated\nempty messages in your APIs. A typical example is to use it as the request\nor the response type of an API method. For instance:\n\n    service Foo {\n      rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);\n    }"
+      type: "object"
+    ExecutableCode:
+      description: "Code generated by the model that is meant to be executed, and the result\nreturned to the model.\n\nOnly generated when using the `CodeExecution` tool, in which the code will\nbe automatically executed, and a corresponding `CodeExecutionResult` will\nalso be generated."
+      type: "object"
+      properties:
+        language:
+          description: "Required. Programming language of the `code`."
+          type: "string"
+          enum:
+            - "LANGUAGE_UNSPECIFIED"
+            - "PYTHON"
+        code:
+          description: "Required. The code to be executed."
+          type: "string"
+        id:
+          description: "Optional. Unique identifier of the `ExecutableCode` part.\nThe server returns the `CodeExecutionResult` with the matching `id`."
+          type: "string"
+      required:
+        - "code"
+        - "language"
+    FunctionCall:
+      description: "A predicted `FunctionCall` returned from the model that contains\na string representing the `FunctionDeclaration.name` with the\narguments and their values."
+      type: "object"
+      properties:
+        name:
+          description: "Required. The name of the function to call.\nMust be a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum\nlength of 128."
+          type: "string"
+        id:
+          description: "Optional. Unique identifier of the function call. If populated, the client to\nexecute the `function_call` and return the response with the matching `id`."
+          type: "string"
+        args:
+          description: "Optional. The function parameters and values in JSON object format."
+          type: "object"
+      required:
+        - "name"
+    FunctionCallingConfig:
+      description: "Configuration for specifying function calling behavior."
+      type: "object"
+      properties:
+        mode:
+          description: "Optional. Specifies the mode in which function calling should execute. If\nunspecified, the default value will be set to AUTO."
+          type: "string"
+          enum:
+            - "MODE_UNSPECIFIED"
+            - "AUTO"
+            - "ANY"
+            - "NONE"
+            - "VALIDATED"
+        allowedFunctionNames:
+          description: "Optional. A set of function names that, when provided, limits the functions the model\nwill call.\n\nThis should only be set when the Mode is ANY or VALIDATED. Function names\nshould match [FunctionDeclaration.name]. When set, model will\npredict a function call from only allowed function names."
+          type: "array"
+          items:
+            type: "string"
+    FunctionDeclaration:
+      description: "Structured representation of a function declaration as defined by the\n[OpenAPI 3.03 specification](https://spec.openapis.org/oas/v3.0.3). Included\nin this declaration are the function name and parameters. This\nFunctionDeclaration is a representation of a block of code that can be used\nas a `Tool` by the model and executed by the client."
+      type: "object"
+      properties:
+        name:
+          description: "Required. The name of the function.\nMust be a-z, A-Z, 0-9, or contain underscores, colons, dots, and dashes,\nwith a maximum length of 128."
+          type: "string"
+        description:
+          description: "Required. A brief description of the function."
+          type: "string"
+        parameters:
+          description: "Optional. Describes the parameters to this function. Reflects the Open API 3.03\nParameter Object string Key: the name of the parameter. Parameter names are\ncase sensitive. Schema Value: the Schema defining the type used for the\nparameter."
+          $ref: "#/components/schemas/Schema"
+        response:
+          description: "Optional. Describes the output from this function in JSON Schema format. Reflects the\nOpen API 3.03 Response Object. The Schema defines the type used for the\nresponse value of the function."
+          $ref: "#/components/schemas/Schema"
+      required:
+        - "description"
+        - "name"
+    FunctionResponse:
+      description: "The result output from a `FunctionCall` that contains a string\nrepresenting the `FunctionDeclaration.name` and a structured JSON\nobject containing any output from the function is used as context to\nthe model. This should contain the result of a`FunctionCall` made\nbased on model prediction."
+      type: "object"
+      properties:
+        name:
+          description: "Required. The name of the function to call.\nMust be a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum\nlength of 128."
+          type: "string"
+        response:
+          description: "Required. The function response in JSON object format.\nCallers can use any keys of their choice that fit the function's syntax\nto return the function output, e.g. \"output\", \"result\", etc.\nIn particular, if the function call failed to execute, the response can\nhave an \"error\" key to return error details to the model.\n\nMultimedia can be included by using a subobject containing a single \"$ref\"\nkey whose value is the `inline_data.display_name` or\n`file_data.display_name` of a `FunctionResponsePart` holding the\nmultimedia. See [Multimodal function\nresponses](https://aistudio.google.com/docs/function-calling#multimodal)."
+          type: "object"
+        id:
+          description: "Optional. The identifier of the function call this response is for. Populated by the\nclient to match the corresponding function call `id`."
+          type: "string"
+        parts:
+          description: "Optional. Ordered `Parts` that constitute a function response. Parts may have\ndifferent IANA MIME types."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/FunctionResponsePart"
+      required:
+        - "name"
+        - "response"
+    FunctionResponseBlob:
+      description: "Raw media bytes for function response.\n\nText should not be sent as raw bytes, use the 'FunctionResponse.response'\nfield."
+      type: "object"
+      properties:
+        mimeType:
+          description: "The IANA standard MIME type of the source data.\nExamples:\n  - image/png\n  - image/jpeg\nIf an unsupported MIME type is provided, an error will be returned. For a\ncomplete list of supported types, see [Supported file\nformats](https://aistudio.google.com/docs/file-input-methods#supported-content-types)."
+          type: "string"
+        data:
+          description: "Raw bytes for media formats."
+          type: "string"
+          format: "byte"
+        displayName:
+          description: "Optional. Display name of the blob.\nUsed to provide a label or filename to distinguish blobs, and to reference\nthe blob from `FunctionResponse.response` (for example, via\n`{\"$ref\": \"DISPLAY_NAME\"}`)."
+          type: "string"
+    FunctionResponseFileData:
+      description: "URI based data for function response."
+      type: "object"
+      properties:
+        fileUri:
+          description: "Required. URI."
+          type: "string"
+        mimeType:
+          description: "The IANA standard MIME type of the source data.\nIf an unsupported MIME type is provided, an error will be returned. For a\ncomplete list of supported types, see [Multimodal function\nresponses](https://aistudio.google.com/docs/function-calling#multimodal)\nand [Supported file\nformats](https://aistudio.google.com/docs/file-input-methods#supported-content-types)."
+          type: "string"
+        displayName:
+          description: "Optional. Display name of the file.\nUsed to provide a label or filename to distinguish file data, and to\nreference the file from `FunctionResponse.response` (for example, via\n`{\"$ref\": \"DISPLAY_NAME\"}`)."
+          type: "string"
+      required:
+        - "fileUri"
+    FunctionResponsePart:
+      description: "A datatype containing media that is part of a `FunctionResponse` message.\n\nA `FunctionResponsePart` consists of data which has an associated datatype. A\n`FunctionResponsePart` can only contain one of the accepted types in\n`FunctionResponsePart.data`.\n\nMedia can be passed as raw bytes (`inline_data`) or by URI (`file_data`) with\nan IANA MIME type identifying the type and subtype of the media."
+      type: "object"
+      properties:
+        inlineData:
+          description: "Inline media bytes."
+          $ref: "#/components/schemas/FunctionResponseBlob"
+        fileData:
+          description: "URI based data."
+          $ref: "#/components/schemas/FunctionResponseFileData"
+        mediaProcessing:
+          description: "Optional. How the model processes this part's media for understanding.\nOnly meaningful for video parts (`inline_data` or `file_data` with video\nmime). Non-video parts ignore this field."
+          type: "string"
+          enum:
+            - "MEDIA_PROCESSING_UNSPECIFIED"
+            - "STATIC"
+            - "AGENTIC"
+            - "AUTO"
+    GenerateContentBatch:
+      description: "A resource representing a batch of `GenerateContent` requests."
+      type: "object"
+      properties:
+        model:
+          description: "Required. The name of the `Model` to use for generating the completion.\n\nFormat: `models/{model}`."
+          type: "string"
+        displayName:
+          description: "Required. The user-defined name of this batch."
+          type: "string"
+        inputConfig:
+          description: "Required. Input configuration of the instances on which batch processing\nare performed."
+          $ref: "#/components/schemas/InputConfig"
+        name:
+          description: "Output only. Identifier. Resource name of the batch.\n\nFormat: `batches/{batch_id}`."
+          type: "string"
+          readOnly: true
+        output:
+          description: "Output only. The output of the batch request."
+          $ref: "#/components/schemas/GenerateContentBatchOutput"
+          readOnly: true
+        createTime:
+          description: "Output only. The time at which the batch was created."
+          type: "string"
+          format: "date-time"
+          readOnly: true
+        endTime:
+          description: "Output only. The time at which the batch processing completed."
+          type: "string"
+          format: "date-time"
+          readOnly: true
+        updateTime:
+          description: "Output only. The time at which the batch was last updated."
+          type: "string"
+          format: "date-time"
+          readOnly: true
+        batchStats:
+          description: "Output only. Stats about the batch."
+          $ref: "#/components/schemas/BatchStats"
+          readOnly: true
+        state:
+          description: "Output only. The state of the batch."
+          $ref: "#/components/schemas/BatchState"
+          readOnly: true
+        priority:
+          description: "Optional. The priority of the batch. Batches with a higher priority value will be\nprocessed before batches with a lower priority value. Negative values are\nallowed. Default is 0."
+          type: "string"
+          format: "int64"
+      required:
+        - "displayName"
+        - "inputConfig"
+        - "model"
+    GenerateContentBatchOutput:
+      description: "The output of a batch request. This is returned in the\n`BatchGenerateContentResponse` or the `GenerateContentBatch.output` field."
+      type: "object"
+      properties:
+        responsesFile:
+          description: "Output only. The file ID of the file containing the responses.\nThe file will be a JSONL file with a single response per line.\nThe responses will be `GenerateContentResponse` messages formatted as\nJSON.\nThe responses will be written in the same order as the input requests."
+          type: "string"
+          readOnly: true
+        inlinedResponses:
+          description: "Output only. The responses to the requests in the batch. Returned when the batch was\nbuilt using inlined requests. The responses will be in the same order as\nthe input requests."
+          $ref: "#/components/schemas/InlinedResponses"
+          readOnly: true
+    GenerateContentRequest:
+      description: "Request to generate a completion from the model."
+      type: "object"
+      properties:
+        model:
+          description: "Required. The name of the `Model` to use for generating the completion.\n\nFormat: `models/{model}`."
+          type: "string"
+        contents:
+          description: "Required. The content of the current conversation with the model.\n\nFor single-turn queries, this is a single instance. For multi-turn queries\nlike\n[chat](https://aistudio.google.com/docs/text-generation#multi-turn-conversations),\nthis is a repeated field that contains the conversation history and the\nlatest request."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Content"
+        systemInstruction:
+          description: "Optional. Developer set [system\ninstruction(s)](https://aistudio.google.com/docs/text-generation#system-instructions).\nCurrently, text only."
+          $ref: "#/components/schemas/Content"
+        tools:
+          description: "Optional. A list of `Tools` the `Model` may use to generate the next response.\n\nA `Tool` is a piece of code that enables the system to interact with\nexternal systems to perform an action, or set of actions, outside of\nknowledge and scope of the `Model`. Supported `Tool`s are `Function` and\n`code_execution`. Refer to the [Function\ncalling](https://aistudio.google.com/docs/function-calling) and the\n[Code execution](https://aistudio.google.com/docs/code-execution)\nguides to learn more."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Tool"
+        toolConfig:
+          description: "Optional. Tool configuration for any `Tool` specified in the request. Refer to the\n[Function calling\nguide](https://aistudio.google.com/docs/function-calling#function_calling_modes)\nfor a usage example."
+          $ref: "#/components/schemas/ToolConfig"
+        safetySettings:
+          description: "Optional. A list of unique `SafetySetting` instances for blocking unsafe content.\n\nThis will be enforced on the `GenerateContentRequest.contents` and\n`GenerateContentResponse.candidates`. There should not be more than one\nsetting for each `SafetyCategory` type. The API will block any contents and\nresponses that fail to meet the thresholds set by these settings. This list\noverrides the default settings for each `SafetyCategory` specified in the\nsafety_settings. If there is no `SafetySetting` for a given\n`SafetyCategory` provided in the list, the API will use the default safety\nsetting for that category. Harm categories HARM_CATEGORY_HATE_SPEECH,\nHARM_CATEGORY_SEXUALLY_EXPLICIT, HARM_CATEGORY_DANGEROUS_CONTENT,\nHARM_CATEGORY_HARASSMENT, HARM_CATEGORY_CIVIC_INTEGRITY,\nHARM_CATEGORY_JAILBREAK are supported.\nRefer to the [guide](https://aistudio.google.com/docs/safety-settings)\nfor detailed information on available safety settings. Also refer to the\n[Safety guidance](https://aistudio.google.com/docs/safety-guidance) to\nlearn how to incorporate safety considerations in your AI applications."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/SafetySetting"
+        generationConfig:
+          description: "Optional. Configuration options for model generation and outputs."
+          $ref: "#/components/schemas/GenerationConfig"
+        serviceTier:
+          description: "Optional. The service tier of the request."
+          $ref: "#/components/schemas/ServiceTier"
+        store:
+          description: "Optional. Configures the logging behavior for a given request. If set, it takes\nprecedence over the project-level logging config."
+          type: "boolean"
+        continuationToken:
+          description: "Optional. An opaque continuation token used to resume generation from a\nprevious `GenerateContent` or `StreamGenerateContent` response that stopped\nwith `finish_reason` set to `CONTINUATION`. Note that `contents` is\nmandatory and must identically replicate the prompt and conversation\nhistory from the initial request when continuation token is provided in\na request."
+          type: "string"
+          format: "byte"
+        cacheControl:
+          description: "Optional. Request-level prefix caching controls. When omitted, the project or\nplatform default applies. Cannot be combined with `cached_content` unless\n`mode` is `OFF` (returns `INVALID_ARGUMENT`)."
+          allOf:
+            - $ref: "#/components/schemas/RequestCacheControl"
+      required:
+        - "contents"
+        - "model"
+    GenerateContentResponse:
+      description: "Response from the model supporting multiple candidate responses.\n\nSafety ratings and content filtering are reported for both\nprompt in `GenerateContentResponse.prompt_feedback` and for each candidate\nin `finish_reason` and in `safety_ratings`. The API:\n - Returns either all requested candidates or none of them\n - Returns no candidates at all only if there was something wrong with the\n   prompt (check `prompt_feedback`)\n - Reports feedback on each candidate in `finish_reason` and\n   `safety_ratings`."
+      type: "object"
+      properties:
+        candidates:
+          description: "Candidate responses from the model."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Candidate"
+        promptFeedback:
+          description: "Returns the prompt's feedback related to the content filters."
+          $ref: "#/components/schemas/PromptFeedback"
+        modelVersion:
+          description: "Output only. The model version used to generate the response."
+          type: "string"
+          readOnly: true
+        responseId:
+          description: "Output only. response_id is used to identify each response."
+          type: "string"
+          readOnly: true
+        modelStatus:
+          description: "Output only. The current model status of this model."
+          $ref: "#/components/schemas/ModelStatus"
+          readOnly: true
+    GenerationConfig:
+      description: "Configuration options for model generation and outputs. Not all parameters\nare configurable for every model."
+      type: "object"
+      properties:
+        candidateCount:
+          description: "Optional. Number of generated responses to return. If unset, this will default\nto 1. Please note that this doesn't work for previous generation\nmodels (Gemini 1.0 family)"
+          type: "integer"
+          format: "int32"
+        stopSequences:
+          description: "Optional. The set of character sequences (up to 5) that will stop output generation.\nIf specified, the API will stop at the first appearance of a\n`stop_sequence`. The stop sequence will not be included as part of the\nresponse."
+          type: "array"
+          items:
+            type: "string"
+        maxOutputTokens:
+          description: "Optional. The maximum number of tokens to include in a response candidate.\n\nNote: The default value varies by model, see the `Model.output_token_limit`\nattribute of the `Model` returned from the `getModel` function."
+          type: "integer"
+          format: "int32"
+        temperature:
+          description: "Optional. Controls the randomness of the output.\n\nNote: The default value varies by model, see the `Model.temperature`\nattribute of the `Model` returned from the `getModel` function.\n\nValues can range from [0.0, 2.0].\n\nThis field is no longer supported and is silently ignored on Gemini 3.6\nFlash and newer models."
+          type: "number"
+          format: "float"
+        topP:
+          description: "Optional. The maximum cumulative probability of tokens to consider when sampling.\n\nThe model uses combined Top-k and Top-p (nucleus) sampling.\n\nTokens are sorted based on their assigned probabilities so that only the\nmost likely tokens are considered. Top-k sampling directly limits the\nmaximum number of tokens to consider, while Nucleus sampling limits the\nnumber of tokens based on the cumulative probability.\n\nNote: The default value varies by `Model` and is specified by\nthe`Model.top_p` attribute returned from the `getModel` function. An empty\n`top_k` attribute indicates that the model doesn't apply top-k sampling\nand doesn't allow setting `top_k` on requests.\n\nThis field is no longer supported and is silently ignored on Gemini 3.6\nFlash and newer models."
+          type: "number"
+          format: "float"
+        topK:
+          description: "Optional. The maximum number of tokens to consider when sampling.\n\nGemini models use Top-p (nucleus) sampling or a combination of Top-k and\nnucleus sampling. Top-k sampling considers the set of `top_k` most probable\ntokens. Models running with nucleus sampling don't allow top_k setting.\n\nNote: The default value varies by `Model` and is specified by\nthe`Model.top_p` attribute returned from the `getModel` function. An empty\n`top_k` attribute indicates that the model doesn't apply top-k sampling\nand doesn't allow setting `top_k` on requests.\n\nThis field is no longer supported and is silently ignored on Gemini 3.6\nFlash and newer models."
+          type: "integer"
+          format: "int32"
+        seed:
+          description: "Optional. Seed used in decoding. If not set, the request uses a randomly generated\nseed."
+          type: "integer"
+          format: "int32"
+        responseMimeType:
+          description: "Optional. MIME type of the generated candidate text.\nSupported MIME types are:\n`text/plain`: (default) Text output.\n`application/json`: JSON response in the response candidates.\n`text/x.enum`: ENUM as a string response in the response candidates.\nRefer to the\n[docs](https://aistudio.google.com/docs/file-input-methods#text-file-types)\nfor a list of all supported text MIME types."
+          type: "string"
+        responseSchema:
+          description: "Optional. Output schema of the generated candidate text. Schemas must be a\nsubset of the [OpenAPI schema](https://spec.openapis.org/oas/v3.0.3#schema)\nand can be objects, primitives or arrays.\n\nIf set, a compatible `response_mime_type` must also be set.\nCompatible MIME types:\n`application/json`: Schema for JSON response.\nRefer to the [JSON text generation\nguide](https://aistudio.google.com/docs/structured-output) for more\ndetails.\n\nDeprecated. Use `response_format` instead."
+          $ref: "#/components/schemas/Schema"
+          deprecated: true
+        presencePenalty:
+          description: "Optional. Presence penalty applied to the next token's logprobs if the token has\nalready been seen in the response.\n\nThis penalty is binary on/off and not dependant on the number of times the\ntoken is used (after the first). Use\nfrequency_penalty\nfor a penalty that increases with each use.\n\nA positive penalty will discourage the use of tokens that have already\nbeen used in the response, increasing the vocabulary.\n\nA negative penalty will encourage the use of tokens that have already been\nused in the response, decreasing the vocabulary."
+          type: "number"
+          format: "float"
+        frequencyPenalty:
+          description: "Optional. Frequency penalty applied to the next token's logprobs, multiplied by the\nnumber of times each token has been seen in the respponse so far.\n\nA positive penalty will discourage the use of tokens that have already\nbeen used, proportional to the number of times the token has been used:\nThe more a token is used, the more difficult it is for the model to use\nthat token again increasing the vocabulary of responses.\n\nCaution: A _negative_ penalty will encourage the model to reuse tokens\nproportional to the number of times the token has been used. Small\nnegative values will reduce the vocabulary of a response. Larger negative\nvalues will cause the model to start repeating a common token  until it\nhits the max_output_tokens\nlimit."
+          type: "number"
+          format: "float"
+        responseLogprobs:
+          description: "Optional. If true, export the logprobs results in response."
+          type: "boolean"
+        logprobs:
+          description: "Optional. Only valid if response_logprobs=True.\nThis sets the number of top logprobs, including the chosen candidate, to\nreturn at each decoding step in the Candidate.logprobs_result. The\nnumber must be in the range of [0, 20]."
+          type: "integer"
+          format: "int32"
+        enableEnhancedCivicAnswers:
+          description: "Optional. Enables enhanced civic answers. It may not be available for all models."
+          type: "boolean"
+        responseModalities:
+          description: "Optional. The requested modalities of the response. Represents the set of modalities\nthat the model can return, and should be expected in the response. This is\nan exact match to the modalities of the response.\n\nA model may have multiple combinations of supported modalities. If the\nrequested modalities do not match any of the supported combinations, an\nerror will be returned.\n\nAn empty list is equivalent to requesting only text."
+          type: "array"
+          items:
+            type: "string"
+            enum:
+              - "MODALITY_UNSPECIFIED"
+              - "TEXT"
+              - "IMAGE"
+              - "AUDIO"
+        thinkingConfig:
+          description: "Optional. Config for thinking features.\nAn error will be returned if this field is set for models that don't\nsupport thinking."
+          $ref: "#/components/schemas/ThinkingConfig"
+        mediaResolution:
+          description: "Optional. If specified, the media resolution specified will be used."
+          type: "string"
+          enum:
+            - "MEDIA_RESOLUTION_UNSPECIFIED"
+            - "MEDIA_RESOLUTION_LOW"
+            - "MEDIA_RESOLUTION_MEDIUM"
+            - "MEDIA_RESOLUTION_HIGH"
+        responseFormat:
+          description: "Optional. Configuration for the response output format. Allows specifying output\nconfiguration per modality (text, audio, image) in a flat structure."
+          $ref: "#/components/schemas/ResponseFormatConfig"
+    HarmCategory:
+      type: "string"
+      enum:
+        - "HARM_CATEGORY_UNSPECIFIED"
+        - "HARM_CATEGORY_DEROGATORY"
+        - "HARM_CATEGORY_TOXICITY"
+        - "HARM_CATEGORY_VIOLENCE"
+        - "HARM_CATEGORY_SEXUAL"
+        - "HARM_CATEGORY_MEDICAL"
+        - "HARM_CATEGORY_DANGEROUS"
+        - "HARM_CATEGORY_HARASSMENT"
+        - "HARM_CATEGORY_HATE_SPEECH"
+        - "HARM_CATEGORY_SEXUALLY_EXPLICIT"
+        - "HARM_CATEGORY_DANGEROUS_CONTENT"
+        - "HARM_CATEGORY_CIVIC_INTEGRITY"
+        - "HARM_CATEGORY_JAILBREAK"
+    InlinedRequest:
+      description: "The request to be processed in the batch."
+      type: "object"
+      properties:
+        request:
+          description: "Required. The request to be processed in the batch."
+          $ref: "#/components/schemas/GenerateContentRequest"
+        metadata:
+          description: "Optional. The metadata to be associated with the request."
+          type: "object"
+      required:
+        - "request"
+    InlinedRequests:
+      description: "The requests to be processed in the batch if provided as part of the\nbatch creation request."
+      type: "object"
+      properties:
+        requests:
+          description: "Required. The requests to be processed in the batch."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/InlinedRequest"
+      required:
+        - "requests"
+    InlinedResponse:
+      description: "The response to a single request in the batch."
+      type: "object"
+      properties:
+        error:
+          description: "Output only. The error encountered while processing the request."
+          $ref: "#/components/schemas/Status"
+          readOnly: true
+        response:
+          description: "Output only. The response to the request."
+          $ref: "#/components/schemas/GenerateContentResponse"
+          readOnly: true
+        metadata:
+          description: "Output only. The metadata associated with the request."
+          type: "object"
+          readOnly: true
+    InlinedResponses:
+      description: "The responses to the requests in the batch."
+      type: "object"
+      properties:
+        inlinedResponses:
+          description: "Output only. The responses to the requests in the batch."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/InlinedResponse"
+          readOnly: true
+    InputConfig:
+      description: "Configures the input to the batch request."
+      type: "object"
+      properties:
+        fileName:
+          description: "The name of the `File` containing the input requests."
+          type: "string"
+        requests:
+          description: "The requests to be processed in the batch."
+          $ref: "#/components/schemas/InlinedRequests"
+    ListOperationsResponse:
+      description: "The response message for Operations.ListOperations."
+      type: "object"
+      properties:
+        operations:
+          description: "A list of operations that matches the specified filter in the request."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Operation"
+        nextPageToken:
+          description: "The standard List next-page token."
+          type: "string"
+        unreachable:
+          description: "Unordered list. Unreachable resources. Populated when the request sets\n`ListOperationsRequest.return_partial_success` and reads across\ncollections. For example, when attempting to list all resources across all\nsupported locations."
+          type: "array"
+          items:
+            type: "string"
+    LogprobsResult:
+      description: "Logprobs Result"
+      type: "object"
+      properties:
+        logProbabilitySum:
+          description: "Sum of log probabilities for all tokens."
+          type: "number"
+          format: "float"
+        topCandidates:
+          description: "Length = total number of decoding steps."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/TopCandidates"
+        chosenCandidates:
+          description: "Length = total number of decoding steps.\nThe chosen candidates may or may not be in top_candidates."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/LogprobsResultCandidate"
+    LogprobsResultCandidate:
+      description: "Candidate for the logprobs token and score."
+      type: "object"
+      properties:
+        token:
+          description: "The candidate’s token string value."
+          type: "string"
+        tokenId:
+          description: "The candidate’s token id value."
+          type: "integer"
+          format: "int32"
+        logProbability:
+          description: "The candidate's log probability."
+          type: "number"
+          format: "float"
+    ModelStage:
+      type: "string"
+      enum:
+        - "MODEL_STAGE_UNSPECIFIED"
+        - "UNSTABLE_EXPERIMENTAL"
+        - "EXPERIMENTAL"
+        - "PREVIEW"
+        - "STABLE"
+        - "LEGACY"
+        - "DEPRECATED"
+        - "RETIRED"
+    ModelStatus:
+      description: "The status of the underlying model. This is used to indicate the stage of the\nunderlying model and the retirement time if applicable."
+      type: "object"
+      properties:
+        modelStage:
+          description: "The stage of the underlying model."
+          $ref: "#/components/schemas/ModelStage"
+        retirementTime:
+          description: "The time at which the model will be retired."
+          type: "string"
+          format: "date-time"
+        message:
+          description: "A message explaining the model status."
+          type: "string"
+    Operation:
+      description: "This resource represents a long-running operation that is the result of a\nnetwork API call."
+      type: "object"
+      properties:
+        error:
+          description: "The error result of the operation in case of failure or cancellation."
+          $ref: "#/components/schemas/Status"
+        response:
+          description: "The normal, successful response of the operation.  If the original\nmethod returns no data on success, such as `Delete`, the response is\n`google.protobuf.Empty`.  If the original method is standard\n`Get`/`Create`/`Update`, the response should be the resource.  For other\nmethods, the response should have the type `XxxResponse`, where `Xxx`\nis the original method name.  For example, if the original method name\nis `TakeSnapshot()`, the inferred response type is\n`TakeSnapshotResponse`."
+          type: "object"
+        name:
+          description: "The server-assigned name, which is only unique within the same service that\noriginally returns it. If you use the default HTTP mapping, the\n`name` should be a resource name ending with `operations/{unique_id}`."
+          type: "string"
+        metadata:
+          description: "Service-specific metadata associated with the operation.  It typically\ncontains progress information and common metadata such as create time.\nSome services might not provide such metadata.  Any method that returns a\nlong-running operation should document the metadata type, if any."
+          type: "object"
+        done:
+          description: "If the value is `false`, it means the operation is still in progress.\nIf `true`, the operation is completed, and either `error` or `response` is\navailable."
+          type: "boolean"
+    Part:
+      description: "A datatype containing media that is part of a multi-part `Content` message.\n\nA `Part` consists of data which has an associated datatype. A `Part` can only\ncontain one of the accepted types in `Part.data`.\n\nA `Part` must have a fixed IANA MIME type identifying the type and subtype\nof the media if the `inline_data` field is filled with raw bytes."
+      type: "object"
+      properties:
+        text:
+          description: "Inline text."
+          type: "string"
+        inlineData:
+          description: "Inline media bytes."
+          $ref: "#/components/schemas/Blob"
+        functionCall:
+          description: "A predicted `FunctionCall` returned from the model that contains\na string representing the `FunctionDeclaration.name` with the\narguments and their values."
+          $ref: "#/components/schemas/FunctionCall"
+        functionResponse:
+          description: "The result output of a `FunctionCall` that contains a string\nrepresenting the `FunctionDeclaration.name` and a structured JSON\nobject containing any output from the function is used as context to\nthe model."
+          $ref: "#/components/schemas/FunctionResponse"
+        executableCode:
+          description: "Code generated by the model that is meant to be executed."
+          $ref: "#/components/schemas/ExecutableCode"
+        codeExecutionResult:
+          description: "Result of executing the `ExecutableCode`."
+          $ref: "#/components/schemas/CodeExecutionResult"
+        toolCall:
+          description: "Server-side tool call. This field is populated when the model\npredicts a tool invocation that should be executed on the server.\nThe client is expected to echo this message back to the API."
+          $ref: "#/components/schemas/ToolCall"
+        toolResponse:
+          description: "The output from a server-side `ToolCall` execution. This field is\npopulated by the client with the results of executing the\ncorresponding `ToolCall`."
+          $ref: "#/components/schemas/ToolResponse"
+        thought:
+          description: "Optional. Indicates if the part is thought from the model."
+          type: "boolean"
+        thoughtSignature:
+          description: "Optional. An opaque signature for the thought so it can be reused in subsequent\nrequests."
+          type: "string"
+          format: "byte"
+        partMetadata:
+          description: "Custom metadata associated with the Part.\nAgents using genai.Part as content representation may need to keep track\nof the additional information. For example it can be name of a file/source\nfrom which the Part originates or a way to multiplex multiple Part streams."
+          type: "object"
+        mediaProcessing:
+          description: "Optional. How the model processes this part's media for understanding.\nOnly meaningful for video parts (`inline_data` or `file_data` with video\nmime). Non-video parts ignore this field."
+          type: "string"
+          enum:
+            - "MEDIA_PROCESSING_UNSPECIFIED"
+            - "STATIC"
+            - "AGENTIC"
+            - "AUTO"
+    PromptFeedback:
+      description: "A set of the feedback metadata the prompt specified in\n`GenerateContentRequest.content`."
+      type: "object"
+      properties:
+        blockReason:
+          description: "Optional. If set, the prompt was blocked and no candidates are returned.\nRephrase the prompt."
+          type: "string"
+          enum:
+            - "BLOCK_REASON_UNSPECIFIED"
+            - "SAFETY"
+            - "OTHER"
+            - "BLOCKLIST"
+            - "PROHIBITED_CONTENT"
+            - "IMAGE_SAFETY"
+        safetyRatings:
+          description: "Ratings for safety of the prompt.\nThere is at most one rating per category."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/SafetyRating"
+    RequestCacheControl:
+      description: "Request-level prefix caching controls."
+      type: "object"
+      properties:
+        mode:
+          description: "Required. Request-level prefix caching mode. Omitting `cache_control` applies the\nproject or platform default."
+          type: "string"
+          enum:
+            - "MODE_UNSPECIFIED"
+            - false
+      required:
+        - "mode"
+    ResponseFormatConfig:
+      description: "Configuration for the response output format. This is a flat object\nwhere each optional sub-field configures a specific output modality."
+      type: "object"
+      properties:
+        text:
+          description: "Optional. Text output format configuration."
+          $ref: "#/components/schemas/TextResponseFormat"
+    RetrievalConfig:
+      description: "Retrieval config."
+      type: "object"
+      properties:
+        languageCode:
+          description: "Optional. The language code of the user.\nLanguage code for content. Use language tags defined by\n[BCP47](https://www.rfc-editor.org/rfc/bcp/bcp47.txt)."
+          type: "string"
+    SafetyRating:
+      description: "Safety rating for a piece of content.\n\nThe safety rating contains the category of harm and the\nharm probability level in that category for a piece of content.\nContent is classified for safety across a number of\nharm categories and the probability of the harm classification is included\nhere."
+      type: "object"
+      properties:
+        category:
+          description: "Required. The category for this rating."
+          $ref: "#/components/schemas/HarmCategory"
+        probability:
+          description: "Required. The probability of harm for this content."
+          type: "string"
+          enum:
+            - "HARM_PROBABILITY_UNSPECIFIED"
+            - "NEGLIGIBLE"
+            - "LOW"
+            - "MEDIUM"
+            - "HIGH"
+        blocked:
+          description: "Was this content blocked because of this rating?"
+          type: "boolean"
+      required:
+        - "category"
+        - "probability"
+    SafetySetting:
+      description: "Safety setting, affecting the safety-blocking behavior.\n\nPassing a safety setting for a category changes the allowed probability that\ncontent is blocked."
+      type: "object"
+      properties:
+        category:
+          description: "Required. The category for this setting."
+          $ref: "#/components/schemas/HarmCategory"
+        threshold:
+          description: "Required. Controls the probability threshold at which harm is blocked."
+          type: "string"
+          enum:
+            - "HARM_BLOCK_THRESHOLD_UNSPECIFIED"
+            - "BLOCK_LOW_AND_ABOVE"
+            - "BLOCK_MEDIUM_AND_ABOVE"
+            - "BLOCK_ONLY_HIGH"
+            - "BLOCK_NONE"
+            - false
+      required:
+        - "category"
+        - "threshold"
+    Schema:
+      description: "The `Schema` object allows the definition of input and output data types.\nThese types can be objects, but also primitives and arrays.\nRepresents a select subset of an [OpenAPI 3.0 schema\nobject](https://spec.openapis.org/oas/v3.0.3#schema)."
+      type: "object"
+      properties:
+        type:
+          description: "Required. Data type."
+          $ref: "#/components/schemas/Type"
+        format:
+          description: "Optional. The format of the data. Any value is allowed, but most do not trigger any\nspecial functionality."
+          type: "string"
+        title:
+          description: "Optional. The title of the schema."
+          type: "string"
+        description:
+          description: "Optional. A brief description of the parameter. This could contain examples of use.\nParameter description may be formatted as Markdown."
+          type: "string"
+        nullable:
+          description: "Optional. Indicates if the value may be null."
+          type: "boolean"
+        enum:
+          description: "Optional. Possible values of the element of Type.STRING with enum format.\nFor example we can define an Enum Direction as :\n{type:STRING, format:enum, enum:[\"EAST\", NORTH\", \"SOUTH\", \"WEST\"]}"
+          type: "array"
+          items:
+            type: "string"
+        items:
+          description: "Optional. Schema of the elements of Type.ARRAY."
+          $ref: "#/components/schemas/Schema"
+        maxItems:
+          description: "Optional. Maximum number of the elements for Type.ARRAY."
+          type: "string"
+          format: "int64"
+        minItems:
+          description: "Optional. Minimum number of the elements for Type.ARRAY."
+          type: "string"
+          format: "int64"
+        properties:
+          additionalProperties:
+            $ref: "#/components/schemas/Schema"
+          description: "Optional. Properties of Type.OBJECT."
+          type: "object"
+        required:
+          description: "Optional. Required properties of Type.OBJECT."
+          type: "array"
+          items:
+            type: "string"
+        minProperties:
+          description: "Optional. Minimum number of the properties for Type.OBJECT."
+          type: "string"
+          format: "int64"
+        maxProperties:
+          description: "Optional. Maximum number of the properties for Type.OBJECT."
+          type: "string"
+          format: "int64"
+        minimum:
+          description: "Optional. SCHEMA FIELDS FOR TYPE INTEGER and NUMBER\nMinimum value of the Type.INTEGER and Type.NUMBER"
+          type: "number"
+          format: "double"
+        maximum:
+          description: "Optional. Maximum value of the Type.INTEGER and Type.NUMBER"
+          type: "number"
+          format: "double"
+        minLength:
+          description: "Optional. SCHEMA FIELDS FOR TYPE STRING\nMinimum length of the Type.STRING"
+          type: "string"
+          format: "int64"
+        maxLength:
+          description: "Optional. Maximum length of the Type.STRING"
+          type: "string"
+          format: "int64"
+        pattern:
+          description: "Optional. Pattern of the Type.STRING to restrict a string to a regular expression."
+          type: "string"
+        anyOf:
+          description: "Optional. The value should be validated against any (one or more) of the subschemas\nin the list."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Schema"
+        propertyOrdering:
+          description: "Optional. The order of the properties.\nNot a standard field in open api spec. Used to determine the order of the\nproperties in the response."
+          type: "array"
+          items:
+            type: "string"
+      required:
+        - "type"
+    ServiceTier:
+      type: "string"
+      enum:
+        - "unspecified"
+        - "standard"
+        - "flex"
+        - "priority"
+    Status:
+      description: "The `Status` type defines a logical error model that is suitable for\ndifferent programming environments, including REST APIs and RPC APIs. It is\nused by [gRPC](https://github.com/grpc). Each `Status` message contains\nthree pieces of data: error code, error message, and error details.\n\nYou can find out more about this error model and how to work with it in the\n[API Design Guide](https://cloud.google.com/apis/design/errors)."
+      type: "object"
+      properties:
+        code:
+          description: "The status code, which should be an enum value of google.rpc.Code."
+          type: "integer"
+          format: "int32"
+        message:
+          description: "A developer-facing error message, which should be in English. Any\nuser-facing error message should be localized and sent in the\ngoogle.rpc.Status.details field, or localized by the client."
+          type: "string"
+        details:
+          description: "A list of messages that carry the error details.  There is a common set of\nmessage types for APIs to use."
+          type: "array"
+          items:
+            type: "object"
+    TextResponseFormat:
+      description: "Configuration for text output format."
+      type: "object"
+      properties:
+        mimeType:
+          description: "Optional. The MIME type of the text output."
+          type: "string"
+          enum:
+            - "MIME_TYPE_UNSPECIFIED"
+            - "APPLICATION_JSON"
+            - "TEXT_PLAIN"
+    ThinkingConfig:
+      description: "Config for thinking features."
+      type: "object"
+      properties:
+        includeThoughts:
+          description: "Indicates whether to include thoughts in the response.\nIf true, thoughts are returned only when available."
+          type: "boolean"
+        thinkingBudget:
+          description: "The number of thoughts tokens that the model should generate."
+          type: "integer"
+          format: "int32"
+        thinkingLevel:
+          description: "Optional. Controls the maximum depth of the model's internal reasoning process before\nit produces a response. The default value is model-dependent. Refer to the\n[Thinking levels\nguide](https://aistudio.google.com/docs/thinking#thinking-levels) for\nmore details. Recommended for Gemini 3 or later models. Use with earlier\nmodels results in an error."
+          type: "string"
+          enum:
+            - "THINKING_LEVEL_UNSPECIFIED"
+            - "MINIMAL"
+            - "LOW"
+            - "MEDIUM"
+            - "HIGH"
+            - "XHIGH"
+    Tool:
+      description: "Tool details that the model may use to generate response.\n\nA `Tool` is a piece of code that enables the system to interact with\nexternal systems to perform an action, or set of actions, outside of\nknowledge and scope of the model."
+      type: "object"
+      properties:
+        functionDeclarations:
+          description: "Optional. A list of `FunctionDeclarations` available to the model that can be used\nfor function calling.\n\nThe model or system does not execute the function. Instead the defined\nfunction may be returned as a FunctionCall\nwith arguments to the client side for execution. The model may decide to\ncall a subset of these functions by populating\nFunctionCall in the response. The next\nconversation turn may contain a\nFunctionResponse\nwith the Content.role \"function\" generation context for the next model\nturn."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/FunctionDeclaration"
+        mcpServers:
+          description: "Optional. MCP Servers to connect to."
+          type: "array"
+    ToolCall:
+      description: "A predicted server-side `ToolCall` returned from the model. This message\ncontains information about a tool that the model wants to invoke.\nThe client is NOT expected to execute this `ToolCall`. Instead, the\nclient should pass this `ToolCall` back to the API in a subsequent turn\nwithin a `Content` message, along with the corresponding `ToolResponse`."
+      type: "object"
+      properties:
+        toolType:
+          description: "Required. The type of tool that was called."
+          $ref: "#/components/schemas/ToolType"
+        id:
+          description: "Optional. Unique identifier of the tool call.\nThe server returns the tool response with the matching `id`."
+          type: "string"
+        toolName:
+          description: "Optional. The name of the tool that was called."
+          type: "string"
+        args:
+          description: "Optional. The tool call arguments.\nExample: {\"arg1\" : \"value1\", \"arg2\" : \"value2\" , ...}"
+          type: "object"
+      required:
+        - "toolType"
+    ToolConfig:
+      description: "The Tool configuration containing parameters for specifying `Tool` use\nin the request."
+      type: "object"
+      properties:
+        functionCallingConfig:
+          description: "Optional. Function calling config."
+          $ref: "#/components/schemas/FunctionCallingConfig"
+        retrievalConfig:
+          description: "Optional. Retrieval config."
+          $ref: "#/components/schemas/RetrievalConfig"
+        includeServerSideToolInvocations:
+          description: "Optional. If true, the API response will include the server-side tool calls and\nresponses within the `Content` message. This allows clients to\nobserve the server's tool interactions."
+          type: "boolean"
+    ToolResponse:
+      description: "The output from a server-side `ToolCall` execution. This message contains\nthe results of a tool invocation that was initiated by a `ToolCall`\nfrom the model. The client should pass this `ToolResponse` back to the API\nin a subsequent turn within a `Content` message, along with the corresponding\n`ToolCall`."
+      type: "object"
+      properties:
+        toolType:
+          description: "Required. The type of tool that was called, matching the `tool_type` in the\ncorresponding `ToolCall`."
+          $ref: "#/components/schemas/ToolType"
+        id:
+          description: "Optional. The identifier of the tool call this response is for."
+          type: "string"
+        response:
+          description: "Optional. The tool response."
+          type: "object"
+      required:
+        - "toolType"
+    ToolType:
+      type: "string"
+      enum:
+        - "TOOL_TYPE_UNSPECIFIED"
+        - "GOOGLE_SEARCH_WEB"
+        - "GOOGLE_SEARCH_IMAGE"
+        - "URL_CONTEXT"
+        - "GOOGLE_MAPS"
+        - "FILE_SEARCH"
+        - "MEDIA_PROCESSING"
+    TopCandidates:
+      description: "Candidates with top log probabilities at each decoding step."
+      type: "object"
+      properties:
+        candidates:
+          description: "Sorted by log probability in descending order."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/LogprobsResultCandidate"
+    Type:
+      type: "string"
+      enum:
+        - "TYPE_UNSPECIFIED"
+        - "STRING"
+        - "NUMBER"
+        - "INTEGER"
+        - "BOOLEAN"
+        - "ARRAY"
+        - "OBJECT"
+        - "NULL"
+  securitySchemes:
+    bearer_auth:
+      description: "Http bearer authentication."
+      type: "http"
+      scheme: "bearer"
+    google_oauth_code:
+      description: "Google Oauth 2.0 authorizationCode authentication flow."
+      type: "oauth2"
+      flows:
+        authorizationCode:
+          authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth"
+          refreshUrl: "https://oauth2.googleapis.com/token"
+          scopes:
+            https://www.googleapis.com/auth/devstorage.read_only: "View your data in Google Cloud Storage"
+          tokenUrl: "https://oauth2.googleapis.com/token"
+    google_oauth_implicit:
+      description: "Google Oauth 2.0 implicit authentication flow."
+      type: "oauth2"
+      flows:
+        implicit:
+          authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth"
+          scopes:
+            https://www.googleapis.com/auth/devstorage.read_only: "View your data in Google Cloud Storage"
+externalDocs:
+  url: "https://aistudio.google.com/api-reference"
+  description: "Gemini API reference"
