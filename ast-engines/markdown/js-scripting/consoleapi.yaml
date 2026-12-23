@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: Browser Console
+  version: 1.0.0
+  description: >-
+    JavaScript console of an open page. Variables and DOM changes
+    persist between calls of the same session.
+servers:
+  - url: http://127.0.0.1:3000
+
+paths:
+  /console:
+    parameters:
+      - $ref: "#/components/parameters/SessionId"
+    post:
+      operationId: evaluate
+      summary: Evaluate JavaScript in the console
+      description: >-
+        Scripts of the same session are evaluated one at a time. An uncaught
+        exception returns status 200 with the exception field set.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Evaluation" }
+      responses:
+        "200":
+          description: Script evaluated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /document:
+    parameters:
+      - $ref: "#/components/parameters/SessionId"
+    get:
+      operationId: getDocument
+      summary: Get the current document
+      description: The Accept header selects the format.
+      responses:
+        "200":
+          description: Current document
+          content:
+            text/html:
+              schema: { type: string }
+            text/markdown:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "406": { $ref: "#/components/responses/NotAcceptable" }
+    put:
+      operationId: setDocument
+      summary: Replace the document and reset the console
+      requestBody:
+        required: true
+        content:
+          text/html:
+            schema: { type: string }
+      responses:
+        "204": { description: Document replaced }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+components:
+  parameters:
+    SessionId:
+      name: Session-Id
+      in: header
+      required: true
+      description: >-
+        Chosen by the client. Each session has its own document and
+        console. An unknown ID opens a new session with an empty document.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: "^[A-Za-z0-9_-]+$"
+      examples:
+        default:
+          value: 3f2b8c1e-7a4d-4e0b-9c55-1d2e6f7a8b90
+
+  schemas:
+    Evaluation:
+      type: object
+      additionalProperties: false
+      required: [script]
+      properties:
+        script:
+          type: string
+          description: JavaScript to evaluate
+          examples: ["$$('article p').length"]
+
+    EvaluationResult:
+      type: object
+      required: [console, truncated, length, exception]
+      properties:
+        console:
+          type: string
+          description: Console messages and the value of the last expression
+        truncated:
+          type: boolean
+          description: Whether the console text was cut off
+        length:
+          type: integer
+          minimum: 0
+          description: Length of the console text before truncation
+        exception:
+          type: [string, "null"]
+          description: Uncaught exception, if any
+          examples: ["ReferenceError: foo is not defined"]
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+  responses:
+    BadRequest:
+      description: Malformed request or missing Session-Id
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotAcceptable:
+      description: Format not supported
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
