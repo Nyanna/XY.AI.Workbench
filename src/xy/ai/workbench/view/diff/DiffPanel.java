@@ -91,7 +91,6 @@ public class DiffPanel extends ViewPart {
     return action;
   }
 
-  @SuppressWarnings("restriction")
   private void setFeatureEnabled(boolean enabled) {
     syncAction.setEnabled(enabled);
     if (enabled) {

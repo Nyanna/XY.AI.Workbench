@@ -73,7 +73,8 @@ public class AISourceViewerConfiguration extends SourceViewerConfiguration {
   private static class DamagerRepairer extends DefaultDamagerRepairer {
     private EditorManager updateManager;
 
-    private DamagerRepairer(ITokenScanner scanner, EditorManager updateManager) {
+    @SuppressWarnings("deprecation")
+	private DamagerRepairer(ITokenScanner scanner, EditorManager updateManager) {
       super(scanner, new TextAttribute(null));
       this.updateManager = updateManager;
     }

@@ -16,16 +16,8 @@ Bundle-ClassPath: .,
  libs/deepseek-connector.jar,
  libs/anthropic-connector.jar,
  libs/openai-connector.jar,
- libs/google/api-common-2.68.0.jar,
- libs/google/error_prone_annotations-2.50.0.jar,
- libs/google/google-auth-library-credentials-1.52.0.jar,
- libs/google/google-auth-library-oauth2-http-1.52.0.jar,
- libs/google/google-genai-1.70.0.jar,
- libs/google/google-http-client-2.2.0.jar,
- libs/google/google-http-client-gson-2.2.0.jar,
- libs/google/gson-2.14.0.jar,
- libs/google/guava-33.7.1-jre.jar,
- libs/google/auto-value-annotations-1.11.0.jar
+ libs/gemini-connector.jar,
+ libs/gemini-batch-connector.jar
 Bundle-Vendor: Xyan Kruse
 Require-Bundle: org.eclipse.ui,
  org.eclipse.core.runtime,

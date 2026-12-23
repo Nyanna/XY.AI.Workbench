@@ -1,6 +1,4 @@
 # TODO
-- Google SDK entfernen und gegen eigene SDK tauschen (spart 16mb)
-  
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
   - größer ID space, gerichteter graph, referencen.
