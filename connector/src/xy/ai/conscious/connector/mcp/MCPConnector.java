@@ -67,7 +67,9 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
         return new MCPResponse(req.id, control.renderToolResult(TextNode.valueOf(call.parameter(0)), TextNode.valueOf(denialMessage)));
       if (req.yamlBlock == null || req.yamlBlock.isBlank())
         throw new IllegalArgumentException("No preceding ```yaml tool call block found before /call");
-      return invokeCall(req, control.parseYaml(req.yamlBlock), mon);
+      JsonNode yamlCall = control.parseYaml(req.yamlBlock);
+      call.validateId(yamlCall.path("id").asText(null));
+      return invokeCall(req, yamlCall, mon);
     }
     if (req.command instanceof CallEditCommand) {
       if (req.command.parameter(0) == null || req.command.parameter(0).isBlank())

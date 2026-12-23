@@ -27,6 +27,7 @@ import xy.ai.conscious.model.TimeStats;
 import xy.ai.conscious.model.Model.KeyPattern;
 import java.util.function.Consumer;
 import xy.ai.conscious.connector.mcp.MCPCEndpoint;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
   private static final int DEAD_TIMEOUT = 180_000;
@@ -116,9 +117,14 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
       // resolve the session first: do not answer the control request if its session is gone
       session = sessionManager.getSession(selectedUuid, params);
       ts.control(() -> controlClient.answer(ac.parameter(0), ac.action(), ac.parameter(2), ac.yaml()));
-    } else if (command instanceof CallCommand) {
+    } else if (command instanceof CallCommand cc) {
       if (req.arg.yaml == null || req.arg.yaml.isBlank())
         throw new IllegalArgumentException("No preceding ```yaml block found before /call");
+      try {
+        cc.validateId(controlClient.fromYaml(req.arg.yaml).path("id").asText(null));
+      } catch (JsonProcessingException e) {
+        throw new IllegalArgumentException("YAML Error", e);
+      }
       session = sessionManager.getSession(selectedUuid, params);
       if (!ts.control(() -> controlClient.submitEdit(req.arg.yaml)))
         throw new IllegalArgumentException("Invalid or incomplete edit YAML block");

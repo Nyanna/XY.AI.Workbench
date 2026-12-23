@@ -1,5 +1,4 @@
 # TODO
-- Call command id validieren
   
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
@@ -18,6 +17,7 @@
 	* Redundanz entfernen, Knoten (Knotenanzahl reduzieren), Contracts (Contracts vergrößern oder kollabieren oder selbst implementieren; Kanten reduzieren)
 	* Redundanz erhöhen, indem zentrale Knoten dupliziert und ihre Contracts reduziert werden
 	* Knoten verschieben (Zum Beispiel tiefere Schichten mit weniger Reichweite oder Sichtbarkeit)
+  * IR ständig via Server im speicher halten für referenz und symbolsuche
 
 - RAG
   - AST engine für chunking nutzen

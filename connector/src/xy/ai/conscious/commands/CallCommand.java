@@ -11,6 +11,14 @@ public class CallCommand extends Command {
     super(id, denialMessage);
   }
 
+  public void validateId(String yamlId) {
+    String id = parameter(0);
+    if (id == null || id.isBlank() || yamlId == null || yamlId.isBlank())
+      return;
+    if (!id.strip().equals(yamlId.strip()))
+      throw new IllegalArgumentException(String.format("Tool call id mismatch: %s %s does not match yaml block id '%s'", CMD_CALL, id, yamlId));
+  }
+
   public String denialMessage() {
     return parameter(1);
   }
