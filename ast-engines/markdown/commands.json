@@ -1,0 +1,6 @@
+{
+  "commands": {
+	  "runTests": {"script": "nvm exec npm test", "spill_to_disk": true},
+		"read.package.json": {"script": "cat package.json", "spill_to_disk": false}
+  }
+}
