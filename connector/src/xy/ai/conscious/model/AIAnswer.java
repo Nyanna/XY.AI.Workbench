@@ -13,6 +13,7 @@ public class AIAnswer {
   public String sessionId;
   public final TokenStats stats = new TokenStats();
   public final TimeStats time = new TimeStats();
+  public final StatusStats status = new StatusStats();
   public String answer = "";
   public String instructions = "";
   public final List<ModelMessage> messages = new ArrayList<>();
@@ -37,7 +38,9 @@ public class AIAnswer {
   }
 
   public String print() {
-    return String.format("%sid=%s, %s, %s", RESULT, sessionId, stats.print(), time.print());
+    String line = String.format("%sid=%s, %s, %s", RESULT, sessionId, stats.print(), time.print());
+    String statusBlock = status.print();
+    return statusBlock.isEmpty() ? line : line + ", " + statusBlock;
   }
 
   public static AIAnswer fromString(String line) {
@@ -56,6 +59,9 @@ public class AIAnswer {
     TimeStats t = TimeStats.fromString(rest);
     if (t != null)
       ans.time.add(t);
+    StatusStats s = StatusStats.fromString(rest);
+    if (s != null)
+      ans.status.set(s);
     return ans;
   }
 }

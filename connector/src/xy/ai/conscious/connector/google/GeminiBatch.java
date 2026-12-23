@@ -1,215 +1,224 @@
 package xy.ai.conscious.connector.google;
 
-import java.util.ArrayList;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-
-import com.google.genai.types.BatchJob;
-
-import xy.ai.conscious.batch.BatchState;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
 import xy.ai.conscious.connector.IAIBatch;
+import xy.ai.conscious.connector.openapi.gemini_batch.components.Operation;
 import xy.ai.conscious.model.AIAnswer;
+import xy.ai.conscious.batch.BatchState;
 
 public class GeminiBatch implements IAIBatch {
-	private String id;
-	private BatchJob batch;
+  private final String id;
+  private final Instant created = Instant.now();
+  private Operation operation;
+  private String[] requestIDs = new String[0];
+  private String result;
+  private String error;
+  private List<AIAnswer> answers = List.of();
 
-	private Date created = new Date();
-	// string content of result file
-	private String result;
-	// string content of error file
-	private String error;
-	private List<AIAnswer> answers = Collections.emptyList();
+  public GeminiBatch(String id) {
+    this.id = id;
+  }
 
-	public GeminiBatch(String id) {
-		this(id, null);
-	}
+  GeminiBatch(Operation operation) {
+    this(requireName(operation));
+    this.operation = operation;
+  }
 
-	public GeminiBatch(String id, BatchJob batch) {
-		this.id = id;
-		this.batch = batch;
-	}
+  private static String requireName(Operation operation) {
+    String name = operation.getName();
+    if (name == null || name.isBlank())
+      throw new IllegalStateException("Gemini Batch operation has no resource name");
+    return name;
+  }
 
-	@Override
-	public void setAnswers(List<AIAnswer> answ) {
-		answers = answ;
-	}
+  void setRequestIDs(String[] ids) {
+    requestIDs = ids.clone();
+  }
 
-	@Override
-	public Collection<AIAnswer> getAnswers() {
-		return answers;
-	}
+  JsonNode metadata() {
+    JsonNode metadata = operation == null ? null : operation.getMetadata();
+    return metadata == null ? MissingNode.getInstance() : metadata;
+  }
 
-	@Override
-	public void updateBy(IAIBatch entry) {
-		if (!(entry instanceof GeminiBatch))
-			throw new IllegalArgumentException("Tried to update incompatible batch entries");
-		GeminiBatch oi = (GeminiBatch) entry;
+  JsonNode jobError() {
+    return operation == null ? MissingNode.getInstance() : operation.node().path("error");
+  }
 
-		if (oi.batch != null)
-			batch = oi.batch;
-		if (oi.result != null)
-			result = oi.result;
-	}
+  JsonNode output() {
+    JsonNode response = operation == null ? null : operation.getResponse();
+    if (response != null) {
+      JsonNode output = response.path("output");
+      if (output.isObject())
+        return output;
+      if (response.hasNonNull("responsesFile") || response.hasNonNull("inlinedResponses"))
+        return response;
+    }
+    return metadata().path("output");
+  }
 
-	public void setBatch(BatchJob batch) {
-		this.batch = batch;
-	}
+  @Override
+  public void setAnswers(List<AIAnswer> answers) {
+    this.answers = List.copyOf(answers);
+  }
 
-	public BatchJob getBatch() {
-		return batch;
-	}
+  @Override
+  public Collection<AIAnswer> getAnswers() {
+    return answers;
+  }
 
-	@Override
-	public String getID() {
-		return batch != null ? batch.name().orElseThrow() : id;
-	}
+  @Override
+  public void updateBy(IAIBatch entry) {
+    if (!(entry instanceof GeminiBatch other) || !id.equals(other.id))
+      throw new IllegalArgumentException("Incompatible Gemini Batch entry");
+    if (other.operation != null)
+      operation = other.operation;
+    if (other.requestIDs.length > 0)
+      setRequestIDs(other.requestIDs);
+    if (other.result != null)
+      result = other.result;
+    if (other.error != null)
+      error = other.error;
+  }
 
-	@Override
-	public String getResult() {
-		return result;
-	}
+  @Override
+  public String getID() {
+    return id;
+  }
 
-	public void setResult(String result) {
-		this.result = result;
-	}
+  @Override
+  public String getResult() {
+    return result;
+  }
 
-	@Override
-	public String getError() {
-		return error;
-	}
+  void setResult(String result) {
+    this.result = result;
+  }
 
-	public void setError(String error) {
-		this.error = error;
-	}
+  @Override
+  public String getError() {
+    return error;
+  }
 
-	@Override
-	public Date getExpires() {
-		return null;
-	}
+  void setError(String error) {
+    this.error = error;
+  }
 
-	@Override
-	public int getTaskCount() {
-		String[] reqIds = getRequestIDs();
-		if (reqIds != null && reqIds.length > 0)
-			return reqIds.length;
-		return -1;
-	}
+  @Override
+  public Date getExpires() {
+    return null;
+  }
 
-	@Override
-	public float getCompletion() {
-		if (BatchState.Completed.equals(getState()))
-			return 1f;
-		return 0f;
-	}
+  @Override
+  public int getTaskCount() {
+    int count = metadata().path("batchStats").path("requestCount").asInt(-1);
+    if (count >= 0)
+      return count;
+    int known = getRequestIDs().length;
+    return known == 0 ? -1 : known;
+  }
 
-	@Override
-	public String[] getRequestIDs() {
-		if (batch != null && batch.displayName().isPresent()) {
-			List<String> result = new ArrayList<>();
-			String concatenated = batch.displayName().get();
+  @Override
+  public float getCompletion() {
+    if (getState() == BatchState.Completed)
+      return 1f;
+    JsonNode stats = metadata().path("batchStats");
+    long total = stats.path("requestCount").asLong();
+    if (total <= 0)
+      return 0f;
+    double done = (double) stats.path("successfulRequestCount").asLong() + stats.path("failedRequestCount").asLong();
+    return (float) Math.max(0, Math.min(1, done / total));
+  }
 
-			if (concatenated.length() % 8 == 0) {
-				for (int i = 0; i < concatenated.length(); i += 8)
-					result.add(Integer.parseUnsignedInt(concatenated.substring(i, i + 8), 16) + "");
-				return result.toArray(new String[0]);
-			}
-		}
-		return new String[0];
-	}
+  @Override
+  public String[] getRequestIDs() {
+    if (requestIDs.length > 0)
+      return requestIDs.clone();
+    // Recover IDs for existing Workbench batches after a restart. External
+    // display names aren't necessarily encoded request IDs.
+    String name = metadata().path("displayName").asText("");
+    if (name.length() % 8 != 0 || !name.matches("[0-9a-fA-F]+"))
+      return new String[0];
+    String[] ids = new String[name.length() / 8];
+    for (int i = 0; i < ids.length; i++) ids[i] = Long.toString(Long.parseLong(name.substring(i * 8, i * 8 + 8), 16));
+    return ids;
+  }
 
-	@Override
-	public String getBatchStatusString() {
-		if (batch != null && batch.state().isPresent())
-			return batch.state().get().toString();
-		return "n/a";
-	}
+  @Override
+  public String getBatchStatusString() {
+    return metadata().path("state").asText("n/a");
+  }
 
-	@Override
-	public BatchState getState() {
-		if (batch == null)
-			return BatchState.Prepared;
+  @Override
+  public BatchState getState() {
+    if (operation == null)
+      return BatchState.Prepared;
+    // Read the wire value: the generated enum cannot decode legacy JOB_STATE_* or new values.
+    return switch(getBatchStatusString()) {
+      case "BATCH_STATE_PENDING", "BATCH_STATE_RUNNING", "JOB_STATE_PENDING", "JOB_STATE_RUNNING", "JOB_STATE_QUEUED", "JOB_STATE_PAUSED", "JOB_STATE_UPDATING" ->
+        BatchState.Proccessing;
+      case "BATCH_STATE_SUCCEEDED", "JOB_STATE_SUCCEEDED", "JOB_STATE_PARTIALLY_SUCCEEDED" ->
+        BatchState.Completed;
+      case "BATCH_STATE_FAILED", "JOB_STATE_FAILED" ->
+        BatchState.Failed;
+      case "BATCH_STATE_CANCELLED", "JOB_STATE_CANCELLED" ->
+        BatchState.Cancelled;
+      case "BATCH_STATE_CANCELLING", "JOB_STATE_CANCELLING" ->
+        BatchState.Cancelling;
+      case "BATCH_STATE_EXPIRED", "JOB_STATE_EXPIRED" ->
+        BatchState.Expired;
+      default ->
+        {
+          if (jobError().isObject())
+            yield jobError().path("code").asInt() == 1 ? BatchState.Cancelled : BatchState.Failed;
+          if (Boolean.FALSE.equals(operation.getDone()))
+            yield BatchState.Proccessing;
+          yield operation.getResponse() != null ? BatchState.Completed : BatchState.Unknown;
+        }
+    };
+  }
 
-		switch (batch.state().get().knownEnum()) {
-		case JOB_STATE_CANCELLED:
-			return BatchState.Cancelled;
-		case JOB_STATE_CANCELLING:
-			return BatchState.Cancelling;
-		case JOB_STATE_EXPIRED:
-			return BatchState.Expired;
-		case JOB_STATE_FAILED:
-			return BatchState.Failed;
-		case JOB_STATE_PARTIALLY_SUCCEEDED:
-			return BatchState.Failed;
-		case JOB_STATE_PAUSED:
-		case JOB_STATE_PENDING:
-		case JOB_STATE_QUEUED:
-		case JOB_STATE_RUNNING:
-		case JOB_STATE_UPDATING:
-			return BatchState.Proccessing;
-		case JOB_STATE_SUCCEEDED:
-			return BatchState.Completed;
-		case JOB_STATE_UNSPECIFIED:
-		default:
-		}
-		return BatchState.Unknown;
-	}
+  @Override
+  public Date getStateDate() {
+    Instant date = switch(getState()) {
+      case Completed, Failed, Cancelled, Expired ->
+        time("endTime");
+      default ->
+        null;
+    };
+    if (date == null)
+      date = time("updateTime");
+    if (date == null)
+      date = time("createTime");
+    return Date.from(date == null ? created : date);
+  }
 
-	@Override
-	public Date getStateDate() {
-		return getDate(getState());
-	}
+  @Override
+  public int getDuration() {
+    Instant start = time("createTime");
+    Instant end = time("endTime");
+    if (start == null || end == null)
+      return 0;
+    return (int) Math.max(0, Math.min(Integer.MAX_VALUE, Duration.between(start, end).toSeconds()));
+  }
 
-	private Date getDate(BatchState state) {
-		if (batch == null) {
-			switch (state) {
-			case Prepared:
-				return created;
-			default:
-			}
-		} else {
-			switch (state) {
-			case Prepared:
-				return created;
-			case Created:
-				if (batch.createTime().isPresent())
-					return Date.from(batch.createTime().get());
-				else
-					break;
-			case Cancelling:
-			case Cancelled:
-			case Proccessing:
-				if (batch.updateTime().isPresent())
-					return Date.from(batch.updateTime().get());
-				else
-					break;
-			case Completed:
-			case Failed:
-			case Expired:
-				if (batch.endTime().isPresent())
-					return Date.from(batch.endTime().get());
-				else
-					break;
-			case Finalizing:
-			case Unknown:
-			}
-		}
-		return created;
-	}
+  private Instant time(String field) {
+    String value = metadata().path(field).asText(null);
+    try {
+      return value == null ? null : Instant.parse(value);
+    } catch (DateTimeParseException e) {
+      return null;
+    }
+  }
 
-	@Override
-	public int getDuration() {
-		Date proc = getDate(BatchState.Created);
-		Date com = getDate(BatchState.Completed);
-		if (proc != null && com != null)
-			return (int) ((com.getTime() - proc.getTime()) / 1000);
-		return 0;
-	}
-
-	@Override
-	public boolean hasRequests() {
-		return false;
-	}
+  @Override
+  public boolean hasRequests() {
+    return false;
+  }
 }

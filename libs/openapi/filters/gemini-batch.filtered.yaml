@@ -150,9 +150,105 @@ paths:
               schema:
                 $ref: "#/components/schemas/GenerateContentBatch"
       summary: "Updating a content generation batch"
+  /v1/files/{file}:
+    delete:
+      operationId: "DeleteFile"
+      description: "Deletes the `File`."
+      parameters:
+        - name: "file"
+          in: "path"
+          description: "The file ID. Forms the resource name `files/{file}`."
+          required: true
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empty"
+      summary: "Deleting a file"
+    get:
+      operationId: "GetFile"
+      description: "Gets the metadata for the given `File`."
+      parameters:
+        - name: "file"
+          in: "path"
+          description: "The file ID. Forms the resource name `files/{file}`."
+          required: true
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/File"
+      summary: "Getting a file"
+  /v1/models/{model}:batchGenerateContent:
+    post:
+      operationId: "BatchGenerateContent"
+      description: "Enqueues a batch of `GenerateContent` requests for batch processing."
+      parameters:
+        - name: "model"
+          in: "path"
+          description: "The model ID, for example `gemini-2.5-flash`. Forms the resource name `models/{model}`."
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        description: "The request body."
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchGenerateContentRequest"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchGenerateContentOperation"
+      summary: "Creating a content generation batch"
 components:
   parameters: {}
   schemas:
+    BatchGenerateContentOperation:
+      description: "This resource represents a long-running operation where metadata and response fields are strongly typed."
+      type: "object"
+      properties:
+        error:
+          description: "The error result of the operation in case of failure or cancellation."
+          $ref: "#/components/schemas/Status"
+        response:
+          $ref: "#/components/schemas/BatchGenerateContentResponse"
+        name:
+          description: "The server-assigned name, which is only unique within the same service that\noriginally returns it. If you use the default HTTP mapping, the\n`name` should be a resource name ending with `operations/{unique_id}`."
+          type: "string"
+        metadata:
+          $ref: "#/components/schemas/GenerateContentBatch"
+        done:
+          description: "If the value is `false`, it means the operation is still in progress.\nIf `true`, the operation is completed, and either `error` or `response` is\navailable."
+          type: "boolean"
+    BatchGenerateContentRequest:
+      description: "Request for a `BatchGenerateContent` operation."
+      type: "object"
+      properties:
+        batch:
+          description: "Required. The batch to create."
+          $ref: "#/components/schemas/GenerateContentBatch"
+      required:
+        - "batch"
+    BatchGenerateContentResponse:
+      description: "Response for a `BatchGenerateContent` operation."
+      type: "object"
+      properties:
+        output:
+          description: "Output only. The output of the batch request."
+          $ref: "#/components/schemas/GenerateContentBatchOutput"
+          readOnly: true
     BatchState:
       type: "string"
       enum:
@@ -324,6 +420,78 @@ components:
       required:
         - "code"
         - "language"
+    File:
+      description: "A file uploaded to the API."
+      type: "object"
+      properties:
+        videoMetadata:
+          description: "Output only. Metadata for a video."
+          $ref: "#/components/schemas/VideoFileMetadata"
+          readOnly: true
+        name:
+          description: "Immutable. Identifier. The `File` resource name. The ID (name excluding the \"files/\" prefix) can\ncontain up to 40 characters that are lowercase alphanumeric or dashes (-).\nThe ID cannot start or end with a dash. If the name is empty on create, a\nunique name will be generated.\nExample: `files/123-456`"
+          type: "string"
+        displayName:
+          description: "Optional. The human-readable display name for the `File`. The display name must be\nno more than 512 characters in length, including spaces.\nExample: \"Welcome Image\""
+          type: "string"
+        mimeType:
+          description: "Output only. MIME type of the file."
+          type: "string"
+          readOnly: true
+        sizeBytes:
+          description: "Output only. Size of the file in bytes."
+          type: "string"
+          format: "int64"
+          readOnly: true
+        createTime:
+          description: "Output only. The timestamp of when the `File` was created."
+          type: "string"
+          format: "date-time"
+          readOnly: true
+        updateTime:
+          description: "Output only. The timestamp of when the `File` was last updated."
+          type: "string"
+          format: "date-time"
+          readOnly: true
+        expirationTime:
+          description: "Output only. The timestamp of when the `File` will be deleted. Only set if the `File` is\nscheduled to expire."
+          type: "string"
+          format: "date-time"
+          readOnly: true
+        sha256Hash:
+          description: "Output only. SHA-256 hash of the uploaded bytes."
+          type: "string"
+          format: "byte"
+          readOnly: true
+        uri:
+          description: "Output only. The uri of the `File`."
+          type: "string"
+          readOnly: true
+        downloadUri:
+          description: "Output only. The download uri of the `File`."
+          type: "string"
+          readOnly: true
+        state:
+          description: "Output only. Processing state of the File."
+          type: "string"
+          enum:
+            - "STATE_UNSPECIFIED"
+            - "PROCESSING"
+            - "ACTIVE"
+            - "FAILED"
+          readOnly: true
+        source:
+          description: "Source of the File."
+          type: "string"
+          enum:
+            - "SOURCE_UNSPECIFIED"
+            - "UPLOADED"
+            - "GENERATED"
+            - "REGISTERED"
+        error:
+          description: "Output only. Error status if File processing failed."
+          $ref: "#/components/schemas/Status"
+          readOnly: true
     FunctionCall:
       description: "A predicted `FunctionCall` returned from the model that contains\na string representing the `FunctionDeclaration.name` with the\narguments and their values."
       type: "object"
@@ -1191,6 +1359,14 @@ components:
         - "ARRAY"
         - "OBJECT"
         - "NULL"
+    VideoFileMetadata:
+      description: "Metadata for a video `File`."
+      type: "object"
+      properties:
+        videoDuration:
+          description: "Duration of the video."
+          type: "string"
+          format: "google-duration"
   securitySchemes:
     bearer_auth:
       description: "Http bearer authentication."

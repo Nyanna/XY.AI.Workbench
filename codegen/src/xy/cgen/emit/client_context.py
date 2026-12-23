@@ -94,8 +94,16 @@ def build_client_methods(named_model) -> list[ClientMethod]:
         used_names[name] = used_names.get(name, 0) + 1
         final_name = name if used_names[name] == 1 else f'{name}{used_names[name]}'
         language = named_model.language
+        '# Both client and server signatures use only parameters bound by the route.'
+        path_param_names = set(_PATH_PARAM.findall(operation.path))
+        declared_path_params = [p for p in operation.parameters if p.location == 'path']
+        missing = path_param_names.difference((p.name for p in declared_path_params))
+        if missing:
+            missing_names = ', '.join(sorted(missing))
+            raise ValueError(
+                f'{operation.method.upper()} {operation.path}: missing path parameter declarations: {missing_names}')
         path_params = tuple((_build_parameter(p, 'path', language)
-                            for p in operation.parameters if p.location == 'path'))
+                            for p in declared_path_params if p.name in path_param_names))
         query_params = tuple((_build_parameter(p, 'query', language)
                              for p in operation.parameters if p.location == 'query'))
         body_node = request_root_node(operation_model, named_model.named_nodes)

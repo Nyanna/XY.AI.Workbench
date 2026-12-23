@@ -12,6 +12,8 @@ ops:
       - /{api_version}/batches/{generateContentBatch}:cancel
       - /{api_version}/batches/{generateContentBatch}:updateEmbedContentBatch
       - /{api_version}/batches/{generateContentBatch}:updateGenerateContentBatch
+      - /{api_version}/models/{model}:batchGenerateContent
+      - /{api_version}/files/{file}
   - op: bind-path-parameter
     name: api_version
     value: v1

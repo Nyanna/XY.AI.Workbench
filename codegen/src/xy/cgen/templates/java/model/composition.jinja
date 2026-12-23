@@ -46,6 +46,7 @@ public final class {{ class_name }} {
         return new {{ b.java_type }}(node);
 {% endif %}
     }
+    // No branch setter: edit object fields via the getter, or replace the value in its container.
 {% endif %}
 {% endfor %}
 

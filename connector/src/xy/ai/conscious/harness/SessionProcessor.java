@@ -167,6 +167,9 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
       }
       if (stripped.startsWith(AIAnswer.RESULT)) {
         flush(buff, role, call, out);
+        AIAnswer result = AIAnswer.fromString(stripped);
+        if (result != null)
+          call.resultLine(result.status);
         i++;
         continue;
       }
@@ -187,7 +190,7 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
 
   private boolean isMarkerLine(String line) {
     String s = line.strip();
-    return IncludeProcessor.INCLUDE_LINE.matcher(line).matches() || s.equals(IEditorInterface.USER) || s.equals(IEditorInterface.AGENT) || s.equals(IEditorInterface.THINKING) || s.equals(IEditorInterface.TEXT) || s.equals(IEditorInterface.TOOLUSE) || s.equals(IEditorInterface.TOOLRESULT) || CommandRegistry.detect(s) != null;
+    return s.startsWith(AIAnswer.RESULT) || IncludeProcessor.INCLUDE_LINE.matcher(line).matches() || s.equals(IEditorInterface.USER) || s.equals(IEditorInterface.AGENT) || s.equals(IEditorInterface.THINKING) || s.equals(IEditorInterface.TEXT) || s.equals(IEditorInterface.TOOLUSE) || s.equals(IEditorInterface.TOOLRESULT) || CommandRegistry.detect(s) != null;
   }
 
   /**

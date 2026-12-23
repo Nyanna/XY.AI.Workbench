@@ -4,45 +4,64 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.genai.Client;
-import com.google.genai.types.Content;
-import com.google.genai.types.FunctionCall;
-import com.google.genai.types.FunctionDeclaration;
-import com.google.genai.types.GenerateContentConfig;
-import com.google.genai.types.GenerateContentConfig.Builder;
-import com.google.genai.types.GenerateContentResponse;
-import com.google.genai.types.GenerateContentResponseUsageMetadata;
-import com.google.genai.types.HarmBlockThreshold;
-import com.google.genai.types.HarmCategory;
-import com.google.genai.types.ModalityTokenCount;
-import com.google.genai.types.Part;
-import com.google.genai.types.SafetySetting;
-import com.google.genai.types.ThinkingConfig;
-import com.google.genai.types.Tool;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import xy.ai.conscious.api.IExecutor.IProgress;
 import xy.ai.conscious.connector.IAIConnector;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 import xy.ai.conscious.connector.mcp.MCPClient;
+import xy.ai.conscious.connector.openapi.gemini.V1Client;
+import xy.ai.conscious.connector.openapi.gemini.V1ClientImpl;
+import xy.ai.conscious.connector.openapi.gemini.components.GenerationConfig;
+import xy.ai.conscious.connector.openapi.gemini.components.Interaction;
+import xy.ai.conscious.connector.openapi.gemini.components.OneOfBodyInput;
+import xy.ai.conscious.connector.openapi.gemini.components.ThinkingLevelEnum;
+import xy.ai.conscious.connector.openapi.gemini.request.v1.interactions.post.json.CreateModelInteractionParams;
+import xy.ai.conscious.connector.openapi.gemini.request.v1.interactions.post.json.OneOfBody;
 import xy.ai.conscious.harness.FrozenConfig;
 import xy.ai.conscious.harness.Prompt;
+import xy.ai.conscious.harness.Role;
 import xy.ai.conscious.harness.SessionAnswerBuilder;
 import xy.ai.conscious.harness.SessionCallbacks;
 import xy.ai.conscious.harness.SessionProcessor;
+import xy.ai.conscious.harness.ToolCall;
+import xy.ai.conscious.harness.ToolResult;
 import xy.ai.conscious.model.AIAnswer;
-import xy.ai.conscious.model.Reasoning;
+import xy.ai.conscious.model.CacheMode;
 import xy.ai.conscious.model.Model.KeyPattern;
-import xy.ai.conscious.connector.mcp.MCPCEndpoint;
-import xy.ai.conscious.harness.Role;
+import xy.ai.conscious.model.Reasoning;
+import xy.ai.conscious.harness.SessionRenderer;
+import xy.ai.conscious.connector.openapi.gemini.lists.UserInputStep;
+import xy.ai.conscious.connector.openapi.gemini.components.ModelEnum;
+import xy.ai.conscious.connector.openapi.gemini.components.OneOfInput;
+import xy.ai.conscious.connector.openapi.gemini.components.TextContent;
+import xy.ai.conscious.connector.openapi.gemini.enums.TypeEnum;
+import xy.ai.conscious.connector.openapi.gemini.lists.BodyStepsElementTypeEnum;
+import xy.ai.conscious.connector.openapi.gemini.lists.BodyToolsList;
+import xy.ai.conscious.connector.openapi.gemini.lists.ElementTypeEnum;
+import xy.ai.conscious.connector.openapi.gemini.lists.Function;
+import xy.ai.conscious.connector.openapi.gemini.lists.FunctionCallStep;
+import xy.ai.conscious.connector.openapi.gemini.lists.FunctionResultEnum;
+import xy.ai.conscious.connector.openapi.gemini.lists.FunctionResultStep;
+import xy.ai.conscious.connector.openapi.gemini.lists.InputList;
+import xy.ai.conscious.connector.openapi.gemini.lists.ModelOutputStep;
+import xy.ai.conscious.connector.openapi.gemini.lists.OneOfResult;
+import xy.ai.conscious.connector.openapi.gemini.lists.OneOfStepsElement;
+import xy.ai.conscious.connector.openapi.gemini.lists.OneOfToolsElement;
+import xy.ai.conscious.connector.openapi.gemini.lists.StepsElementTypeEnum;
+import xy.ai.conscious.connector.openapi.gemini.lists.ThoughtStep;
+import xy.ai.conscious.connector.openapi.gemini.lists.ToolsElementTypeEnum;
 
 public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiResponse> {
+  static final String BASE_URL = "https://generativelanguage.googleapis.com";
+  static final ObjectMapper JSON = new ObjectMapper();
   private final MCPClient mcpClient;
   private final MCPCEndpoint mcpc;
-  private final ObjectMapper mapper = new ObjectMapper();
-  private final SessionProcessor<Void> sessionProcessor;
+  private final SessionProcessor<OneOfStepsElement> sessionProcessor;
 
-  public GeminiConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<Void> sessionProcessor) {
+  public GeminiConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<OneOfStepsElement> sessionProcessor) {
     this.mcpClient = mcpClient;
     this.mcpc = mcpc;
     this.sessionProcessor = sessionProcessor;
@@ -55,126 +74,320 @@ public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiRespon
 
   @Override
   public GeminiRequest createRequest(Prompt prompt, IProgress mon) {
-    IProgress sub = mon.setTask("BuildRequest", 1);
+    IProgress sub = mon.setTask("Build Gemini request", 1);
     FrozenConfig fc = prompt.config;
-    boolean batchFix = prompt.batch;
-    int id = new Random().nextInt(Integer.MAX_VALUE);
-    List<SafetySetting> safetySettings = List.of(SafetySetting.builder().category(HarmCategory.Known.HARM_CATEGORY_HATE_SPEECH).threshold(HarmBlockThreshold.Known.BLOCK_NONE).build(), SafetySetting.builder().category(HarmCategory.Known.HARM_CATEGORY_DANGEROUS_CONTENT).threshold(HarmBlockThreshold.Known.BLOCK_NONE).build());
-    // not supported
-    Map<String, String> labels = new HashMap<>();
-    labels.put(GeminiRequest.CUSTOM_ID, id + "");
-    Builder config = GenerateContentConfig.builder().seed(id).thinkingConfig(ThinkingConfig.builder().thinkingBudget(getThinkingBudget(fc.reasoning, fc))).candidateCount(1).temperature(fc.temperature.floatValue()).topP(fc.topP.floatValue()).maxOutputTokens(fc.maxOutputTokens.intValue());
-    if (!batchFix)
-      config.safetySettings(safetySettings);
-    List<Content> proccessedInputs = new ArrayList<>();
-    if (fc.systemPrompt != null && !fc.systemPrompt.isBlank()) {
-      Content systemInstruction = Content.fromParts(Part.fromText(fc.systemPrompt));
-      if (!batchFix)
-        config.systemInstruction(systemInstruction);
-      else
-        proccessedInputs.add(systemInstruction.toBuilder().role("model").build());
-    }
-    if (prompt.inputs != null && !prompt.inputs.isEmpty()) {
-      SessionCallbacks.Request<Void> cb = new SessionCallbacks.Request<>() {
-
-        @Override
-        public Void message(Role role, String text) {
-          proccessedInputs.add(Content.builder().parts(Part.fromText(text)).role("model").build());
-          return null;
-        }
-      };
-      sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, cb);
-      cb.assertFullfilledTool();
-    }
-    if (fc.tools != null && !fc.tools.isEmpty()) {
-      if (!mcpc.isMCPCAvailable())
-        throw new IllegalStateException("MCPC not reachable for tools");
-      appendTools(config, fc.tools);
-    }
-    GenerateContentConfig contentConfig = config.build();
+    String id = Integer.toString(ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE));
+    OneOfBody body = new OneOfBody(JSON.createObjectNode());
+    CreateModelInteractionParams request = body.getCreateModelInteractionParams();
+    setModel(request, fc.model.apiName);
+    if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
+      request.setSystemInstruction(fc.systemPrompt);
+    GenerationConfig generation = new GenerationConfig();
+    if (fc.maxOutputTokens != null)
+      generation.setMaxOutputTokens(fc.maxOutputTokens);
+    ThinkingLevelEnum level = thinkingLevel(fc);
+    if (level != null)
+      generation.setThinkingLevel(level);
+    request.setGenerationConfig(generation);
+    appendTools(request, fc.tools);
+    // Multiple independent inputs are not a single document with a well-defined EOF.
+    boolean resume = !prompt.batch && fc.cacheMode != CacheMode.Disabled && prompt.arg.processorEnabled && prompt.inputs != null && prompt.inputs.stream().filter(s -> s != null && !s.isBlank()).count() == 1;
+    SessionConversion callback = resume ? new GeminiHistory(prompt.sessionId()) : new SessionConversion();
+    List<OneOfStepsElement> steps = sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, callback);
+    request.setInput(callback.input(steps));
+    request.setPreviousInteractionId(callback.getPreviousInteractionId());
+    request.setStore(resume);
     sub.worked();
-    return new GeminiRequest(fc.model, proccessedInputs, contentConfig, id + "");
+    return new GeminiRequest(id, body, callback.checksumPrefix());
   }
 
-  private void appendTools(Builder config, List<String> tools) {
-    List<FunctionDeclaration> declarations = new ArrayList<>();
+  static class SessionConversion implements SessionCallbacks<OneOfStepsElement> {
+    private final Map<String, String> calls;
+
+    SessionConversion() {
+      calls = new HashMap<>();
+    }
+
+    OneOfBodyInput input(List<OneOfStepsElement> steps) {
+      OneOfBodyInput input = new OneOfBodyInput(JSON.createArrayNode());
+      steps.forEach(input.getStepsList()::add);
+      return input;
+    }
+
+    OneOfStepsElement emit(OneOfStepsElement step) {
+      return step;
+    }
+
+    String getPreviousInteractionId() {
+      return null;
+    }
+
+    String checksumPrefix() {
+      return null;
+    }
+
+    @Override
+    public OneOfStepsElement message(Role role, String value) {
+      return appendText(role, value);
+    }
+
+    private OneOfStepsElement appendText(Role role, String value) {
+      OneOfInput part = new OneOfInput(JSON.createObjectNode());
+      TextContent text = part.getTextContent();
+      text.setType(TypeEnum.TEXT);
+      text.setText(value);
+      InputList content = new InputList();
+      content.add(part);
+      OneOfStepsElement element = new OneOfStepsElement(JSON.createObjectNode());
+      if (role == Role.Agent) {
+        ModelOutputStep step = element.getModelOutputStep();
+        step.setType(ElementTypeEnum.MODEL_OUTPUT);
+        step.setContent(content);
+      } else {
+        UserInputStep step = element.getUserInputStep();
+        step.setType(StepsElementTypeEnum.USER_INPUT);
+        step.setContent(content);
+      }
+      return emit(element);
+    }
+
+    @Override
+    public OneOfStepsElement toolCall(ToolCall call) {
+      OneOfStepsElement element = new OneOfStepsElement(JSON.createObjectNode());
+      FunctionCallStep step = element.getFunctionCallStep();
+      step.setType(BodyStepsElementTypeEnum.FUNCTION_CALL);
+      step.setName(call.name);
+      if (call.id != null && !call.id.isBlank()) {
+        calls.put(call.id, call.name);
+        step.setId(call.id);
+      }
+      step.setArguments(call.arguments == null ? JSON.createObjectNode() : call.arguments);
+      return emit(element);
+    }
+
+    @Override
+    public OneOfStepsElement toolResult(ToolResult result) {
+      String name = calls.get(result.id);
+      if (name == null && result.node != null)
+        name = result.node.path("tool").asText(null);
+      if (name == null)
+        return appendText(Role.User, SessionRenderer.toolResult(result));
+      OneOfStepsElement element = new OneOfStepsElement(JSON.createObjectNode());
+      FunctionResultStep step = element.getFunctionResultStep();
+      step.setType(FunctionResultEnum.FUNCTION_RESULT);
+      step.setCallId(result.id);
+      step.setName(name);
+      JsonNode value = result.node == null ? null : result.node.get("result");
+      // The generated result union accepts a JSON object or a JSON string node.
+      JsonNode payload = value != null && value.isObject() ? value : result.content == null ? JSON.getNodeFactory().nullNode() : JSON.getNodeFactory().textNode(result.content);
+      step.setResult(new OneOfResult(payload));
+      return emit(element);
+    }
+
+    @Override
+    public OneOfStepsElement includedFile(ToolResult result) {
+      return appendText(Role.User, SessionRenderer.toolResult(result));
+    }
+
+    @Override
+    public OneOfStepsElement reasoning(Role role, List<String> texts, String meta) {
+      if (meta != null && !meta.isBlank())
+        try {
+          JsonNode node = JSON.readTree(meta);
+          if (node != null && node.isObject()) {
+            OneOfStepsElement element = new OneOfStepsElement(node);
+            ThoughtStep thought = element.getThoughtStep();
+            if (thought.getType() == xy.ai.conscious.connector.openapi.gemini.lists.TypeEnum.THOUGHT && thought.getSignature() != null)
+              return emit(element);
+          }
+        } catch (java.io.IOException | IllegalArgumentException ignored) {
+          // Opaque reasoning from other providers is not a replayable Gemini thought.
+        }
+      return appendText(role, SessionRenderer.reasoning(texts, "{}"));
+    }
+  }
+
+  private static void setModel(CreateModelInteractionParams request, String model) {
+    try {
+      request.setModel(ModelEnum.fromValue(model));
+    } catch (IllegalArgumentException unknownModel) {
+      // The Workbench discovers model IDs dynamically; the generated enum is a snapshot.
+      ((ObjectNode) request.node()).put("model", model);
+    }
+  }
+
+  private void appendTools(CreateModelInteractionParams request, List<String> tools) {
+    if (tools == null || tools.isEmpty())
+      return;
+    if (!mcpc.isMCPCAvailable())
+      throw new IllegalStateException("MCPC not reachable for tools");
+    BodyToolsList declarations = new BodyToolsList();
     for (String toolName : tools) {
       JsonNode tool = mcpClient.findTool(toolName);
       if (tool == null)
         continue;
-      JsonNode inputSchema = tool.path("inputSchema");
-      Object schema = inputSchema.isObject() ? mapper.convertValue(inputSchema, Object.class) : Map.of();
-      declarations.add(FunctionDeclaration.builder().name(tool.path("name").asText(toolName)).description(tool.path("description").asText("")).parametersJsonSchema(schema).build());
+      OneOfToolsElement declaration = new OneOfToolsElement(JSON.createObjectNode());
+      Function function = declaration.getFunction();
+      function.setType(ToolsElementTypeEnum.FUNCTION);
+      function.setName(tool.path("name").asText(toolName));
+      function.setDescription(tool.path("description").asText(""));
+      JsonNode schema = tool.path("inputSchema");
+      if (schema.isObject())
+        function.setParameters(schema);
+      declarations.add(declaration);
     }
-    if (!declarations.isEmpty())
-      config.tools(List.of(Tool.builder().functionDeclarations(declarations).build()));
+    if (declarations.size() > 0)
+      request.setTools(declarations);
   }
 
-  private Integer getThinkingBudget(Reasoning reasoning, FrozenConfig fc) {
-    switch(reasoning) {
-      case Budget:
-        return fc.reasoningBudget;
-      case Unlimited:
-        return -1;
-      case Disabled:
-        return 0;
-      default:
-    }
-    throw new IllegalArgumentException("Unsupported reasoning setting");
+  private static ThinkingLevelEnum thinkingLevel(FrozenConfig config) {
+    if (config.reasoning == null)
+      return null;
+    return switch(config.reasoning) {
+      case minimal ->
+        ThinkingLevelEnum.MINIMAL;
+      case low ->
+        ThinkingLevelEnum.LOW;
+      case medium ->
+        ThinkingLevelEnum.MEDIUM;
+      case high ->
+        ThinkingLevelEnum.HIGH;
+      case xhigh ->
+        ThinkingLevelEnum.XHIGH;
+      case Disabled ->
+        {
+          var allowed = config.model.cap.getReasonings();
+          if (allowed.length == 0 || (allowed.length == 1 && allowed[0] == Reasoning.Disabled))
+            // Non-thinking model: there is no reasoning setting to send.
+            yield null;
+          throw new IllegalArgumentException("Gemini cannot disable reasoning on this model with a thinking level");
+        }
+      default ->
+        throw new IllegalArgumentException("Unsupported Gemini reasoning: " + config.reasoning + "; configure a thinking level, not a token budget or an alias");
+    };
+  }
+
+  V1Client client(String apiKey) {
+    return new V1ClientImpl(BASE_URL) {
+
+      @Override
+      protected void customizeRequest(java.net.http.HttpRequest.Builder builder) {
+        builder.header("x-goog-api-key", apiKey);
+      }
+    };
   }
 
   @Override
   public GeminiResponse executeRequest(GeminiRequest req, IProgress mon) {
-    var client = Client.builder().apiKey(req.getPrompt().config.keys).build();
-    GenerateContentResponse res = client.models.generateContent(req.model.apiName, req.prompt, req.config);
-    return new GeminiResponse(req.getID(), res);
+    var response = client(req.getPrompt().config.keys).CreateInteraction(req.body);
+    var ok = response.getCode200();
+    Interaction interaction = ok == null ? null : ok.getJson();
+    if (interaction == null)
+      throw new IllegalStateException("Gemini CreateInteraction returned HTTP " + response.statusCode());
+    return new GeminiResponse(req.getID(), interaction, req.checksumPrefix);
   }
 
   @Override
-  public AIAnswer convertResponse(GeminiResponse resp, IProgress mon) {
-    GenerateContentResponse cresp = resp.response;
-    IProgress sub = mon.setTask("Convert Respone", 1);
-    AIAnswer res = new AIAnswer(resp.id);
+  public AIAnswer convertResponse(GeminiResponse response, IProgress mon) {
+    IProgress sub = mon.setTask("Convert Gemini interaction", 1);
+    Interaction interaction = response.interaction;
     SessionAnswerBuilder answer = new SessionAnswerBuilder();
-    answer.text(cresp.text());
-    List<FunctionCall> calls = cresp.functionCalls();
-    if (calls != null)
-      for (FunctionCall call : calls) {
-        JsonNode args = call.args().isPresent() ? mapper.valueToTree(call.args().get()) : mapper.createObjectNode();
-        answer.toolCall("", call.name().orElse("unknown"), args);
+    var steps = interaction.getSteps();
+    if (steps != null)
+      for (int i = 0; i < steps.size(); i++) {
+        var step = steps.get(i);
+        // The generated oneOf predicates overlap, so use the wire discriminator
+        // to select the typed accessor.
+        switch(step.node().path("type").asText()) {
+          case "model_output" ->
+            {
+              var content = step.getModelOutputStep();
+              if (content != null && content.getContent() != null) {
+                var parts = content.getContent();
+                for (int p = 0; p < parts.size(); p++) {
+                  var part = parts.get(p);
+                  if (part != null && part.isTextContent())
+                    answer.text(part.getTextContent().getText());
+                }
+              }
+            }
+          case "function_call" ->
+            {
+              var call = step.getFunctionCallStep();
+              if (call != null)
+                answer.toolCall(call.getId(), call.getName(), call.getArguments());
+            }
+          case "thought" ->
+            {
+              var thought = step.getThoughtStep();
+              if (thought != null)
+                renderThought(answer, thought);
+            }
+          default ->
+            {
+            }
+        }
       }
-    res.answer = answer.toString();
-    res.messages.addAll(answer.messages());
-    if (cresp.usageMetadata().isPresent()) {
-      GenerateContentResponseUsageMetadata usage = cresp.usageMetadata().get();
-      res.stats.inputToken = usage.promptTokenCount().orElse(-1).intValue();
-      res.stats.reasoningToken = usage.thoughtsTokenCount().orElse(-1).intValue();
-      res.stats.totalToken = usage.totalTokenCount().orElse(-1).intValue();
-      if (usage.promptTokensDetails().isPresent()) {
-        List<ModalityTokenCount> details = usage.promptTokensDetails().get();
-        details.isEmpty();
-      }
+    AIAnswer res = new AIAnswer(response.requestId);
+    copyAnswer(res, answer);
+    var usage = interaction.getUsage();
+    if (usage != null) {
+      res.stats.inputToken = count(usage.getTotalInputTokens());
+      res.stats.outputToken = count(usage.getTotalOutputTokens());
+      res.stats.reasoningToken = count(usage.getTotalThoughtTokens());
+      res.stats.cacheRead = count(usage.getTotalCachedTokens());
+      res.stats.totalToken = count(usage.getTotalTokens());
     }
-    switch(cresp.finishReason().knownEnum()) {
-      case STOP:
-        // no error
-        break;
-      case BLOCKLIST:
-      case FINISH_REASON_UNSPECIFIED:
-      case IMAGE_SAFETY:
-      case LANGUAGE:
-      case MALFORMED_FUNCTION_CALL:
-      case MAX_TOKENS:
-      case OTHER:
-      case PROHIBITED_CONTENT:
-      case RECITATION:
-      case SAFETY:
-      case SPII:
-      case UNEXPECTED_TOOL_CALL:
-      default:
-        res.answer += "Error: " + cresp.finishReason().knownEnum().name();
-    }
+    fillResultStatus(response, res);
     sub.worked();
     return res;
+  }
+
+  private void fillResultStatus(GeminiResponse response, AIAnswer answer) {
+    try {
+      var status = response.interaction.getStatus();
+      answer.status.status = status == null ? null : status.rawValue();
+    } catch (IllegalArgumentException unknownStatus) {
+      // Preserve statuses added after the client was generated.
+      answer.status.status = response.interaction.node().path("status").asText(null);
+    }
+    String gnid = response.interaction.getId();
+    if (gnid == null || !gnid.matches("[^,\\s]+"))
+      return;
+    answer.status.gnid = gnid;
+    if (response.checksumPrefix != null) {
+      SessionConversion conversion = new SessionConversion();
+      List<OneOfStepsElement> steps = sessionProcessor.process(List.of(answer.answer), true, conversion);
+      answer.status.hash = GeminiHistory.resultChecksum(response.checksumPrefix, gnid, steps);
+    }
+  }
+
+  private static void renderThought(SessionAnswerBuilder answer, ThoughtStep thought) {
+    ThoughtStep meta = new OneOfStepsElement(thought.node().deepCopy()).getThoughtStep();
+    List<String> texts = new ArrayList<>();
+    InputList summary = meta.getSummary();
+    if (summary != null)
+      for (int i = 0; i < summary.size(); i++) {
+        OneOfInput part = summary.get(i);
+        if (part != null && part.isTextContent()) {
+          TextContent text = part.getTextContent();
+          String value = text.getText();
+          if (value != null) {
+            text.setText(SessionRenderer.reasoningPlaceholder(texts.size()));
+            texts.add(value);
+          }
+        }
+      }
+    if (!texts.isEmpty() || thought.getSignature() != null)
+      answer.reasoning(texts, meta.toString());
+  }
+
+  static long count(Long count) {
+    return count == null ? 0 : count;
+  }
+
+  static void copyAnswer(AIAnswer result, SessionAnswerBuilder answer) {
+    result.answer = answer.toString();
+    result.messages.addAll(answer.messages());
   }
 }

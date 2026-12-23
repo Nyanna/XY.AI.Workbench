@@ -1,4 +1,5 @@
 # TODO
+- Google SDK entfernen und gegen eigene SDK tauschen (spart 16mb)
   
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
@@ -31,9 +32,6 @@
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy
   - mit cache für schemata pro connection
-
-### SDK
-- Google SDK entfernen und gegen eigene SDK tauschen (spart 16mb)
 
 ## Ideas
 

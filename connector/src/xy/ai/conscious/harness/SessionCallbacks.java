@@ -3,6 +3,7 @@ package xy.ai.conscious.harness;
 import java.util.List;
 import java.util.ArrayList;
 import java.nio.file.Path;
+import xy.ai.conscious.model.StatusStats;
 
 /**
  * Connector callback set invoked by {@link SessionProcessor}, in document
@@ -24,6 +25,12 @@ public interface SessionCallbacks<M> {
    * Reports an untyped path include before its contents are processed.
    */
   default void restoreCache(Path source) {
+  }
+
+  /**
+   * Reports a parsed result in traversal order, including results in included sessions.
+   */
+  default void resultLine(StatusStats status) {
   }
 
   /**

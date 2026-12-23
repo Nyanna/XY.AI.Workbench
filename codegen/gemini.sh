@@ -10,5 +10,5 @@ clear
 PYTHONPATH=src python3 -m xy.cgen --schema ../libs/openapi/filters/gemini.filtered.yaml --out ../connector/src --base-package "$PKG"
 PYTHONPATH=src python3 -m xy.cgen --schema ../libs/openapi/filters/gemini-batch.filtered.yaml --out ../connector/src --base-package "$PKG_BATCH"
 
-"$(dirname "$0")/pack-jar.sh" "$PKG" openai-connector.jar ../connector/.bin
-"$(dirname "$0")/pack-jar.sh" "$PKG_BATCH" openai-connector.jar ../connector/.bin
+"$(dirname "$0")/pack-jar.sh" "$PKG" gemini-connector.jar ../connector/.bin
+"$(dirname "$0")/pack-jar.sh" "$PKG_BATCH" gemini-batch-connector.jar ../connector/.bin

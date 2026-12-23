@@ -65,7 +65,8 @@ public class AdaptingConnector implements IAIConnector<IModelRequest, IModelResp
     sessionProcessor = new SessionProcessor<>(includeAdapter);
     MCPCEndpoint endpoint = new MCPCEndpoint(mcpc);
     batchChad = new OpenAIBatchConnector(cfg, chad = new OpenAIConnector(mcpClient, endpoint, sessionProcessor, mcpc));
-    batchGemini = new GeminiBatchConnector(cfg, gemini = new GeminiConnector(mcpClient, endpoint, sessionProcessor));
+    gemini = new GeminiConnector(mcpClient, endpoint, sessionProcessor);
+    batchGemini = new GeminiBatchConnector(cfg);
     batchClaude = new ClaudeBatchConnector(cfg, claude = new ClaudeConnector(mcpClient, endpoint, sessionProcessor));
     deepseek = new DeepSeekConnector(mcpClient, endpoint, sessionProcessor);
     claudeCode = new CCConnector(sessionManager, includeAdapter, endpoint);
