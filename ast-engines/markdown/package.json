@@ -4,7 +4,7 @@
   "type": "module",
   "main": "",
   "scripts": {
-    "start": "node src/xy/ai/mcpc/ast/engine/Main.ts",
+    "start": "node src/xy/ai/mcpc/Main.ts",
     "typecheck": "tsc -p .",
     "test": "node --test \"src/**/*.test.ts\""
   },
@@ -14,12 +14,15 @@
     "MDAST"
   ],
   "dependencies": {
+    "acorn": "^8.15.0",
+    "jsdom": "^26.1.0",
     "remark": "^15.0.1",
     "remark-behead": "^3.1.0",
     "remark-frontmatter": "^5.0.0",
     "to-vfile": "^8.0.0"
   },
   "devDependencies": {
+    "@types/jsdom": "^21.1.7",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }
