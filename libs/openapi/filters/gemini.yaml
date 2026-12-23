@@ -1,0 +1,103 @@
+# Filterschema fuer den OpenAI-Client.
+# Basis: die vollstaendige OpenAI-Spec
+base: gemini-v1-interaction.yaml
+
+ops:
+  # nicht Retrieve/Cancel/List-Input-Items/Input-Tokens/Compact.
+  - op: keep-paths
+    values:
+      - /{api_version}/interactions
+      - /{api_version}/interactions/{id}
+      - /{api_version}/interactions/{id}/cancel
+  - op: bind-path-parameter
+    name: api_version
+    value: v1
+      
+  - op: strip-refs
+    values:
+      - AudioContent
+      - AudioDelta
+      - AudioMediaProcessing
+      - AudioResponseFormat
+      - CodeExecution
+      - CodeExecutionCallArguments
+      - CodeExecutionCallDelta
+      - CodeExecutionCallStep
+      - CodeExecutionCallStepArguments
+      - CodeExecutionResultDelta
+      - CodeExecutionResultStep
+      - ComputerUse
+      - FileCitation
+      - FileSearch
+      - FileSearchCallDelta
+      - FileSearchCallStep
+      - FileSearchResult
+      - FileSearchResultDelta
+      - FileSearchResultStep
+      - GoogleMaps
+      - GoogleMapsCallArguments
+      - GoogleMapsCallDelta
+      - GoogleMapsCallStep
+      - GoogleMapsCallStepArguments
+      - GoogleMapsResult
+      - GoogleMapsResultDelta
+      - GoogleMapsResultItem
+      - GoogleMapsResultPlaces
+      - GoogleMapsResultStep
+      - GoogleSearch
+      - GoogleSearchCallArguments
+      - GoogleSearchCallDelta
+      - GoogleSearchCallStep
+      - GoogleSearchCallStepArguments
+      - GoogleSearchResult
+      - GoogleSearchResultDelta
+      - GoogleSearchResultItem
+      - GoogleSearchResultStep
+      - GroundingToolCount
+      - ImageDelta
+      - ImageResponseFormat
+      - InteractionSseEvent
+      - InteractionSseEventInteraction
+      - InteractionSseStreamEvent
+      - McpServer
+      - McpServerToolCallDelta
+      - McpServerToolCallStep
+      - McpServerToolResultDelta
+      - McpServerToolResultStep
+      - MediaResolution
+      - PlaceCitation
+      - Places
+      - ProcessingCallStep
+      - ProcessingResultStep
+      - UrlContext
+      - UrlContextCallArguments
+      - UrlContextCallDelta
+      - UrlContextCallStep
+      - UrlContextResult
+      - UrlContextResultDelta
+      - UrlContextResultStep
+      - VideoConfig
+      - VideoDelta
+      - VideoResponseFormat
+      - DocumentContent
+      - ImageContent
+      - VideoContent
+      - WebhookConfig
+      
+  # correct missing type
+  - op: set
+    pointer: /components/schemas/Function/properties/parameters/type
+    value: object
+  - op: delete
+    pointer: /components/schemas/FunctionCallStep/properties/arguments/additionalProperties
+  - op: delete
+    pointer: /components/schemas/TextResponseFormat/properties/schema/additionalProperties
+  - op: delete
+    pointer: /components/schemas/Usage/properties/grounding_tool_count
+
+  # Alle durch obige Filter verwaisten Schemas/Parameter/Bodies entfernen.
+  - op: prune-orphan-schemas
+
+  # Tags und Vendor-Extensions (x-*) werden fuer die Client-Generierung nicht benoetigt.
+  - op: strip-tags
+  - op: strip-vendor-extensions

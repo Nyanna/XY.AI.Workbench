@@ -17,6 +17,9 @@ Filter-Config-Format (YAML):
       - op: set
         pointer: "/components/schemas/ReasoningEffort/anyOf/0/enum"
         value: [low, high, max]
+      - op: bind-path-parameter
+        name: api_version
+        value: v1
       - op: prune-orphan-schemas
 
 Pointer-Segmente sind JSON-Pointer-artig ("/" getrennt), das Segment "*"
@@ -166,6 +169,66 @@ def op_keep_paths(spec: dict, values: list[str]) -> None:
 def op_delete_paths(spec: dict, values: list[str]) -> None:
     paths = spec.get('paths', {})
     spec['paths'] = {k: v for k, v in paths.items() if k not in values}
+_HTTP_METHODS = frozenset(('get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'))
+
+def _resolve_parameter(spec: dict, parameter: dict) -> dict:
+    seen = set()
+    while '$ref' in parameter:
+        ref = parameter['$ref']
+        if not ref.startswith('#/') or ref in seen:
+            raise ValueError(f'Cannot resolve parameter reference {ref!r} while binding a path parameter')
+        seen.add(ref)
+        parameter = _resolve_pointer(spec, _split_pointer(ref[1:]))
+        if not isinstance(parameter, dict):
+            raise ValueError(f'Cannot resolve parameter reference {ref!r} while binding a path parameter')
+    return parameter
+
+def _without_path_parameter(spec: dict, scope: dict, name: str) -> dict:
+    parameters = scope.get('parameters')
+    if not parameters:
+        return scope
+    remaining = []
+    for parameter in parameters:
+        resolved = _resolve_parameter(spec, parameter)
+        if resolved.get('in') != 'path' or resolved.get('name') != name:
+            remaining.append(parameter)
+    if len(remaining) == len(parameters):
+        return scope
+    result = dict(scope)
+    if remaining:
+        result['parameters'] = remaining
+    else:
+        del result['parameters']
+    return result
+
+def op_bind_path_parameter(spec: dict, name: str, value: str) -> None:
+    """Bind a path template expression to a literal unreserved URI segment."""
+    if not isinstance(name, str) or not re.fullmatch('[^{}\\s/]+', name):
+        raise ValueError('bind-path-parameter requires a valid parameter name')
+    if not isinstance(value, str) or not re.fullmatch('[A-Za-z0-9._~-]+', value) or value in {'.', '..'}:
+        raise ValueError('bind-path-parameter requires a non-empty unreserved URI segment')
+    paths = spec.get('paths')
+    if not paths:
+        return
+    token = '{' + name + '}'
+    rewritten = {}
+    for path, path_item in paths.items():
+        if not path.startswith('/') or token not in path:
+            rewritten[path] = path_item
+            continue
+        target = path.replace(token, value)
+        if target in paths or target in rewritten:
+            raise ValueError(f'Cannot bind {name!r} in {path!r}: target path {target!r} already exists')
+        if '$ref' in path_item:
+            raise ValueError(f'Cannot bind {name!r} in referenced path item {path!r}')
+        path_item = _without_path_parameter(spec, path_item, name)
+        rewritten[target] = {
+            key: _without_path_parameter(
+                spec,
+                part,
+                name) if key in _HTTP_METHODS else part for key,
+            part in path_item.items()}
+    spec['paths'] = rewritten
 
 def _ref_exists(components: dict, ref: str) -> bool:
     match = REF_RE.match(ref)
@@ -279,6 +342,11 @@ def op_strip_tags(spec: dict) -> None:
             for op in path_item.values():
                 _strip_operation_tags(op)
 OPS = {
+    'bind-path-parameter': lambda spec,
+    o: op_bind_path_parameter(
+        spec,
+        o['name'],
+        o['value']),
     'keep-paths': lambda spec,
     o: op_keep_paths(
         spec,

@@ -1,0 +1,1161 @@
+openapi: "3.0.3"
+info:
+  title: "Gemini API"
+  description: "The Gemini Interactions API allows developers to build generative AI applications using Gemini models. Gemini is our most capable model, built from the ground up to be multimodal. It can generalize and seamlessly understand, operate across, and combine different types of information including language, images, audio, video, and code. You can use the Gemini API for use cases like reasoning across text and images, content generation, dialogue agents, summarization and classification systems, and more."
+  version: "v1"
+servers:
+  - url: "https://generativelanguage.googleapis.com"
+    description: "Global Endpoint"
+paths:
+  /v1/interactions:
+    post:
+      operationId: "CreateInteraction"
+      description: "Creates a new interaction."
+      requestBody:
+        description: "The request body."
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/CreateAgentInteractionParams"
+                - $ref: "#/components/schemas/CreateModelInteractionParams"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              examples:
+                function_calling:
+                  summary: "Function Calling"
+                  value:
+                    created: "2025-11-26T12:22:47Z"
+                    id: "v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg"
+                    model: "gemini-4-hydrogen"
+                    object: "interaction"
+                    status: "requires_action"
+                    steps:
+                      - name: "get_weather"
+                        type: "function_call"
+                        arguments:
+                          location: "Boston, MA"
+                        id: "gth23981"
+                    updated: "2025-11-26T12:22:47Z"
+                    usage:
+                      input_tokens_by_modality:
+                        - modality: "text"
+                          tokens: 100
+                      total_cached_tokens: 0
+                      total_input_tokens: 100
+                      total_output_tokens: 25
+                      total_thought_tokens: 0
+                      total_tokens: 125
+                      total_tool_use_tokens: 50
+                multi_turn:
+                  summary: "Multi-turn"
+                  value:
+                    created: "2025-11-26T12:22:47Z"
+                    id: "v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg"
+                    model: "gemini-4-hydrogen"
+                    object: "interaction"
+                    status: "completed"
+                    steps:
+                      - type: "model_output"
+                        content:
+                          - type: "text"
+                            text: "The capital of France is Paris."
+                    updated: "2025-11-26T12:22:47Z"
+                    usage:
+                      input_tokens_by_modality:
+                        - modality: "text"
+                          tokens: 50
+                      total_cached_tokens: 0
+                      total_input_tokens: 50
+                      total_output_tokens: 10
+                      total_thought_tokens: 0
+                      total_tokens: 60
+                      total_tool_use_tokens: 0
+                multimodal_image:
+                  summary: "Image Input"
+                  value:
+                    created: "2025-11-26T12:22:47Z"
+                    id: "v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg"
+                    model: "gemini-4-hydrogen"
+                    object: "interaction"
+                    status: "completed"
+                    steps:
+                      - type: "model_output"
+                        content:
+                          - type: "text"
+                            text: "A white humanoid robot with glowing blue eyes stands holding a red skateboard."
+                    updated: "2025-11-26T12:22:47Z"
+                    usage:
+                      input_tokens_by_modality:
+                        - modality: "text"
+                          tokens: 10
+                        - modality: "image"
+                          tokens: 258
+                      total_cached_tokens: 0
+                      total_input_tokens: 268
+                      total_output_tokens: 20
+                      total_thought_tokens: 0
+                      total_tokens: 288
+                      total_tool_use_tokens: 0
+                simple:
+                  summary: "Simple Request"
+                  value:
+                    created: "2025-11-26T12:25:15Z"
+                    id: "v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg"
+                    model: "gemini-4-hydrogen"
+                    object: "interaction"
+                    status: "completed"
+                    steps:
+                      - type: "model_output"
+                        content:
+                          - type: "text"
+                            text: "Hello! I'm functioning perfectly and ready to assist you.\n\nHow are you doing today?"
+                    updated: "2025-11-26T12:25:15Z"
+                    usage:
+                      input_tokens_by_modality:
+                        - modality: "text"
+                          tokens: 7
+                      total_cached_tokens: 0
+                      total_input_tokens: 7
+                      total_output_tokens: 20
+                      total_thought_tokens: 22
+                      total_tokens: 49
+                      total_tool_use_tokens: 0
+              schema:
+                $ref: "#/components/schemas/Interaction"
+            text/event-stream: {}
+        4XX:
+          description: "Error creating interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+        5XX:
+          description: "Error creating interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+      summary: "Creating an interaction"
+  /v1/interactions/{id}:
+    delete:
+      operationId: "deleteInteraction"
+      description: "Deletes the interaction by id."
+      parameters:
+        - name: "id"
+          in: "path"
+          description: "The unique identifier of the interaction to delete."
+          required: true
+          schema:
+            type: "string"
+        - name: "interactionsId"
+          in: "path"
+          description: "Required. The name of the interaction to delete."
+          required: true
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Successful deletion of the interaction."
+        4XX:
+          description: "Error deleting interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+        5XX:
+          description: "Error deleting interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+      summary: "Deleting an interaction"
+    get:
+      operationId: "getInteractionById"
+      description: "Retrieves the full details of a single interaction based on its `Interaction.id`."
+      parameters:
+        - name: "id"
+          in: "path"
+          description: "The unique identifier of the interaction to retrieve."
+          required: true
+          schema:
+            type: "string"
+        - name: "last_event_id"
+          in: "query"
+          description: "Optional. If set, resumes the interaction stream from the next chunk after the event marked by the event id. Can only be used if `stream` is true."
+          schema:
+            type: "string"
+        - name: "stream"
+          in: "query"
+          description: "If set to true, the generated content will be streamed incrementally."
+          schema:
+            type: "boolean"
+            default: false
+      responses:
+        '200':
+          description: "Successful retrieval of the interaction."
+          content:
+            application/json:
+              examples:
+                get:
+                  summary: "Get Interaction"
+                  value:
+                    created: "2025-11-26T12:25:15Z"
+                    id: "v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg"
+                    model: "gemini-4-hydrogen"
+                    object: "interaction"
+                    status: "completed"
+                    steps:
+                      - type: "model_output"
+                        content:
+                          - type: "text"
+                            text: "I'm doing great, thank you for asking! How can I help you today?"
+                    updated: "2025-11-26T12:25:15Z"
+              schema:
+                $ref: "#/components/schemas/Interaction"
+            text/event-stream: {}
+        4XX:
+          description: "Error getting interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+        5XX:
+          description: "Error getting interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+      summary: "Retrieving an interaction"
+  /v1/interactions/{id}/cancel:
+    post:
+      operationId: "cancelInteractionById"
+      description: "Cancels an interaction by id. This only applies to background interactions that are still running."
+      parameters:
+        - name: "id"
+          in: "path"
+          description: "The unique identifier of the interaction to cancel."
+          required: true
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Successful operation"
+          content:
+            application/json:
+              examples:
+                cancel:
+                  summary: "Cancel Interaction"
+                  value:
+                    created: "2025-11-26T12:25:15Z"
+                    id: "v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg"
+                    model: "gemini-4-hydrogen"
+                    object: "interaction"
+                    status: "cancelled"
+                    updated: "2025-11-26T12:25:15Z"
+              schema:
+                $ref: "#/components/schemas/Interaction"
+        4XX:
+          description: "Error cancelling interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+        5XX:
+          description: "Error cancelling interaction"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  error:
+                    $ref: "#/components/schemas/Error"
+                required:
+                  - "error"
+      summary: "Canceling an interaction"
+components:
+  parameters: {}
+  schemas:
+    AgentOption:
+      title: "Agent"
+      description: "The agent to interact with."
+      type: "string"
+      enum:
+        - "deep-research-preview-04-2026"
+        - "deep-research-max-preview-04-2026"
+        - "antigravity-preview-05-2026"
+        - "antigravity-preview-09-2026"
+    AllowedTools:
+      description: "The configuration for allowed tools."
+      type: "object"
+      properties:
+        mode:
+          type: "string"
+          enum:
+            - "auto"
+            - "any"
+            - "none"
+            - "validated"
+          description: "The mode of the tool choice."
+        tools:
+          description: "The names of the allowed tools."
+          type: "array"
+          items:
+            type: "string"
+    Annotation:
+      description: "Citation information for model-generated content."
+      type: "object"
+      oneOf:
+        - $ref: "#/components/schemas/UrlCitation"
+    Content:
+      description: "The content of the response."
+      type: "object"
+      oneOf:
+        - $ref: "#/components/schemas/TextContent"
+    CreateAgentInteractionParams:
+      description: "Parameters for creating agent interactions"
+      properties:
+        agent:
+          description: "The name of the `Agent` used for generating the interaction."
+          $ref: "#/components/schemas/AgentOption"
+        input:
+          $ref: "#/components/schemas/InteractionsInput"
+        agent_config:
+          description: "Configuration parameters for the agent interaction."
+          oneOf:
+            - $ref: "#/components/schemas/DynamicAgentConfig"
+        id:
+          description: "Required. Output only. A unique identifier for the interaction completion."
+          type: "string"
+          readOnly: true
+        status:
+          description: "Required. Output only. The status of the interaction."
+          type: "string"
+          enum:
+            - "in_progress"
+            - "requires_action"
+            - "completed"
+            - "failed"
+            - "cancelled"
+            - "incomplete"
+            - "requires_continuation"
+          readOnly: true
+        created:
+          description: "Required. Output only. The time at which the response was created in ISO 8601 format\n(YYYY-MM-DDThh:mm:ssZ)."
+          type: "string"
+          readOnly: true
+        updated:
+          description: "Required. Output only. The time at which the response was last updated in ISO 8601 format\n(YYYY-MM-DDThh:mm:ssZ)."
+          type: "string"
+          readOnly: true
+        system_instruction:
+          description: "System instruction for the interaction."
+          type: "string"
+        tools:
+          description: "A list of tool declarations the model may call during interaction."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Tool"
+        response_format:
+          description: "Enforces that the generated response is a JSON object that complies with\nthe JSON schema specified in this field."
+          oneOf:
+            - $ref: "#/components/schemas/ResponseFormat"
+            - title: "ResponseFormatList"
+              type: "array"
+              items:
+                $ref: "#/components/schemas/ResponseFormat"
+        previous_interaction_id:
+          description: "The ID of the previous interaction, if any."
+          type: "string"
+        service_tier:
+          description: "The service tier for the interaction."
+          $ref: "#/components/schemas/ServiceTier"
+        safety_settings:
+          description: "Safety settings for the interaction."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/SafetySetting"
+        continuation_token:
+          description: "Opaque token to resume a long decode. Output: set when status is\nREQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest\ntoken back unchanged when creating the next interaction to continue\ndecoding."
+          type: "string"
+          format: "byte"
+        stream:
+          description: "Input only. Whether the interaction will be streamed."
+          type: "boolean"
+          writeOnly: true
+        store:
+          description: "Input only. Whether to store the response and request for later retrieval."
+          type: "boolean"
+          writeOnly: true
+        background:
+          description: "Input only. Whether to run the model interaction in the background."
+          type: "boolean"
+          writeOnly: true
+      required:
+        - "agent"
+        - "input"
+    CreateModelInteractionParams:
+      description: "Parameters for creating model interactions"
+      properties:
+        model:
+          description: "The name of the `Model` used for generating the interaction."
+          $ref: "#/components/schemas/ModelOption"
+        input:
+          $ref: "#/components/schemas/InteractionsInput"
+        generation_config:
+          description: "Input only. Configuration parameters for the model interaction."
+          $ref: "#/components/schemas/GenerationConfig"
+          writeOnly: true
+        cache_control:
+          description: "Input only. Request-level prefix caching controls for this turn. When omitted, the\nproject or platform default applies. Not stored or inherited across\n`previous_interaction_id` turns."
+          oneOf:
+            - $ref: "#/components/schemas/RequestCacheControl"
+            - type: "string"
+              enum:
+                - false
+        id:
+          description: "Required. Output only. A unique identifier for the interaction completion."
+          type: "string"
+          readOnly: true
+        status:
+          description: "Required. Output only. The status of the interaction."
+          type: "string"
+          enum:
+            - "in_progress"
+            - "requires_action"
+            - "completed"
+            - "failed"
+            - "cancelled"
+            - "incomplete"
+            - "requires_continuation"
+          readOnly: true
+        created:
+          description: "Required. Output only. The time at which the response was created in ISO 8601 format\n(YYYY-MM-DDThh:mm:ssZ)."
+          type: "string"
+          readOnly: true
+        updated:
+          description: "Required. Output only. The time at which the response was last updated in ISO 8601 format\n(YYYY-MM-DDThh:mm:ssZ)."
+          type: "string"
+          readOnly: true
+        system_instruction:
+          description: "System instruction for the interaction."
+          type: "string"
+        tools:
+          description: "A list of tool declarations the model may call during interaction."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Tool"
+        response_format:
+          description: "Enforces that the generated response is a JSON object that complies with\nthe JSON schema specified in this field."
+          oneOf:
+            - $ref: "#/components/schemas/ResponseFormat"
+            - title: "ResponseFormatList"
+              type: "array"
+              items:
+                $ref: "#/components/schemas/ResponseFormat"
+        previous_interaction_id:
+          description: "The ID of the previous interaction, if any."
+          type: "string"
+        service_tier:
+          description: "The service tier for the interaction."
+          $ref: "#/components/schemas/ServiceTier"
+        safety_settings:
+          description: "Safety settings for the interaction."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/SafetySetting"
+        continuation_token:
+          description: "Opaque token to resume a long decode. Output: set when status is\nREQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest\ntoken back unchanged when creating the next interaction to continue\ndecoding."
+          type: "string"
+          format: "byte"
+        stream:
+          description: "Input only. Whether the interaction will be streamed."
+          type: "boolean"
+          writeOnly: true
+        store:
+          description: "Input only. Whether to store the response and request for later retrieval."
+          type: "boolean"
+          writeOnly: true
+        background:
+          description: "Input only. Whether to run the model interaction in the background."
+          type: "boolean"
+          writeOnly: true
+      required:
+        - "input"
+        - "model"
+    DynamicAgentConfig:
+      description: "Configuration for dynamic agents."
+      type: "object"
+      properties:
+        type:
+          const: "dynamic"
+      required:
+        - "type"
+      additionalProperties:
+        description: "For agents that are not supported statically in the API definition."
+    Error:
+      description: "Error message from an interaction."
+      type: "object"
+      properties:
+        code:
+          description: "A URI that identifies the error type."
+          type: "string"
+        message:
+          description: "A human-readable error message."
+          type: "string"
+    Function:
+      description: "A tool that can be used by the model."
+      type: "object"
+      properties:
+        type:
+          const: "function"
+        name:
+          description: "The name of the function."
+          type: "string"
+        description:
+          description: "A description of the function."
+          type: "string"
+        parameters:
+          description: "The JSON Schema for the function's parameters.\n\nSupports a subset of JSON Schema. `minLength`, `maxLength`,\n`minProperties`, `maxProperties`, `uniqueItems`, `contains`,\n`minContains`, and `maxContains` are ignored and not enforced."
+          type: "object"
+      required:
+        - "type"
+    FunctionCallStep:
+      description: "A function tool call step."
+      type: "object"
+      properties:
+        name:
+          description: "Required. The name of the tool to call."
+          type: "string"
+        arguments:
+          description: "Required. The arguments to pass to the function."
+          type: "object"
+        id:
+          description: "Required. A unique ID for this specific tool call."
+          type: "string"
+        type:
+          const: "function_call"
+      required:
+        - "arguments"
+        - "id"
+        - "name"
+        - "type"
+      examples:
+        - function_call:
+            summary: "FunctionCallStep"
+            value:
+              name: "get_weather"
+              type: "function_call"
+              arguments:
+                location: "Boston, MA"
+              id: "call_98231"
+    FunctionResultStep:
+      description: "Result of a function tool call."
+      type: "object"
+      properties:
+        result:
+          description: "Required. The result of the tool call."
+          oneOf:
+            - type: "array"
+              items:
+                oneOf:
+                  - $ref: "#/components/schemas/TextContent"
+            - type: "object"
+            - type: "string"
+        call_id:
+          description: "Required. ID to match the ID from the function call block."
+          type: "string"
+        type:
+          const: "function_result"
+        name:
+          description: "The name of the tool that was called."
+          type: "string"
+        is_error:
+          description: "Whether the tool call resulted in an error."
+          type: "boolean"
+      required:
+        - "call_id"
+        - "result"
+        - "type"
+      examples:
+        - function_result:
+            summary: "FunctionResultStep"
+            value:
+              name: "get_weather"
+              type: "function_result"
+              call_id: "call_98231"
+              result:
+                - type: "text"
+                  text: "{\"weather\":\"sunny\"}"
+    GenerationConfig:
+      description: "Configuration parameters for model interactions."
+      type: "object"
+      properties:
+        seed:
+          description: "Seed used in decoding for reproducibility."
+          type: "integer"
+          format: "int32"
+        stop_sequences:
+          description: "A list of character sequences that will stop output interaction."
+          type: "array"
+          items:
+            type: "string"
+        tool_choice:
+          description: "The tool choice configuration."
+          oneOf:
+            - $ref: "#/components/schemas/ToolChoiceConfig"
+            - type: "string"
+              enum:
+                - "auto"
+                - "any"
+                - "none"
+                - "validated"
+        thinking_level:
+          description: "The level of thought tokens that the model should generate."
+          $ref: "#/components/schemas/ThinkingLevel"
+        thinking_summaries:
+          description: "Whether to include thought summaries in the response."
+          $ref: "#/components/schemas/ThinkingSummaries"
+        max_output_tokens:
+          description: "The maximum number of tokens to include in the response."
+          type: "integer"
+          format: "int32"
+    HarmCategory:
+      type: "string"
+      enum:
+        - "hate_speech"
+        - "dangerous_content"
+        - "harassment"
+        - "sexually_explicit"
+        - "jailbreak"
+    Interaction:
+      description: "The Interaction resource."
+      properties:
+        id:
+          description: "Required. Output only. A unique identifier for the interaction completion."
+          type: "string"
+          default: ""
+          readOnly: true
+        status:
+          description: "Required. Output only. The status of the interaction."
+          type: "string"
+          enum:
+            - "in_progress"
+            - "requires_action"
+            - "completed"
+            - "failed"
+            - "cancelled"
+            - "incomplete"
+            - "requires_continuation"
+          readOnly: true
+        created:
+          description: "Required. Output only. The time at which the response was created in ISO 8601 format\n(YYYY-MM-DDThh:mm:ssZ)."
+          type: "string"
+          readOnly: true
+        updated:
+          description: "Required. Output only. The time at which the response was last updated in ISO 8601 format\n(YYYY-MM-DDThh:mm:ssZ)."
+          type: "string"
+          readOnly: true
+        steps:
+          description: "Required. Output only. The steps that make up the interaction, when included in the response."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Step"
+          readOnly: true
+        model:
+          description: "The name of the `Model` used for generating the interaction."
+          $ref: "#/components/schemas/ModelOption"
+        generation_config:
+          description: "Input only. Configuration parameters for the model interaction."
+          $ref: "#/components/schemas/GenerationConfig"
+          writeOnly: true
+        cache_control:
+          description: "Input only. Request-level prefix caching controls for this turn. When omitted, the\nproject or platform default applies. Not stored or inherited across\n`previous_interaction_id` turns."
+          oneOf:
+            - $ref: "#/components/schemas/RequestCacheControl"
+            - type: "string"
+              enum:
+                - false
+          writeOnly: true
+        system_instruction:
+          description: "System instruction for the interaction."
+          type: "string"
+        tools:
+          description: "A list of tool declarations the model may call during interaction."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Tool"
+        input:
+          $ref: "#/components/schemas/InteractionsInput"
+        usage:
+          description: "Output only. Statistics on the interaction request's token usage."
+          $ref: "#/components/schemas/Usage"
+          readOnly: true
+        response_format:
+          description: "Enforces that the generated response is a JSON object that complies with\nthe JSON schema specified in this field."
+          oneOf:
+            - $ref: "#/components/schemas/ResponseFormat"
+            - title: "ResponseFormatList"
+              type: "array"
+              items:
+                $ref: "#/components/schemas/ResponseFormat"
+        previous_interaction_id:
+          description: "The ID of the previous interaction, if any."
+          type: "string"
+        service_tier:
+          description: "The service tier for the interaction."
+          $ref: "#/components/schemas/ServiceTier"
+        safety_settings:
+          description: "Safety settings for the interaction."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/SafetySetting"
+        errors:
+          description: "Output only. Diagnostic faults / platform errors recorded on the interaction."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Error"
+          readOnly: true
+        continuation_token:
+          description: "Opaque token to resume a long decode. Output: set when status is\nREQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest\ntoken back unchanged when creating the next interaction to continue\ndecoding."
+          type: "string"
+          format: "byte"
+        stream:
+          description: "Input only. Whether the interaction will be streamed."
+          type: "boolean"
+          writeOnly: true
+        store:
+          description: "Input only. Whether to store the response and request for later retrieval."
+          type: "boolean"
+          writeOnly: true
+        background:
+          description: "Input only. Whether to run the model interaction in the background."
+          type: "boolean"
+          writeOnly: true
+        agent:
+          description: "The name of the `Agent` used for generating the interaction."
+          $ref: "#/components/schemas/AgentOption"
+        agent_config:
+          description: "Configuration parameters for the agent interaction."
+          oneOf:
+            - $ref: "#/components/schemas/DynamicAgentConfig"
+        max_total_tokens:
+          description: "Max total tokens for the agent run."
+          type: "string"
+          format: "int64"
+      required:
+        - "status"
+        - "created"
+        - "id"
+        - "steps"
+        - "updated"
+      example:
+        created: "2025-12-04T15:01:45Z"
+        id: "v1_ChdXS0l4YWZXTk9xbk0xZThQczhEcmlROBIXV0tJeGFmV05PcW5NMWU4UHM4RHJpUTg"
+        model: "gemini-4-hydrogen"
+        object: "interaction"
+        status: "completed"
+        steps:
+          - type: "model_output"
+            content:
+              - type: "text"
+                text: "Hello! I'm doing well, functioning as expected. Thank you for asking! How are you doing today?"
+        updated: "2025-12-04T15:01:45Z"
+        usage:
+          input_tokens_by_modality:
+            - modality: "text"
+              tokens: 7
+          total_cached_tokens: 0
+          total_input_tokens: 7
+          total_output_tokens: 23
+          total_thought_tokens: 49
+          total_tokens: 79
+          total_tool_use_tokens: 0
+    InteractionsInput:
+      description: "The input for the interaction."
+      oneOf:
+        - $ref: "#/components/schemas/Content"
+        - title: "StepList"
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Step"
+        - title: "ContentList"
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Content"
+        - type: "string"
+    ModalityTokens:
+      description: "The token count for a single response modality."
+      type: "object"
+      properties:
+        modality:
+          description: "The modality associated with the token count."
+          $ref: "#/components/schemas/ResponseModality"
+        tokens:
+          description: "Number of tokens for the modality."
+          type: "integer"
+          format: "int32"
+    ModelOption:
+      title: "Model"
+      description: "The model that will complete your prompt.\\n\\nSee [models](https://aistudio.google.com/docs/models) for additional details."
+      type: "string"
+      enum:
+        - "gemma-4-26b-a4b-it"
+        - "gemma-4-31b-it"
+        - "gemini-2.5-flash"
+        - "gemini-2.5-pro"
+        - "gemini-2.5-flash-lite"
+        - "gemini-3.5-flash-lite"
+        - "gemini-2.5-flash-image"
+        - "gemini-3.1-flash-lite"
+        - "gemini-3.1-flash-lite-image"
+        - "gemini-3-pro-image"
+        - "gemini-3.1-flash-image"
+        - "gemini-nano-banana-2.1"
+        - "gemini-nano-banana-3"
+        - "gemini-3.5-flash"
+        - "gemini-3.6-flash"
+        - "gemini-3.7-flash"
+        - "gemini-3.8-flash"
+        - "gemini-4-argon"
+        - "gemini-4-carbon"
+        - "gemini-4-hydrogen"
+        - "gemini-4-neon"
+    ModelOutputStep:
+      description: "Output generated by the model."
+      type: "object"
+      properties:
+        type:
+          const: "model_output"
+        content:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Content"
+      required:
+        - "type"
+      examples:
+        - model_output:
+            summary: "ModelOutputStep"
+            value:
+              type: "model_output"
+              content:
+                - type: "text"
+                  text: "The capital of France is Paris."
+    RequestCacheControl:
+      description: "Request-level prefix caching controls."
+      type: "object"
+      properties:
+        mode:
+          description: "Required. Request-level prefix caching mode. Omitting `cache_control` applies the\nproject or platform default."
+          type: "string"
+          enum:
+            - false
+      required:
+        - "mode"
+    ResponseFormat:
+      type: "object"
+      oneOf:
+        - $ref: "#/components/schemas/TextResponseFormat"
+        - type: "object"
+          additionalProperties: true
+    ResponseModality:
+      type: "string"
+      enum:
+        - "text"
+        - "image"
+        - "audio"
+        - "video"
+        - "document"
+    SafetySetting:
+      description: "A safety setting that affects the safety-blocking behavior.\n\nA SafetySetting consists of a\nharm category and a\nthreshold for that\ncategory."
+      type: "object"
+      properties:
+        type:
+          description: "Required. The type of harm category to be blocked."
+          $ref: "#/components/schemas/HarmCategory"
+        threshold:
+          description: "Required. The threshold for blocking content. If the harm probability\nexceeds this threshold, the content will be blocked."
+          type: "string"
+          enum:
+            - "block_low_and_above"
+            - "block_medium_and_above"
+            - "block_only_high"
+            - false
+        method:
+          description: "Optional. The method for blocking content. If not specified, the default\nbehavior is to use the probability score."
+          type: "string"
+          enum:
+            - "severity"
+            - "probability"
+      required:
+        - "threshold"
+        - "type"
+    ServiceTier:
+      type: "string"
+      enum:
+        - "flex"
+        - "standard"
+        - "priority"
+    Step:
+      description: "A step in the interaction."
+      type: "object"
+      oneOf:
+        - $ref: "#/components/schemas/FunctionCallStep"
+        - $ref: "#/components/schemas/FunctionResultStep"
+        - $ref: "#/components/schemas/ModelOutputStep"
+        - $ref: "#/components/schemas/ThoughtStep"
+        - $ref: "#/components/schemas/UserInputStep"
+    TextContent:
+      description: "A text content block."
+      type: "object"
+      properties:
+        text:
+          description: "Required. The text content."
+          type: "string"
+        type:
+          const: "text"
+        annotations:
+          description: "Citation information for model-generated content."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Annotation"
+      required:
+        - "text"
+        - "type"
+      examples:
+        - text:
+            summary: "Text"
+            value:
+              type: "text"
+              text: "Hello, how are you?"
+    TextResponseFormat:
+      description: "Configuration for text output format."
+      type: "object"
+      properties:
+        type:
+          const: "text"
+        mime_type:
+          description: "The MIME type of the text output."
+          type: "string"
+          enum:
+            - "application/json"
+            - "text/plain"
+        schema:
+          description: "The JSON schema that the output should conform to. Only applicable when\nmime_type is application/json.\n\nSupports a subset of JSON Schema. `minLength`, `maxLength`,\n`minProperties`, `maxProperties`, `uniqueItems`, `contains`,\n`minContains`, and `maxContains` are ignored and not enforced; validate\nthese in your application. `minItems` and `maxItems` are enforced. Schemas\nthat are too complex to enforce (for example, large `maxItems` on nested\narrays) return a 400 INVALID_ARGUMENT error."
+          type: "object"
+      required:
+        - "type"
+      examples:
+        - text_response_format:
+            summary: "Text Output (JSON Schema)"
+            value:
+              type: "text"
+              mime_type: "application/json"
+              schema:
+                type: "object"
+                properties:
+                  ingredients:
+                    type: "array"
+                    items:
+                      type: "string"
+                  recipe_name:
+                    type: "string"
+                required:
+                  - "ingredients"
+                  - "recipe_name"
+    ThinkingLevel:
+      type: "string"
+      enum:
+        - "minimal"
+        - "low"
+        - "medium"
+        - "high"
+        - "xhigh"
+    ThinkingSummaries:
+      type: "string"
+      enum:
+        - "auto"
+        - "none"
+    ThoughtStep:
+      description: "A thought step."
+      type: "object"
+      properties:
+        type:
+          const: "thought"
+        signature:
+          description: "A signature hash for backend validation."
+          type: "string"
+          format: "byte"
+        summary:
+          description: "A summary of the thought."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Content"
+      required:
+        - "type"
+      examples:
+        - thought:
+            summary: "ThoughtStep"
+            value:
+              type: "thought"
+              signature: "thought_sig_abcd1234"
+              summary:
+                - type: "text"
+                  text: "The model is searching Google for the capital of France."
+    Tool:
+      description: "A tool that can be used by the model."
+      type: "object"
+      oneOf:
+        - $ref: "#/components/schemas/Function"
+    ToolChoiceConfig:
+      description: "The tool choice configuration containing allowed tools."
+      type: "object"
+      properties:
+        allowed_tools:
+          description: "The allowed tools."
+          $ref: "#/components/schemas/AllowedTools"
+      example:
+        allowed_tools:
+          mode: "any"
+          tools:
+            - "my_tool"
+    UrlCitation:
+      description: "A URL citation annotation."
+      type: "object"
+      properties:
+        type:
+          const: "url_citation"
+        url:
+          description: "The URL."
+          type: "string"
+        title:
+          description: "The title of the URL."
+          type: "string"
+        start_index:
+          description: "Start of segment of the response that is attributed to this source.\n\nIndex indicates the start of the segment, measured in bytes."
+          type: "integer"
+          format: "int32"
+        end_index:
+          description: "End of the attributed segment, exclusive."
+          type: "integer"
+          format: "int32"
+      required:
+        - "type"
+    Usage:
+      description: "Statistics on the interaction request's token usage."
+      type: "object"
+      properties:
+        total_input_tokens:
+          description: "Number of tokens in the prompt (context)."
+          type: "integer"
+          format: "int32"
+        initial_input_tokens:
+          description: "Number of input tokens used in the first turn of this interaction."
+          type: "integer"
+          format: "int32"
+        input_tokens_by_modality:
+          description: "A breakdown of input token usage by modality."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ModalityTokens"
+        total_cached_tokens:
+          description: "Number of tokens in the cached part of the prompt (the cached content)."
+          type: "integer"
+          format: "int32"
+        cached_tokens_by_modality:
+          description: "A breakdown of cached token usage by modality."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ModalityTokens"
+        total_output_tokens:
+          description: "Total number of tokens across all the generated responses."
+          type: "integer"
+          format: "int32"
+        output_tokens_by_modality:
+          description: "A breakdown of output token usage by modality."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ModalityTokens"
+        total_tool_use_tokens:
+          description: "Number of tokens present in tool-use prompt(s)."
+          type: "integer"
+          format: "int32"
+        tool_use_tokens_by_modality:
+          description: "A breakdown of tool-use token usage by modality."
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ModalityTokens"
+        total_thought_tokens:
+          description: "Number of tokens of thoughts for thinking models."
+          type: "integer"
+          format: "int32"
+        total_tokens:
+          description: "Total token count for the interaction request (prompt + responses + other\ninternal tokens)."
+          type: "integer"
+          format: "int32"
+    UserInputStep:
+      description: "Input provided by the user."
+      type: "object"
+      properties:
+        type:
+          const: "user_input"
+        content:
+          title: "ContentList"
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Content"
+      required:
+        - "type"
+      examples:
+        - user_input:
+            summary: "UserInputStep"
+            value:
+              type: "user_input"
+              content:
+                - type: "text"
+                  text: "What is the capital of France?"
+  securitySchemes:
+    googleGenAIAuth:
+      type: "http"
+      scheme: "custom"
+security:
+  - googleGenAIAuth: []
