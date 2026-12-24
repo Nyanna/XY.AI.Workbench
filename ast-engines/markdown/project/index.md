@@ -9,5 +9,5 @@ Regeln:
 - Den AST Server vom Script Server getrennt halten (Unterschiedliche Package Struktur)
 
 Vordefinierte Tool Kommandos ("run_command")
-- "runTests": Führt Tests mit NVM aus
+- "runTests": Führt Tests mit NVM aus inkl. Type Check
 - "read.package.json": Gibt den Inhalt der `package.json` wieder.

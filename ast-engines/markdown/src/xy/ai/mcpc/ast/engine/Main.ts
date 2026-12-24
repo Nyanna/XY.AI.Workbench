@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { MarkdownAstServer } from './MarkdownAstServer.ts';
 import { WorkerPool } from './TaskExecutors.ts';
 
@@ -51,6 +52,13 @@ export async function convertMarkdown(root: string): Promise<void> {
   }));
   await pool.close();
   console.log(`${files.length} files, ${converted} converted, ${failed} failed (${pool.size} worker threads)`);
+}
+
+if (process.argv[1] !== undefined && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const value = process.argv[2] ?? process.env['PORT'] ?? '8788';
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`Invalid port: ${value}`);
+  await startAstServer(port, process.env['HOST'] ?? '127.0.0.1');
 }
 
 
