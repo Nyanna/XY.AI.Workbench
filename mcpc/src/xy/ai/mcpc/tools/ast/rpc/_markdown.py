@@ -4,7 +4,9 @@ from xy.ai.mcpc.node_process import _ENGINE_DIR, _MAIN, NodeProcess
 from xy.ai.mcpc.tools.ast.rpc._engine import AppendInfoNodesValidateClientImpl, RpcEngine
 import os
 from collections.abc import Callable
+from xy.ai.mcpc.tools.tool_context import AppEnvironment
 from threading import Lock
+from xy.ai.mcpc.rpc_process import RpcProcess
 __all__ = ['MarkdownEngine']
 
 class MarkdownProcess(NodeProcess):
@@ -21,15 +23,17 @@ def _standalone_process() -> NodeProcess:
             _standalone = NodeProcess()
         return _standalone
 
-def __getattr__(name: str):
-    if name == '_PROCESS':
-        return _standalone_process()
-    raise AttributeError(name)
+def _environment_process(environment: Callable[[], AppEnvironment | None] | None) -> NodeProcess | None:
+    current = environment() if environment is not None else None
+    return current.node_process if current is not None else None
 
 class MarkdownEngine(RpcEngine):
 
-    def __init__(self, process: NodeProcess | Callable[[], NodeProcess] | None=None) -> None:
-        super().__init__('markdown', process if process is not None else _standalone_process)
+    def __init__(self, process: RpcProcess | None=None, *, environment: Callable[[], AppEnvironment | None] | None=None) -> None:
+        explicit = process is not None
+        super().__init__('markdown', process or _environment_process(environment) or _standalone_process())
+        self._environment = None if explicit else environment
 
     def _rpc(self) -> AppendInfoNodesValidateClientImpl:
-        return AppendInfoNodesValidateClientImpl(self._base_url())
+        process = _environment_process(self._environment) or self._process
+        return AppendInfoNodesValidateClientImpl(process.base_url())

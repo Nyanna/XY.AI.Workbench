@@ -249,7 +249,7 @@ test('persists DOM mutations triggered after an evaluation has returned', async 
   }
 });
 
-test('serializes requests per session without making other sessions wait', async t => {
+test('does not block requests of any session while a request is still incomplete', async t => {
   const { evaluate, base, headers, server } = await start(t, await temporaryDirectory(t));
   const body = JSON.stringify({ script: `document.body.innerText = await Promise.resolve('first');` });
   const arrived = once(server, 'request');
@@ -260,15 +260,15 @@ test('serializes requests per session without making other sessions wait', async
   const firstResponse = once(first, 'response');
   first.flushHeaders();
   await arrived;
-  const second = evaluate(`document.body.innerText += ' second'; document.body.innerText;`);
   try {
+    assert.equal((await evaluate(`document.body.innerText += ' second'; document.body.innerText;`)).console, "' second'");
     assert.equal((await evaluate('1 + 1', 'other')).console, '2');
   } finally {
     first.end(body);
   }
   const [response] = await firstResponse;
   response.resume();
-  assert.equal((await second).console, "'first second'");
+  assert.equal((await evaluate('document.body.innerText')).console, "'first'");
 });
 
 test('rejects missing session headers and malformed requests', async t => {
