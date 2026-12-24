@@ -10,7 +10,7 @@ from xy.ai.mcpc.tools.tool_context import AppEnvironment
 
 class JsScriptTool(ToolDefinition):
     name = 'js_script'
-    description = 'Evaluate JavaScript in a persistent DOM console. Use Object.keys(mcpTools) to list registered tools and mcpTools[name].inputSchema to inspect their arguments. Call a tool with await toolName({ ... }) or await mcpTools[name]({ ... }); only tools enabled for this session can be called.'
+    description = 'Evaluate JavaScript in a persistent DOM console. Use Object.keys(mcpTools) to list registered tools and mcpTools[name].inputSchema to inspect their arguments. Call a tool with await toolName({ ... }) or await mcpTools[name]({ ... }). File (fs), Web (fetch) or include (require) operations are unavailable.'
     input_schema = {'type': 'object', 'additionalProperties': False, 'required': ['script'], 'properties': {
         'script': {'type': 'string', 'description': 'JavaScript to evaluate', 'examples': ["$$('article p').length"]}}}
 

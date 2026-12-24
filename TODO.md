@@ -1,6 +1,7 @@
 # TODO
 - Tool sder console hinzufügen können nach aktivierung
 - WIe steuern welches Tool das modell wo benutzt? Unterschiedliche sichbarkeiten?
+ - mit enable tool in session commands claude und modell getrennt
 
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR

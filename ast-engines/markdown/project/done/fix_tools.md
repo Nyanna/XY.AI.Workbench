@@ -2834,3 +2834,81 @@ Alle 37 Tests laufen durch, es gibt 0 Fehler. Ich habe nur Idee 2 umgesetzt.
 - Was eine Session sieht, bleibt session-spezifisch. Jede Session baut ihren Katalog weiter aus der eigenen `tools/list`-Antwort, nur die einzelnen Tool-Objekte werden geteilt.
 
 **Nicht geprüft:** Der Typecheck lief nicht, weil ich dafür keinen Befehl kenne. Ich habe den neuen Code von Hand gegengelesen. Die Variable `known` hat den Typ `Tool | undefined` und ist nach dem `if (!known)`-Block gesetzt, bevor sie in `catalog.set` geht.
+
+Es geht immernoch nicht. DIe session zeigt alle tools an.
+SystemInit:  id=7f376175-5054-4d3a-9c11-c4a6c6a74e03, cwd=/home/user/xyan/xy.ai.workbench/ast-engines/markdown, model=claude-sonnet-5-5
+Text:
+ Ich schaue mir zuerst an, welche Tools in der Session verfügbar sind und was im Repo dazu steht.
+Control Request:
+```yaml
+id: 169e-3-0
+tool: tool_search
+arguments:
+  keywords: session tools list filter
+  reason: "Suche nach Tools zum Auflisten der Session-Tools und zum Prüfen des Repos, um das Problem \"Session zeigt alle Tools an\" einzugrenzen."
+```
+/answer 169e-3-0 allow
+/resume d414f9c0-05bf-4011-8179-2e1b032e24fb
+Session created
+SystemInit:  id=d414f9c0-05bf-4011-8179-2e1b032e24fb, cwd=/home/user/xyan/xy.ai.workbench/ast-engines/markdown, model=claude-sonnet-5-5
+Text:
+ Das ist das eigentliche Problem. Das Mock-Setup kann es nicht zeigen, weil der Mock die Tool-Filterung nicht nachbildet. Ich suche deshalb die echte MCPC-Server-Implementierung und prüfe, wie sie `X-MCPC-TOOLS` und die Session-Tools behandelt.
+ReasoningToken: 669
+Control Request:
+```yaml
+id: b249-1-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench
+    pattern: X-MCPC-TOOLS|x-mcpc-tools|MCPC_TOOLS
+    dir_exclude_mask:
+    - '**/node_modules'
+    - '**/.git'
+    - '**/dist'
+    - '**/build'
+    intent: survey
+    limit: 30
+  reason: Server-Implementierung des Tool-Filters (X-MCPC-TOOLS) im Repo finden
+```
+/answer b249-1-0 allow Die ist hier, bis du sicher das kein Tool header gesendet wird? `/home/user/xyan/xy.ai.workbench/mcpc/src`
+Control Request:
+```yaml
+id: b249-2-1
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench
+        matches:
+        - path: connector/src/xy/ai/conscious/connector/claudecode/CCSessionParameters.java
+          matches:
+          - "\"X-MCPC-TOOLS\": \"${MCPC_TOOLS}\","
+          - "pb.environment().put(\"MCPC_TOOLS\", String.join(\",\", tools));"
+          - "pb.environment().put(\"MCPC_TOOLS\", \"None\");"
+        - path: connector/src/xy/ai/conscious/connector/mcp/MCPClient.java
+          matches:
+          - "HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(url)).timeout(TIMEOUT).header(\"Content-Type\", \"application/json\").header(\"Accept\", \"application/json, text/event-stream\").header(\"X-MCPC-TOOLS\", tools).header(\"X-MCPC-CONTROL\", \"off\").header(\"X-MCPC-SESSION-ID\", session.id);"
+        - path: mcpc/src/xy/ai/mcpc/config.py
+          matches:
+          - "tools_header: str = 'X-MCPC-TOOLS'"
+          - "if 'MCPC_TOOLS_HEADER' in env:"
+          - "kwargs['tools_header'] = env['MCPC_TOOLS_HEADER']"
+        - path: mcpc/src/xy/ai/mcpc/server/http_transport.py
+          matches:
+          - '"""Reconcile *session*''s active toolset with an ``X-MCPC-TOOLS`` value.'
+          - "request, like ``X-MCPC-TOOLS``."
+          - '"""Reconcile the session''s active toolset with the ``X-MCPC-TOOLS`` header.'
+        - path: mcpc/src/xy/ai/mcpc/server/ws_transport.py
+          matches:
+          - "* ``X-MCPC-TOOLS`` and ``X-MCPC-CC-PROFILE`` are likewise read once, from the"
+        - path: mcpc/src/xy/ai/mcpc/tools/agent/__init__.py
+          matches:
+          - '''# CLI connects back with this id and never sends X-MCPC-TOOLS itself.'''
+        - path: mcpc/tests/test_embedded.py
+          matches:
+          - "headers['X-MCPC-TOOLS'] = self.tools_header"
+```
+/answer b249-2-1 allow
