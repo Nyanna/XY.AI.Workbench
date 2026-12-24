@@ -116,8 +116,10 @@ test('loads the MCPC catalog once and calls tools with the original session ID',
   assert.equal(next.exception, null);
   assert.equal(next.console, 'true');
   const listRequests = requests.filter(req => req.method === 'tools/list');
-  assert.deepEqual(listRequests.map(req => req.params), [{}, { cursor: 'page-2' }]);
-  assert.ok(listRequests.every(req => req.session === listRequests[0]!.session && req.filter === 'all'));
+  for (const session of sessions) {
+    assert.deepEqual(listRequests.filter(req => req.session === session).map(req => req.params), [{}, { cursor: 'page-2' }]);
+  }
+  assert.ok(listRequests.every(req => req.filter === undefined && sessions.includes(req.session)));
   const calls = requests.filter(req => req.method === 'tools/call');
   assert.deepEqual(calls.map(req => req.session).sort(), ['existing-a', 'existing-b', 'existing-b']);
   assert.ok(calls.every(req => req.filter === undefined && req.control === undefined && req.spill === 'off'));
@@ -138,7 +140,7 @@ test('validates MCPC arguments locally, preserves RPC errors, and initializes ne
   assert.equal(result.exception, null);
   assert.equal(result.console, 'new-session');
   assert.deepEqual(requests.filter(req => req.session === 'new-session').map(req => req.method), [
-    'tools/call', 'initialize', 'notifications/initialized', 'tools/call',
+    'tools/list', 'initialize', 'notifications/initialized', 'tools/list', 'tools/list', 'tools/call',
   ]);
 });
 
