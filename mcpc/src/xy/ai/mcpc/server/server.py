@@ -33,6 +33,16 @@ class McpHTTPServer(ThreadingHTTPServer):
         self.environment = environment
         self.logger = logger
         super().__init__((config.host, config.port), StreamableHttpHandler)
+        environment.node_callback_url = self._url(
+            '127.0.0.1') if self.server_address[0] == '0.0.0.0' else self.endpoint_url
+        environment.activate()
+
+    def server_close(self) -> None:
+        self.environment.deactivate()
+        try:
+            self.environment.close_node_process()
+        finally:
+            super().server_close()
 
     def get_request(self):
         """Accept a connection and enable TCP keepalive.
@@ -55,8 +65,11 @@ class McpHTTPServer(ThreadingHTTPServer):
 
     @property
     def endpoint_url(self) -> str:
-        host, port = (self.server_address[0], self.server_address[1])
-        return f'http://{host}:{port}/{self.config.path}'
+        return self._url(self.server_address[0])
+
+    def _url(self, host: str) -> str:
+        path = self.config.path.lstrip('/')
+        return f'http://{host}:{self.server_address[1]}/{path}'
 
 def build_server(config: ServerConfig | None=None, registry: ToolRegistry | None=None, *, enable_control: bool=True, builtin_tools: 'bool | Iterable[str]'=True, extra_tools: 'Callable[[ToolRegistry, AppEnvironment], None] | None'=None) -> McpHTTPServer:
     """Construct (but do not start) an :class:`McpHTTPServer`.

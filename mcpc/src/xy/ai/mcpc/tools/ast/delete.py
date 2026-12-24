@@ -71,17 +71,17 @@ def _delete_one(item: DeleteItem) -> DeleteResult:
             file_path.unlink()
         except OSError as exc:
             raise core.AstError('Delete failed.') from exc
-        core.CACHE.invalidate(file_path)
+        core.get_cache().invalidate(file_path)
         parent = file_path.parent
         if not any(parent.iterdir()):
             parent.rmdir()
         unchecked = ImportOutcome(unchecked=True) if item.add_import or item.remove_import else None
         return DeleteResult(path=item.path, id=None, imports=unchecked)
-    tree = core.CACHE.get_tree(file_path)
+    tree = core.get_cache().get_tree(file_path)
     target = select_by_path(tree, id=item.id)
     core.delete_node(target)
     imports = core.apply_imports(tree, item.add_import, item.remove_import)
-    core.CACHE.save(file_path, tree)
+    core.get_cache().save(file_path, tree)
     return DeleteResult(path=item.path, id=item.id, imports=imports)
 
 def ast_delete(items: list[DeleteItem]) -> DeleteBatchResult:

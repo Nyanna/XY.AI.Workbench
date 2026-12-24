@@ -21,7 +21,7 @@ def _write(tmp_path: Path, name: str, source: str) -> str:
     return str(path)
 
 def _ids(path: str) -> list[str]:
-    return [loc.node_id for loc in core.locate_all(core.CACHE.get_tree(Path(path)))]
+    return [loc.node_id for loc in core.locate_all(core.get_cache().get_tree(Path(path)))]
 
 def _top_ids(path: str) -> list[str]:
     return [i for i in _ids(path) if '.' not in i]
@@ -60,7 +60,7 @@ def test_result_contains_only_paths_and_moved_ids(tmp_path: Path):
         {'old': 'foo', 'new': 'foo'}, {'old': 'bar', 'new': 'bar'}]}
 
 def _code(path: str, node_id: str) -> str:
-    tree = core.CACHE.get_tree(Path(path))
+    tree = core.get_cache().get_tree(Path(path))
     return next((core.edit_node_source(loc) for loc in core.locate_all(tree) if loc.node_id == node_id))
 
 def test_several_nodes_after_target_keep_order_and_exact_ids(tmp_path: Path):

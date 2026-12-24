@@ -1,10 +1,10 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Console } from 'node:console';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { Writable } from 'node:stream';
-import { types } from 'node:util';
-import { inspect } from 'node:util';
+import { inspect, types } from 'node:util';
 import { Script } from 'node:vm';
 import type { Context } from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -35,23 +35,15 @@ class ConsolePage {
   readonly dom: JSDOM;
   readonly context: Context;
   readonly close: () => void;
-  #transcript?: Transcript;
-  #installBindings?: InstallBindings;
+  readonly #output = new AsyncLocalStorage<{ transcript: Transcript; console: Console; active: boolean }>();
+  readonly #installBindings?: InstallBindings;
+  #bindingsReady?: Promise<void>;
 
   constructor(html: string, installBindings?: InstallBindings) {
     this.#installBindings = installBindings;
     this.dom = new JSDOM(html, { runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
     this.context = this.dom.getInternalVMContext();
     this.close = this.dom.window.close.bind(this.dom.window);
-
-    const output = new Writable({
-      decodeStrings: false,
-      write: (chunk: string, _encoding, done) => {
-        this.#transcript?.append(chunk);
-        done();
-      },
-    });
-    const console = new Console({ stdout: output, stderr: output, inspectOptions });
     const install = new Script(`(write, clear) => {
       for (const name of ['XMLHttpRequest', 'WebSocket', 'fetch', 'require', 'process']) {
         delete globalThis[name];
@@ -70,39 +62,60 @@ class ConsolePage {
     }`).runInContext(this.context) as (
       write: (name: typeof consoleMethods[number], args: unknown[]) => void, clear: () => void,
     ) => void;
-    install((name, args) => { (console[name] as (...values: unknown[]) => void).apply(console, args); }, () => {
-      if (this.#transcript) this.#transcript = new Transcript();
+    install((name, args) => {
+      const output = this.#output.getStore();
+      if (output?.active) (output.console[name] as (...values: unknown[]) => void).apply(output.console, args);
+    }, () => {
+      const output = this.#output.getStore();
+      if (output?.active) {
+        output.transcript.text = '';
+        output.transcript.length = 0;
+      }
     });
   }
 
-  async evaluate(source: string): Promise<EvaluationOutput> {
-    this.#transcript = new Transcript();
-    let exception: string | null = null;
-    try {
-      if (this.#installBindings) {
-        await this.#installBindings(this.context);
-        this.#installBindings = undefined;
-      }
-      let wrapped: string | undefined;
-      if (/\bawait\b/.test(source)) {
-        try {
-          wrapped = wrapTopLevelAwait(source);
-        } catch {
-          // Let V8 report syntax errors in the original input.
+  evaluate(source: string): Promise<EvaluationOutput> {
+    const transcript = new Transcript();
+    const stream = new Writable({
+      decodeStrings: false,
+      write: (chunk: string, _encoding, done) => {
+        transcript.append(chunk);
+        done();
+      },
+    });
+    const output = { transcript, console: new Console({ stdout: stream, stderr: stream, inspectOptions }), active: true };
+    return this.#output.run(output, async () => {
+      let exception: string | null = null;
+      try {
+        if (this.#installBindings) {
+          this.#bindingsReady ??= this.#installBindings(this.context).catch(error => {
+            this.#bindingsReady = undefined;
+            throw error;
+          });
+          await this.#bindingsReady;
         }
+        let wrapped: string | undefined;
+        if (/\bawait\b/.test(source)) {
+          try {
+            wrapped = wrapTopLevelAwait(source);
+          } catch {
+            // Let V8 report syntax errors in the original input.
+          }
+        }
+        const script = new Script(wrapped ?? source, scriptOptions);
+        let value: unknown = script.runInContext(this.context, runOptions);
+        if (wrapped !== undefined) value = (await (value as Promise<{ value: unknown } | undefined>))?.value;
+        else if (types.isPromise(value)) void Promise.resolve(value).catch(() => {});
+        if (value !== undefined) transcript.append(inspect(value, inspectOptions) + '\n');
+      } catch (error) {
+        exception = formatException(error);
+      } finally {
+        output.active = false;
       }
-      const script = new Script(wrapped ?? source, scriptOptions);
-      let value: unknown = script.runInContext(this.context, runOptions);
-      if (wrapped !== undefined) value = (await (value as Promise<{ value: unknown } | undefined>))?.value;
-      else if (types.isPromise(value)) void Promise.resolve(value).catch(() => {});
-      if (value !== undefined) this.#transcript.append(inspect(value, inspectOptions) + '\n');
-    } catch (error) {
-      exception = formatException(error);
-    }
-    const { text, length } = this.#transcript;
-    this.#transcript = undefined;
-    const size = Math.max(0, length - 1);
-    return { console: text.slice(0, size), truncated: size > outputLimit, length: size, exception };
+      const { text, length } = transcript;
+      const size = Math.max(0, length - 1);
+      return { console: text.slice(0, size), truncated: size > outputLimit, length: size, exception };
+    });
   }
 }
 
@@ -132,7 +145,9 @@ export class DocumentSession {
   #savedHtml: string | undefined;
   #observer?: MutationObserver;
   #writing = Promise.resolve();
-  #busy = false;
+  readonly #evaluations = new Set<Promise<EvaluationOutput>>();
+  #replacement?: Promise<void>;
+  #replacementQueue = Promise.resolve();
 
   private constructor(file: string, html?: string, installBindings?: InstallBindings) {
     this.#file = file;
@@ -164,18 +179,33 @@ export class DocumentSession {
   }
 
   async evaluate(source: string): Promise<EvaluationOutput> {
-    this.#busy = true;
+    while (this.#replacement) await this.#replacement.catch(() => {});
+    const evaluation = this.#page.evaluate(source).finally(() => this.#save(this.html));
+    this.#evaluations.add(evaluation);
     try {
-      return await this.#page.evaluate(source);
+      return await evaluation;
     } finally {
-      this.#busy = false;
-      await this.#save(this.html);
+      this.#evaluations.delete(evaluation);
     }
   }
 
-  async replace(html: string): Promise<void> {
+  replace(html: string): Promise<void> {
+    const replacement = this.#replacementQueue.then(async () => {
+      // A pending reset must not stop an evaluation that an active script awaits.
+      while (this.#evaluations.size) await Promise.allSettled(this.#evaluations);
+      this.#replacement = this.#replacePage(html);
+      try {
+        await this.#replacement;
+      } finally {
+        this.#replacement = undefined;
+      }
+    });
+    this.#replacementQueue = replacement.catch(() => {});
+    return replacement;
+  }
+
+  async #replacePage(html: string): Promise<void> {
     const page = new ConsolePage(html, this.#installBindings);
-    this.#busy = true;
     try {
       await this.#save(page.dom.serialize());
       this.close();
@@ -184,8 +214,6 @@ export class DocumentSession {
     } catch (error) {
       page.close();
       throw error;
-    } finally {
-      this.#busy = false;
     }
   }
 
@@ -197,7 +225,7 @@ export class DocumentSession {
   #observe(): void {
     const { window } = this.#page.dom;
     const observer = new window.MutationObserver(() => {
-      if (this.#busy) return;
+      if (this.#evaluations.size || this.#replacement) return;
       void this.#save(this.html).catch(error => console.error('Could not save console document:', error));
     });
     observer.observe(window.document, { subtree: true, childList: true, attributes: true, characterData: true });

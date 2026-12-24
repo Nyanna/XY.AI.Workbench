@@ -31,7 +31,7 @@ from xy.ai.mcpc.tools.ast.read import ReadItem, ast_read
 from xy.ai.mcpc.tools.ast.replace import ReplaceItem, ast_replace
 from xy.ai.mcpc.tools.ast.rpc import MarkdownEngine as ExportedMarkdownEngine
 from xy.ai.mcpc.tools.ast.rpc._engine import RpcEngine
-from xy.ai.mcpc.tools.ast.rpc._markdown import _ENGINE_DIR, _MAIN, _PROCESS, MarkdownEngine, MarkdownProcess
+from xy.ai.mcpc.tools.ast.rpc._markdown import _ENGINE_DIR, _MAIN, _standalone_process, MarkdownEngine, MarkdownProcess
 from xy.ai.mcpc.tools.ast.validate import ast_validate
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.tool_registry import ToolRegistry
@@ -716,7 +716,7 @@ def test_create_via_tool_and_overwrite(tmp_path: Path) -> None:
 def test_cache_follows_external_changes(md_file: str) -> None:
     path = Path(md_file)
     _, first = core.load(md_file)
-    assert core.CACHE.get_tree(path) is first
+    assert core.get_cache().get_tree(path) is first
     path.write_text('# Other\n\nchanged\n', encoding='utf-8')
     _, second = core.load(md_file)
     assert [loc.name for loc in core.locate_all(second) if loc.node_type == 'Section'] == ['Other']
@@ -786,13 +786,13 @@ def test_retrieve_search_returns_node_ids_usable_for_read(registry: ToolRegistry
 @requires_engine
 def test_new_engine_instance_restarts_crashed_process() -> None:
     MarkdownEngine().validate('# warm\n')
-    process = _PROCESS._process
+    process = _standalone_process()._process
     assert process is not None
     os.kill(process.pid, signal.SIGKILL)
     process.wait(timeout=5)
     fresh = MarkdownEngine()
     assert fresh.validate('# a\n') is None
-    assert _PROCESS._process is not process
+    assert _standalone_process()._process is not process
 
 class _FreePortProcess(MarkdownProcess):
 

@@ -17,6 +17,7 @@ keywords = ["mcp", "model-context-protocol", "json-rpc", "streamable-http"]
 dependencies = [
     "websockets>=13",
     "pathspec>=0.12",
+
 ]
 
 [project.scripts]

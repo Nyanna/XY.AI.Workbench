@@ -167,7 +167,7 @@ def test_edit_marks_tool_reports_end_marker_position(tmp_path):
 '# ---------------------------------------------------------------------------'
 
 def _function_node_id(path) -> str:
-    tree = core.CACHE.get_tree(path)
+    tree = core.get_cache().get_tree(path)
     return next((loc.node_id for loc in core.locate_all(tree) if loc.node_type == 'FunctionDef'))
 
 def test_ast_edit_block_success_unaffected(tmp_path):

@@ -11,6 +11,7 @@ from xy.ai.mcpc.tools._tool_helpers import require_items, batch_tool_result, bat
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 from xy.ai.mcpc.server.session import Session
 from xy.ai.mcpc.tools.tool_registry import ToolFeature
+from threading import Lock
 __all__ = [
     'ReadError',
     'ReadItem',
@@ -21,6 +22,7 @@ __all__ = [
     'ReadTool',
     'register_read_tool']
 _CACHE_STATE_KEY = '_read_cache'
+_CACHE_LOCK = Lock()
 
 class ReadError(Exception):
     """Raised when a file cannot be read or the requested range is invalid."""
@@ -204,32 +206,28 @@ def read_file(items: list[ReadItem]) -> ReadBatchResult:
     return ReadBatchResult(results=results, errors=errors)
 
 def _read_file_cached(items: list[ReadItem], session: Session) -> ReadBatchResult:
-    """Wrap :func:`read_file`'s per-item logic with session-scoped change detection.
-
-    Kept in the MCP layer (needs ``session``); :func:`read_file` itself stays
-    session-agnostic and never sets :attr:`ReadResult.unchanged`.
-    """
+    """Detect unchanged reads using the session's cache."""
     results: list[ReadResult] = []
     errors: list[ReadItemError] = []
-    with session.lock:
-        cache: dict[str, str] = session.state.setdefault(_CACHE_STATE_KEY, {})
-        for item in items:
-            try:
-                result = _read_one(item)
-            except ReadError as exc:
-                errors.append(ReadItemError(path=item.path, error=str(exc)))
-                continue
-            key = _cache_key(session.id, item)
+    for item in items:
+        try:
+            result = _read_one(item)
+        except ReadError as exc:
+            errors.append(ReadItemError(path=item.path, error=str(exc)))
+            continue
+        key = _cache_key(session.id, item)
+        with _CACHE_LOCK:
+            cache: dict[str, str] = session.state.setdefault(_CACHE_STATE_KEY, {})
             unchanged = cache.get(key) == result.checksum
             cache[key] = result.checksum
-            if unchanged:
-                result = ReadResult(
-                    path=result.path,
-                    content=result.content,
-                    checksum=result.checksum,
-                    is_full_file=result.is_full_file,
-                    unchanged='Content unchanged since the last identical read. Use the former read result.')
-            results.append(result)
+        if unchanged:
+            result = ReadResult(
+                path=result.path,
+                content=result.content,
+                checksum=result.checksum,
+                is_full_file=result.is_full_file,
+                unchanged='Content unchanged since the last identical read. Use the former read result.')
+        results.append(result)
     return ReadBatchResult(results=results, errors=errors)
 
 class ReadTool(ToolDefinition):

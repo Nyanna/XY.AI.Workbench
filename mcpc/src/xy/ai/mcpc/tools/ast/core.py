@@ -23,11 +23,12 @@ from xy.ai.mcpc.tools.ast.base import AstAmbiguous, AstError, AstTextError, Engi
 from xy.ai.mcpc.tools.ast.imports import ImportOutcome, apply_generic
 from xy.ai.mcpc.tools.ast import generic
 from xy.ai.mcpc.tools.ast import python
+from xy.ai.mcpc.tools.tool_context import AppEnvironment
 logger = logging.getLogger(__name__)
 _PYTHON_EXTENSIONS = ('.py', '.pyi')
 
 def engine_for_path(path: Path) -> Engine:
-    """Return the engine responsible for ``path`` based on its extension."""
+    """Return the default engine for the file's extension."""
     ext = path.suffix.lower()
     if ext in _PYTHON_EXTENSIONS:
         return python.ENGINE
@@ -55,6 +56,8 @@ class AstCache:
         with self._lock:
             entry = self._entries.get(key)
             mtime_ns = path.stat().st_mtime_ns
+            if entry is not None and entry.tree.engine is not engine:
+                entry = None
             if entry is not None and entry.mtime_ns == mtime_ns:
                 return entry.tree
             source = path.read_text(encoding='utf-8')
@@ -80,13 +83,15 @@ class AstCache:
     def invalidate(self, path: Path) -> None:
         with self._lock:
             self._entries.pop(str(path), None)
-'#: Process-wide shared cache instance.'
-CACHE = AstCache()
+
+def get_cache() -> AstCache:
+    """Return the shared AST cache, creating it on first use."""
+    return AppEnvironment.ast_cache()
 
 def load(path_str: str) -> tuple[Path, Tree]:
     """Resolve *path_str* and return it together with its cached tree."""
     path = require_path(path_str)
-    return (path, CACHE.get_tree(path))
+    return (path, get_cache().get_tree(path))
 
 def parse_source(source: str, engine: Engine | None=None) -> Tree:
     """Parse *source* with *engine* (Python by default for path-less snippets)."""

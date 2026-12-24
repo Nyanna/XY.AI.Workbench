@@ -69,7 +69,7 @@ def _create_one(item: CreateFileItem) -> CreateFileResult:
         raise core.AstError('File already exists.')
     tree = core.parse_for(item.path, item.source)
     file_path.parent.mkdir(parents=True, exist_ok=True)
-    core.CACHE.save(file_path, tree)
+    core.get_cache().save(file_path, tree)
     return CreateFileResult(path=item.path)
 
 def ast_create(items: list[CreateFileItem]) -> CreateFilesResult:

@@ -13,8 +13,7 @@ import { EvaluationResult } from './openapi/response/console/code200/json/Evalua
 import { DocumentResponse as GetResponse } from './openapi/response/document/get/DocumentResponse.ts';
 import { DocumentResponse as PutResponse } from './openapi/response/document/put/DocumentResponse.ts';
 
-type Slot = { tail: Promise<void>; session?: DocumentSession };
-type RequestScope = { request: IncomingMessage; id: string; slot: Slot };
+type RequestScope = { request: IncomingMessage; id: string };
 type HttpResult = GetResponse | PutResponse | ConsoleResponse;
 
 // The generated responses do not model successful non-JSON bodies.
@@ -36,7 +35,7 @@ class HtmlDocument extends GetResponse {
 export class JavaScriptConsoleServer extends ConsoleDocumentServer {
   readonly #directory: string;
   readonly #mcpc?: McpcClient;
-  readonly #sessions = new Map<string, Slot>();
+  readonly #sessions = new Map<string, Promise<DocumentSession>>();
 
   constructor(directory = join(tmpdir(), `xy-ai-js-console-${process.getuid?.() ?? 'local'}`), mcpUrl?: string) {
     super();
@@ -47,7 +46,7 @@ export class JavaScriptConsoleServer extends ConsoleDocumentServer {
   override start(port = 8790): Promise<Server> {
     const server = createServer((request, response) => { void this.handle(request, response); });
     server.once('close', () => {
-      for (const { session } of this.#sessions.values()) session?.close();
+      for (const session of this.#sessions.values()) void session.then(value => value.close(), () => {});
       this.#sessions.clear();
     });
     return new Promise((resolve, reject) => {
@@ -66,41 +65,33 @@ export class JavaScriptConsoleServer extends ConsoleDocumentServer {
     const getDocument = method === 'GET' && ConsoleDocumentServer.PATTERN_GETDOCUMENT.test(path);
     const setDocument = method === 'PUT' && ConsoleDocumentServer.PATTERN_SETDOCUMENT.test(path);
     if (!evaluate && !getDocument && !setDocument) return super.handle(request, response);
-
     const id = request.headers['session-id'];
     if (typeof id !== 'string' || id.trim() === '') {
       request.resume();
       send(response, 400, 'application/json', new ErrorBody({ message: 'Session-Id is required' }).toString());
       return;
     }
-
-    let slot = this.#sessions.get(id);
-    if (!slot) {
-      slot = { tail: Promise.resolve() };
-      this.#sessions.set(id, slot);
-    }
-    const scope = { request, id, slot };
-    const result = slot.tail.then(async (): Promise<HttpResult> => {
-      if (getDocument) return this.getDocument(scope);
-      if (setDocument) return this.setDocument(scope);
-      const body = await readBody(request);
-      let evaluation: Evaluation;
-      try {
-        evaluation = Evaluation.fromString(body);
-      } catch {
-        return badRequest(new ConsoleResponse(), 'Expected a JSON request body');
-      }
-      return this.evaluate(evaluation, scope);
-    });
-    slot.tail = result.then(() => {}, () => {});
+    const scope = { request, id };
     try {
-      const completed = await result;
+      const completed = getDocument ? await this.getDocument(scope)
+        : setDocument ? await this.setDocument(scope) : await this.#evaluateRequest(scope);
       send(response, Number(completed.statusCode), completed.contentType, completed.body());
     } catch (error) {
       if (response.destroyed) return;
       console.error('JavaScript console request failed:', error);
       send(response, 500, 'application/json', new ErrorBody({ message: 'Console request failed' }).toString());
     }
+  }
+
+  async #evaluateRequest(scope: RequestScope): Promise<ConsoleResponse> {
+    const body = await readBody(scope.request);
+    let evaluation: Evaluation;
+    try {
+      evaluation = Evaluation.fromString(body);
+    } catch {
+      return badRequest(new ConsoleResponse(), 'Expected a JSON request body');
+    }
+    return this.evaluate(evaluation, scope);
   }
 
   override async evaluate(request: Evaluation, scope?: RequestScope): Promise<ConsoleResponse> {
@@ -136,11 +127,18 @@ export class JavaScriptConsoleServer extends ConsoleDocumentServer {
     return PutResponse.fromResponse('', 204, null);
   }
 
-  async #session({ id, slot }: RequestScope): Promise<DocumentSession> {
+  #session({ id }: RequestScope): Promise<DocumentSession> {
+    const existing = this.#sessions.get(id);
+    if (existing) return existing;
     const filename = `${createHash('sha256').update(id).digest('hex')}.html`;
     const mcpc = this.#mcpc;
-    return slot.session ??= await DocumentSession.open(join(this.#directory, filename),
-      mcpc && (context => mcpc.install(context, id)));
+    const session = DocumentSession.open(join(this.#directory, filename),
+      mcpc && (context => mcpc.install(context, id))).catch(error => {
+      if (this.#sessions.get(id) === session) this.#sessions.delete(id);
+      throw error;
+    });
+    this.#sessions.set(id, session);
+    return session;
   }
 }
 

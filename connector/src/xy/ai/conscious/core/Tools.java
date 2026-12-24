@@ -2,7 +2,7 @@ package xy.ai.conscious.core;
 
 public class Tools {
 	private static String toolList = //
-			"ask_user,list,tools,ast_retrieve,ast_edit,run_command," // top
+			"ask_user,list,tools,ast_retrieve,ast_edit,run_command,js_script," // top
 					+ "file_stats,read_file,grep,search,rag," // retrieve
 					+ "write,move,edit_marks,edit_line,edit_block,edit_lines," // edit tools
 					+ "ast,ast_read,ast_find,ast_outline,ast_create,ast_delete,ast_edit_block,ast_edit_marks,ast_insert,ast_replace,ast_validate, ast_script," // python ast

@@ -110,7 +110,7 @@ def _node_marks_guard(engine, begin_marker, end_marker):
 
 def _edit_marks_one(item: EditMarksItem) -> EditMarksResult:
     file_path = core.require_path(item.path)
-    tree = core.CACHE.get_tree(file_path)
+    tree = core.get_cache().get_tree(file_path)
     target = select_by_text(tree, [item.start_marker, item.end_marker], id=item.id)
     node_source = core.edit_node_source(target)
     begin, end = (item.start_marker, item.end_marker) if item.exact else (
@@ -138,7 +138,7 @@ def _edit_marks_one(item: EditMarksItem) -> EditMarksResult:
                                 exc, 'next_step', None)) from exc
     new_id = core.replace_node(target, new_source)
     imports = core.apply_imports(tree, item.add_import, item.remove_import)
-    core.CACHE.save(file_path, tree)
+    core.get_cache().save(file_path, tree)
     return EditMarksResult(path=item.path, id=item.id, new_id=new_id, imports=imports)
 
 def ast_edit_marks(items: list[EditMarksItem]) -> EditMarksBatchResult:

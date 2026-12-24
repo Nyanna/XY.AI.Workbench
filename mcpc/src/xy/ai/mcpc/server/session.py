@@ -73,9 +73,9 @@ class Session:
     agent_sessions: dict[str, AgentSubSession] = field(default_factory=dict)
     '#: Arbitrary per-session key/value state persisted across requests.'
     state: dict[str, Any] = field(default_factory=dict)
-    '#: Serialises request handling for this session so state stays consistent'
-    '#: even though the HTTP server is multi-threaded.'
-    lock: threading.RLock = field(default_factory=threading.RLock, repr=False)
+    ''
+    ''
+    _agent_sessions_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
     @property
     def handshake_complete(self) -> bool:
@@ -91,18 +91,16 @@ class Session:
     def set_enabled_tools(self, names: 'set[str] | list[str] | None') -> None:
         """Replace the set of enabled tools (``None`` or empty input clears it)."""
         logger.info('Enable tools for session %s: %s', self.id, names)
-        with self.lock:
-            self.enabled_tools = set() if names is None else set(names)
+        self.enabled_tools = set() if names is None else set(names)
 
     def set_control_disabled(self, value: bool) -> None:
         """Turn request/result approval on or off for this session."""
         logger.info('Set control_disabled for session %s: %s', self.id, value)
-        with self.lock:
-            self.control_disabled = value
+        self.control_disabled = value
 
     def register_agent_session(self, cli_session_id: str, *, model: str | None=None, profile: str | None=None) -> AgentSubSession:
         """Record (or refresh) a sub-agent spawned from this session."""
-        with self.lock:
+        with self._agent_sessions_lock:
             record = self.agent_sessions.get(cli_session_id)
             if record is None:
                 record = AgentSubSession(cli_session_id=cli_session_id, model=model, profile=profile)
@@ -112,11 +110,13 @@ class Session:
             return record
 
     def get_agent_session(self, cli_session_id: str) -> AgentSubSession | None:
-        with self.lock:
+        with self._agent_sessions_lock:
             return self.agent_sessions.get(cli_session_id)
 
     def summary(self) -> dict[str, Any]:
         """A JSON-serialisable snapshot, e.g. for diagnostics tools."""
+        with self._agent_sessions_lock:
+            agents = [record.summary() for record in self.agent_sessions.values()]
         return {
             'id': self.id,
             'createdAt': self.created_at,
@@ -125,11 +125,10 @@ class Session:
             'initialized': self.initialized,
             'clientInfo': self.client_info,
             'enabledTools': sorted(
-                self.enabled_tools) if self.enabled_tools is not None else None,
-            'agentSessions': [
-                r.summary() for r in self.agent_sessions.values()],
+                self.enabled_tools),
+            'agentSessions': agents,
             'stateKeys': sorted(
-                self.state)}
+                self.state.copy())}
 
 class SessionStore:
     """Thread-safe registry of live sessions keyed by session id."""

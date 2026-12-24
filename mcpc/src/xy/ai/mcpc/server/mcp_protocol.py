@@ -68,22 +68,17 @@ class McpProtocol:
         ``notifications/initialized`` is accepted to complete the handshake.
         """
         if request.method == 'notifications/initialized':
-            with session.lock:
-                session.initialized = True
+            session.initialized = True
 
     def _handle_initialize(self, session: Session, params: dict[str, Any]) -> dict[str, Any]:
         requested = params.get('protocolVersion')
         if not isinstance(requested, str):
             raise errors.invalid_params('"protocolVersion" is required')
-        if requested in self.config.supported_protocol_versions:
-            negotiated = requested
-        else:
-            negotiated = self.config.preferred_protocol_version
-        with session.lock:
-            session.protocol_version = negotiated
-            session.client_info = params.get('clientInfo')
-            session.client_capabilities = params.get('capabilities')
-            session.touch()
+        negotiated = requested if requested in self.config.supported_protocol_versions else self.config.preferred_protocol_version
+        session.client_info = params.get('clientInfo')
+        session.client_capabilities = params.get('capabilities')
+        session.touch()
+        session.protocol_version = negotiated
         return {
             'protocolVersion': negotiated,
             'capabilities': {
@@ -152,6 +147,7 @@ class McpProtocol:
         context = ToolContext(session=session,
                               arguments=arguments,
                               registry=self.registry,
+                              environment=self.environment,
                               validate_tool_call=lambda child,
                               args: self._validate_tool_call(session,
                                                              child,
@@ -163,9 +159,7 @@ class McpProtocol:
                                                             skip_control=skip_control))
         '# Tool execution errors are reported inside the result (isError=true).'
         try:
-            with session.lock:
-                raw = tool.handler(context)
-            result = normalize_result(raw)
+            result = normalize_result(tool.handler(context))
         except errors.JsonRpcError:
             raise
         except KeyError as exc:

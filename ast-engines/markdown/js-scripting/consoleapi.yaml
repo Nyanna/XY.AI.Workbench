@@ -16,7 +16,8 @@ paths:
       operationId: evaluate
       summary: Evaluate JavaScript in the console
       description: >-
-        Scripts of the same session are evaluated one at a time. An uncaught
+        Scripts in the same session can overlap at asynchronous waits and share the
+        page and global variables. Console output is captured per script. An uncaught
         exception returns status 200 with the exception field set.
       requestBody:
         required: true

@@ -147,7 +147,7 @@ def ast_script(path: str, code: str) -> AstScriptResult:
         ScriptError: If ``code`` has a syntax error, or raises during execution.
     """
     file_path = core.require_path(path)
-    tree = core.CACHE.get_tree(file_path)
+    tree = core.get_cache().get_tree(file_path)
     try:
         code = resolve_script_source(code)
     except (OSError, UnicodeDecodeError) as exc:
@@ -162,7 +162,7 @@ def ast_script(path: str, code: str) -> AstScriptResult:
     except Exception as exc:
         '# noqa: BLE001'
         raise ScriptError(f'Script failed: {type(exc).__name__}: {exc}') from exc
-    core.CACHE.save(file_path, tree)
+    core.get_cache().save(file_path, tree)
     if 'result' in env:
         return AstScriptResult(result='success', value=repr(env['result']))
     return AstScriptResult(result='success')

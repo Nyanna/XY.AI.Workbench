@@ -77,7 +77,7 @@ class ReplaceBatchResult(NodeEditBatchResult[ReplaceResult, ReplaceError]):
 
 def _replace_one(item: ReplaceItem) -> ReplaceResult:
     file_path = core.require_path(item.path)
-    tree = core.CACHE.get_tree(file_path)
+    tree = core.get_cache().get_tree(file_path)
     target = select_by_path(tree, id=item.id)
     new_id = None
     if item.source == '':
@@ -85,7 +85,7 @@ def _replace_one(item: ReplaceItem) -> ReplaceResult:
     else:
         new_id = core.replace_node(target, item.source)
     imports = core.apply_imports(tree, item.add_import, item.remove_import)
-    core.CACHE.save(file_path, tree)
+    core.get_cache().save(file_path, tree)
     return ReplaceResult(path=item.path, id=item.id, new_id=new_id, imports=imports)
 
 def ast_replace(items: list[ReplaceItem]) -> ReplaceBatchResult:

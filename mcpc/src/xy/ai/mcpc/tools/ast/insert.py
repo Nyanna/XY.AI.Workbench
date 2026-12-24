@@ -74,12 +74,12 @@ class InsertBatchResult(ImportCheckedBatchResult[InsertResult, InsertError]):
 
 def _insert_one(item: InsertItem) -> InsertResult:
     file_path = core.require_path(item.path)
-    tree = core.CACHE.get_tree(file_path)
+    tree = core.get_cache().get_tree(file_path)
     target = select_by_path(tree, id=item.id)
     placement = core.place_node(tree, target, item.source, item.position)
     new_ids = core.placed_ids(tree, placement)
     imports = core.apply_imports(tree, item.add_import, item.remove_import)
-    core.CACHE.save(file_path, tree)
+    core.get_cache().save(file_path, tree)
     return InsertResult(path=item.path, id=item.id, inserted=placement.units, ids=new_ids or None, imports=imports)
 
 def ast_insert(items: list[InsertItem]) -> InsertBatchResult:

@@ -17,6 +17,7 @@ from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
 from xy.ai.mcpc.tools.results import SinglePayload
 from xy.ai.mcpc.tools.tool_registry import ToolFeature
+from threading import RLock
 __all__ = [
     'ToolCallError',
     'ToolCallExecution',
@@ -27,6 +28,7 @@ __all__ = [
     'register']
 _NAMESPACE_STATE_KEY = 'tool_call_namespace'
 STREAM_SPILL_THRESHOLD = 4000
+_EXECUTION_LOCK = RLock()
 _SAFE_BUILTINS = {
     name: getattr(
         __builtins__,
@@ -144,7 +146,7 @@ def run_tool_call(namespace: dict[str, Any], code: str) -> ToolCallExecution:
     stdout_buf, stderr_buf = (io.StringIO(), io.StringIO())
     error: str | None = None
     try:
-        with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
+        with _EXECUTION_LOCK, contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
             '# noqa: S102'
             exec(compile(code, '<tool-call>', 'exec'), namespace)
     except SyntaxError as exc:
@@ -191,6 +193,11 @@ class ToolCallTool(ToolDefinition):
         self._functions = functions
 
     def handle(self, ctx: ToolContext) -> ToolResult:
+        """# The namespace persists across calls, and stream redirection is process-wide."""
+        with _EXECUTION_LOCK:
+            return self._execute(ctx)
+
+    def _execute(self, ctx: ToolContext) -> ToolResult:
         args: dict[str, Any] = ctx.arguments
         namespace: dict[str, Any] = ctx.session.state.setdefault(_NAMESPACE_STATE_KEY, fresh_namespace())
         try:

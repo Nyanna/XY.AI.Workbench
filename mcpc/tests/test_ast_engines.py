@@ -147,7 +147,7 @@ def test_empty_replace_requires_a_matching_node(py_file: str, node_id: str | Non
 def test_whitespace_only_replace_is_not_a_delete(tmp_path: Path) -> None:
     path = tmp_path / 'x.unknownext'
     path.write_text('original text', encoding='utf-8')
-    node_id = core.locate_all(core.CACHE.get_tree(path))[0].node_id
+    node_id = core.locate_all(core.get_cache().get_tree(path))[0].node_id
     result = ast_replace([ReplaceItem(path=str(path), id=node_id, source=' \n')])
     assert not result.errors
     assert path.read_text(encoding='utf-8') == ' \n'
@@ -220,10 +220,10 @@ def test_list_filters_by_type(py_file):
 
 def test_cache_returns_same_tree_until_changed(py_file):
     path = Path(py_file)
-    first = core.CACHE.get_tree(path)
-    assert core.CACHE.get_tree(path) is first
-    core.CACHE.invalidate(path)
-    assert core.CACHE.get_tree(path) is not first
+    first = core.get_cache().get_tree(path)
+    assert core.get_cache().get_tree(path) is first
+    core.get_cache().invalidate(path)
+    assert core.get_cache().get_tree(path) is not first
 
 def test_cache_is_shared_across_engines(py_file, json_file):
     _, py_tree = core.load(py_file)
@@ -231,8 +231,8 @@ def test_cache_is_shared_across_engines(py_file, json_file):
     assert py_tree.engine.name == 'python'
     assert json_tree.engine.name == 'tree-sitter:json'
     '# Same cache instance serves both.'
-    assert core.CACHE.get_tree(Path(py_file)) is py_tree
-    assert core.CACHE.get_tree(Path(json_file)) is json_tree
+    assert core.get_cache().get_tree(Path(py_file)) is py_tree
+    assert core.get_cache().get_tree(Path(json_file)) is json_tree
 '# --------------------------------------------------------------------------- #'
 '# create across engines'
 '# --------------------------------------------------------------------------- #'

@@ -22,6 +22,8 @@ from xy.ai.mcpc.tools.ast.rpc._markdown import MarkdownEngine
 from xy.ai.mcpc.tools.ast.rpc._rust import RustEngine
 from xy.ai.mcpc.tools.ast.generic._xml import XmlEngine
 from xy.ai.mcpc.tools.ast.generic._yaml import YamlEngine
+from collections.abc import Callable
+from xy.ai.mcpc.tools.tool_context import AppEnvironment
 __all__ = [
     'TreeSitterEngine',
     'GenericEngine',
@@ -87,15 +89,16 @@ def language_for_extension(ext: str) -> str | None:
 '#: Language symbol -> dedicated Engine subclass; anything absent here falls'
 '#: back to the universal :class:`TreeSitterEngine`.'
 _ENGINE_CLASSES: dict[str,
-                      type[Engine]] = {'markdown': MarkdownEngine,
-                                       'java': JavaEngine,
-                                       'rust': RustEngine,
-                                       'yaml': YamlEngine,
-                                       'css': CssEngine,
-                                       'html': HtmlEngine,
-                                       'javascript': JavaScriptEngine,
-                                       'xml': XmlEngine,
-                                       'bash': BashEngine}
+                      Callable[[],
+                               Engine]] = {'markdown': lambda: MarkdownEngine(environment=AppEnvironment.current),
+                                           'java': JavaEngine,
+                                           'rust': RustEngine,
+                                           'yaml': YamlEngine,
+                                           'css': CssEngine,
+                                           'html': HtmlEngine,
+                                           'javascript': JavaScriptEngine,
+                                           'xml': XmlEngine,
+                                           'bash': BashEngine}
 _ENGINES: dict[str, Engine] = {}
 
 def get_engine(symbol: str) -> Engine:

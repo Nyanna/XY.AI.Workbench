@@ -16,6 +16,7 @@ from xy.ai.mcpc.tools.results import BatchResult, ItemError, RawPayload
 from xy.ai.mcpc.tools.search import SEARCH_DESCRIPTION, SearchTool
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolFeature, ToolRegistry, ToolResult
+from dataclasses import replace
 __all__ = [
     'RETRIEVE_INTRO',
     'RETRIEVE_SEARCH_USAGE',
@@ -105,7 +106,7 @@ class RetrieveTool(ToolDefinition):
         for key, tool, arg_list in calls:
             parts: list[dict[str, Any]] = []
             for index, arguments in enumerate(arg_list):
-                sub = tool.handle(ToolContext(session=ctx.session, arguments=arguments, registry=ctx.registry))
+                sub = tool.handle(replace(ctx, arguments=arguments))
                 if sub.is_error:
                     message = _error_text(sub)
                     if key == 'find':

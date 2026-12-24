@@ -305,8 +305,7 @@ class StreamableHttpHandler(BaseHTTPRequestHandler):
                 daemon=True)
             watcher.start()
         try:
-            with session.lock:
-                result = self.protocol.handle_request(session, request, skip_control=skip_control)
+            result = self.protocol.handle_request(session, request, skip_control=skip_control)
             response = jsonrpc.success_response(request.id, result)
         except errors.JsonRpcError as exc:
             response = jsonrpc.error_response(request.id, exc)

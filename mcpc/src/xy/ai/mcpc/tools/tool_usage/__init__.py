@@ -8,8 +8,10 @@ from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
 from xy.ai.mcpc.tools._tool_helpers import require_items
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
+from threading import Lock
 __all__ = ['ToolUsageError', 'ToolUsageInfo', 'describe_function', 'ToolUsageTool', 'register']
 _SEEN_STATE_KEY = 'tool_usage_seen'
+_SEEN_LOCK = Lock()
 '#: Project package prefix identifying a "self-declared" (non-stdlib) type.'
 _PROJECT_PREFIX = 'xy.ai.mcpc'
 
@@ -140,22 +142,23 @@ class ToolUsageTool(ToolDefinition):
         names, error = require_items(ctx, key='names')
         if error is not None:
             return error
-        seen: set[str] = ctx.session.state.setdefault(_SEEN_STATE_KEY, set())
         usages: list[UsageResult] = []
         errors: list[UsageError] = []
         for name in names:
-            if name in seen:
-                errors.append(
-                    UsageError(
-                        name=name,
-                        error=f"Usage for '{name}' was already returned earlier in this session; refer to that earlier result."))
-                continue
             try:
                 info = describe_function(self._functions, name)
             except ToolUsageError as exc:
                 errors.append(UsageError(name=name, error=str(exc)))
                 continue
-            seen.add(name)
+            with _SEEN_LOCK:
+                seen: set[str] = ctx.session.state.setdefault(_SEEN_STATE_KEY, set())
+                if name in seen:
+                    errors.append(
+                        UsageError(
+                            name=name,
+                            error=f"Usage for '{name}' was already returned earlier in this session; refer to that earlier result."))
+                    continue
+                seen.add(name)
             usages.append(
                 UsageResult(
                     name=name,

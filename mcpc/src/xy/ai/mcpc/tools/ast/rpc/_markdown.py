@@ -1,42 +1,35 @@
-"""Markdown engine: remark-based ``ast-engines/markdown`` process, driven over RPC/PIC.
-
-Replaces the old tree-sitter :class:`~xy.ai.mcpc.tools.ast.generic._markdown.
-MarkdownEngine` (kept around, but no longer wired up). The Node.js engine is
-started lazily -- and kept running for the server's lifetime -- the same way
-``ast-engines/markdown/run.sh`` does, minus the shell: we invoke ``node``
-directly on the engine's entry point; installing its dependencies
-(``npm install``) stays a separate, externally-guaranteed step.
-"""
+"""Markdown RPC adapter backed by MCPC's Node.js runtime."""
 from __future__ import annotations
+from xy.ai.mcpc.node_process import _ENGINE_DIR, _MAIN, NodeProcess
+from xy.ai.mcpc.tools.ast.rpc._engine import AppendInfoNodesValidateClientImpl, RpcEngine
 import os
-from pathlib import Path
-from xy.ai.mcpc.tools.ast.rpc._engine import RpcEngine
-from xy.ai.mcpc.tools.ast.rpc._process import RpcProcess
+from collections.abc import Callable
+from threading import Lock
 __all__ = ['MarkdownEngine']
 
-def _workspace_root() -> Path:
-    for ancestor in Path(__file__).resolve().parents:
-        if (ancestor / 'ast-engines').is_dir():
-            return ancestor
-    raise RuntimeError(f"could not locate an 'ast-engines' directory above {__file__}")
-_ENGINE_DIR = _workspace_root() / 'ast-engines' / 'markdown'
-_MAIN = Path('src') / 'xy' / 'ai' / 'mcpc' / 'ast' / 'engine' / 'Main.ts'
-
-class MarkdownProcess(RpcProcess):
-    """Starts the ``ast-engines/markdown`` remark engine on Node.js."""
+class MarkdownProcess(NodeProcess):
 
     def default_port(self) -> int:
         return int(os.environ.get('AST_MARKDOWN_PORT', '8789'))
+_standalone: NodeProcess | None = None
+_standalone_lock = Lock()
 
-    def cwd(self) -> str | None:
-        return str(_ENGINE_DIR)
+def _standalone_process() -> NodeProcess:
+    global _standalone
+    with _standalone_lock:
+        if _standalone is None:
+            _standalone = NodeProcess()
+        return _standalone
 
-    def command(self, port: int) -> list[str]:
-        return [os.environ.get('NODE', 'node'), str(_MAIN), str(port)]
-_PROCESS = MarkdownProcess()
+def __getattr__(name: str):
+    if name == '_PROCESS':
+        return _standalone_process()
+    raise AttributeError(name)
 
 class MarkdownEngine(RpcEngine):
-    """Markdown, parsed and mutated by remark via the ``ast-engines/markdown`` RPC process."""
 
-    def __init__(self) -> None:
-        super().__init__('markdown', _PROCESS)
+    def __init__(self, process: NodeProcess | Callable[[], NodeProcess] | None=None) -> None:
+        super().__init__('markdown', process if process is not None else _standalone_process)
+
+    def _rpc(self) -> AppendInfoNodesValidateClientImpl:
+        return AppendInfoNodesValidateClientImpl(self._base_url())

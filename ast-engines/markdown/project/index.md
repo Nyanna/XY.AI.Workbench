@@ -2,6 +2,7 @@
 Projektverzeichnis: `/home/user/xyan/xy.ai.workbench/ast-engines/markdown`
 Generierter Server Stubs: `src/xy/ai/mcpc/ast/openapi` und `src/xy/ai/mcpc/jsscript/openapi` (nicht editieren)
 Script Server: `src/xy/ai/mcpc/jsscript/JavaScriptConsoleServer.ts`
+Main Einstieg: `/home/user/xyan/xy.ai.workbench/ast-engines/markdown/src/xy/ai/mcpc/Main.ts`
 
 Regeln:
 - Projektsprache ist Englisch.

@@ -2,7 +2,7 @@
 import os
 import socket
 from pathlib import Path
-from xy.ai.mcpc.tools.ast.rpc._process import RpcProcess
+from xy.ai.mcpc.rpc_process import RpcProcess
 import shutil
 
 def _binary() -> Path:

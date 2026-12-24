@@ -115,7 +115,7 @@ def _remove_file(path: Path) -> None:
         path.unlink()
     except OSError as exc:
         raise core.AstError('Deleting the source file failed.') from exc
-    core.CACHE.invalidate(path)
+    core.get_cache().invalidate(path)
     parent = path.parent
     if not any(parent.iterdir()):
         parent.rmdir()
@@ -123,7 +123,7 @@ def _remove_file(path: Path) -> None:
 def _save(path: Path, tree: core.Tree) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        core.CACHE.save(path, tree)
+        core.get_cache().save(path, tree)
     except OSError as exc:
         raise core.AstError('Writing a file failed.') from exc
 
@@ -179,7 +179,7 @@ def _parse_position(position: str) -> str:
 def _move_file(item: MoveItem, src_path: Path, dst_path: Path, errors: list[MoveError]) -> MoveResult | None:
     if _same_file(src_path, dst_path):
         raise core.AstError('Moving a whole file onto itself is not possible; give source ids.')
-    src_tree = core.CACHE.get_tree(src_path)
+    src_tree = core.get_cache().get_tree(src_path)
     top_ids = core.top_level_ids([loc.node_id for loc in core.locate_all(src_tree)])
     source_imports = ImportOutcome(unchecked=True) if item.source_remove_import else None
     if not dst_path.exists() and src_path.suffix.lower() == dst_path.suffix.lower():
@@ -192,7 +192,7 @@ def _move_file(item: MoveItem, src_path: Path, dst_path: Path, errors: list[Move
             imports = core.apply_imports(dst_tree, item.add_import, None)
             _save(dst_path, dst_tree)
         except BaseException:
-            core.CACHE.invalidate(dst_path)
+            core.get_cache().invalidate(dst_path)
             raise
         _remove_file(src_path)
         moved = list(zip(top_ids, new_top)) if len(top_ids) == len(new_top) else [(i, None) for i in top_ids]
@@ -233,7 +233,7 @@ def _select_sources(item: MoveItem, src_tree: core.Tree, errors: list[MoveError]
     return selected
 
 def _move_nodes(item: MoveItem, src_path: Path, dst_path: Path, errors: list[MoveError]) -> MoveResult | None:
-    src_tree = core.CACHE.get_tree(src_path)
+    src_tree = core.get_cache().get_tree(src_path)
     selected = _select_sources(item, src_tree, errors)
     if not selected:
         return None
@@ -252,7 +252,7 @@ def _move_nodes(item: MoveItem, src_path: Path, dst_path: Path, errors: list[Mov
             target = _move_within(item, src_tree, all_src, roots, removal)
         else:
             if dst_path.exists():
-                dst_tree = core.CACHE.get_tree(dst_path)
+                dst_tree = core.get_cache().get_tree(dst_path)
                 target = select_by_path(dst_tree, id=item.target_id) if item.target_id else None
             else:
                 if item.target_id:
@@ -279,8 +279,8 @@ def _move_nodes(item: MoveItem, src_path: Path, dst_path: Path, errors: list[Mov
             else:
                 _save(src_path, src_tree)
     except BaseException:
-        core.CACHE.invalidate(src_path)
-        core.CACHE.invalidate(dst_path)
+        core.get_cache().invalidate(src_path)
+        core.get_cache().invalidate(dst_path)
         raise
     moved: list[tuple[str, str | list[str] | None]] = [(given, _new_id(ids)) for (given, _), ids in zip(roots, created)]
     new_by_root = {loc.node_id: ids[0] for (_, loc), ids in zip(roots, created) if ids and len(ids) == 1}

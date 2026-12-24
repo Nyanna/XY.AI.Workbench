@@ -116,7 +116,7 @@ def _node_guard(engine, reference):
 
 def _edit_block_one(item: EditBlockItem) -> EditBlockResult:
     file_path = core.require_path(item.path)
-    tree = core.CACHE.get_tree(file_path)
+    tree = core.get_cache().get_tree(file_path)
     target = select_by_text(tree, [item.old_text], id=item.id)
     node_source = core.edit_node_source(target)
     try:
@@ -141,7 +141,7 @@ def _edit_block_one(item: EditBlockItem) -> EditBlockResult:
                                 exc, 'next_step', None)) from exc
     new_id = core.replace_node(target, new_source)
     imports = core.apply_imports(tree, item.add_import, item.remove_import)
-    core.CACHE.save(file_path, tree)
+    core.get_cache().save(file_path, tree)
     return EditBlockResult(path=item.path, id=item.id, new_id=new_id, imports=imports)
 
 def ast_edit_block(items: list[EditBlockItem]) -> EditBlockBatchResult:

@@ -6,8 +6,10 @@ from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.function_registry import FunctionEntry, FunctionRegistry
 from dataclasses import dataclass
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
+from threading import Lock
 __all__ = ['search_functions', 'ToolSearchTool', 'register']
 _SEEN_STATE_KEY = 'tool_search_seen'
+_SEEN_LOCK = Lock()
 
 def _first_doc_line(doc: str) -> str:
     for line in doc.splitlines():
@@ -81,9 +83,11 @@ class ToolSearchTool(ToolDefinition):
         self._functions = functions
 
     def handle(self, ctx: ToolContext) -> ToolResult:
-        args: dict[str, Any] = ctx.arguments
-        seen: set[str] = ctx.session.state.setdefault(_SEEN_STATE_KEY, set())
-        matches = search_functions(self._functions, args['keywords'], seen)
+        candidates = search_functions(self._functions, ctx.arguments['keywords'], set())
+        with _SEEN_LOCK:
+            seen: set[str] = ctx.session.state.setdefault(_SEEN_STATE_KEY, set())
+            matches = [entry for entry in candidates if entry.id not in seen]
+            seen.update((entry.id for entry in matches))
         tools = [ToolMatch(name=e.name, docstring=_first_doc_line(e.doc)) for e in matches]
         return ToolResult.ok(ToolSearchBatchResult(results=tools))
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from xy.ai.mcpc.tools.ast.rpc._engine import RpcEngine
-from xy.ai.mcpc.tools.ast.rpc._process import RpcProcess
+from xy.ai.mcpc.rpc_process import RpcProcess
 __all__ = ['RustEngine']
 
 def _workspace_root() -> Path:

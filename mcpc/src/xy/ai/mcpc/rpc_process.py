@@ -1,11 +1,4 @@
-"""Base class for lazily-started AST engine subprocesses speaking the RPC/PIC
-HTTP protocol described by ``ast-engines/openapi.yaml``.
-
-Subclasses only need to supply the port and the argv that starts their
-engine (JVM, .NET runtime, ...); everything else -- lazy startup, readiness
-polling, keeping the process alive for the server's lifetime -- lives here so
-future engines (C#, Go, ...) only add their own :class:`RpcProcess` subclass.
-"""
+"""Lifecycle management for lazily started local RPC subprocesses."""
 from __future__ import annotations
 import atexit
 import logging
@@ -26,11 +19,13 @@ class RpcProcess(ABC):
     """
     host = '127.0.0.1'
     startup_timeout = 30.0
+    stdout = subprocess.DEVNULL
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._process: subprocess.Popen | None = None
         self._port: int | None = None
+        self._closed = False
 
     @abstractmethod
     def default_port(self) -> int:
@@ -59,8 +54,11 @@ class RpcProcess(ABC):
 
     def _ensure_running(self) -> None:
         with self._lock:
+            if self._closed:
+                raise RuntimeError(f'{self.__class__.__name__} is closed')
             if self._process is not None and self._process.poll() is None:
                 return
+            self._terminate()
             port = self.default_port()
             argv = self.command(port)
             logger.info('%s: starting %s', self.__class__.__name__, ' '.join(argv))
@@ -68,13 +66,17 @@ class RpcProcess(ABC):
                 argv,
                 cwd=self.cwd(),
                 env=self.env(),
-                stdout=subprocess.DEVNULL,
+                stdout=self.stdout,
                 stderr=subprocess.PIPE,
                 text=True)
             self._port = port
+            try:
+                self._wait_until_ready(port)
+            except BaseException:
+                self._terminate()
+                raise
             atexit.register(self._terminate)
-            self._wait_until_ready(port)
-            logger.info('%s: ready on port %d (pid %d)', self.__class__.__name__, port, self._process.pid)
+            logger.info('%s: ready on port %d (pid %d)', self.__class__.__name__, self._port, self._process.pid)
 
     def _wait_until_ready(self, port: int) -> None:
         deadline = time.monotonic() + self.startup_timeout
@@ -99,7 +101,13 @@ class RpcProcess(ABC):
         raise TimeoutError(
             f'{self.__class__.__name__} did not become ready on port {port} within {self.startup_timeout}s.')
 
+    def close(self) -> None:
+        with self._lock:
+            self._closed = True
+            self._terminate()
+
     def _terminate(self) -> None:
+        atexit.unregister(self._terminate)
         process, self._process = (self._process, None)
         if process is not None and process.poll() is None:
             logger.info('%s: terminating pid %d', self.__class__.__name__, process.pid)
@@ -108,3 +116,4 @@ class RpcProcess(ABC):
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 process.kill()
+                process.wait()

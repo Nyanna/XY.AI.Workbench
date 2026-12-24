@@ -242,8 +242,7 @@ class WebSocketMcpServer:
 
         def _run() -> dict[str, Any]:
             try:
-                with session.lock:
-                    result = self.protocol.handle_request(session, request, skip_control=skip_control)
+                result = self.protocol.handle_request(session, request, skip_control=skip_control)
                 return jsonrpc.success_response(request.id, result)
             except errors.JsonRpcError as exc:
                 return jsonrpc.error_response(request.id, exc)
@@ -251,8 +250,8 @@ class WebSocketMcpServer:
                 '# noqa: BLE001 - never leak a stack trace'
                 logger.exception('WS: unhandled error processing request')
                 return jsonrpc.error_response(request.id, errors.internal_error(str(exc)))
-        '# Runs on a worker thread: `handle_request` blocks (session lock,'
-        '# human-in-the-loop approval) and must not stall the event loop.'
+        '# Runs on a worker thread: tool execution and'
+        '# human-in-the-loop approval must not stall the event loop.'
         request_future = loop.run_in_executor(None, _run)
         control_manager = getattr(self.environment, 'control_manager', None) if self.environment else None
         if control_manager is not None:

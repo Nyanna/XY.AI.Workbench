@@ -14,6 +14,7 @@ from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.results import ItemError, RawPayload
 from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolRegistry, ToolResult
 from xy.ai.mcpc.tools.tool_registry import ToolFeature
+from dataclasses import replace
 
 @dataclass(frozen=True, kw_only=True)
 class _SectionError(ItemError):
@@ -48,7 +49,7 @@ class EditTool(ToolDefinition):
             items = ctx.arguments.get(key)
             if not items:
                 continue
-            sub = tool.handle(ToolContext(session=ctx.session, arguments={'items': items}, registry=ctx.registry))
+            sub = tool.handle(replace(ctx, arguments={'items': items}))
             if sub.is_error:
                 sections[key] = _SectionError(error=_error_text(sub)).to_dict()
                 approve = False

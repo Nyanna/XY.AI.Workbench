@@ -21,7 +21,7 @@ from xy.ai.mcpc.ast.openapi.request.nodes.nodeid.insert.post.json.PositionEnum i
 from xy.ai.mcpc.ast.openapi.request.nodes.post.json.LocateRequest import LocateRequest
 from xy.ai.mcpc.tools.ast.base import AstAmbiguous, AstError, Engine, Located, Tree, check_no_control_chars
 from xy.ai.mcpc.tools.ast.imports import ImportOutcome, apply_rpc
-from xy.ai.mcpc.tools.ast.rpc._process import RpcProcess
+from xy.ai.mcpc.rpc_process import RpcProcess
 __all__ = ['RpcEngine']
 
 @dataclass
