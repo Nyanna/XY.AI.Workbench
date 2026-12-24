@@ -80,7 +80,7 @@ def _size(result: Any) -> int:
 
 def _call_one(catalog: McpCatalog, ctx: ToolContext, item: McpCallItem) -> McpCallResult:
     result, spec = catalog.call(item.root, item.id, item.arguments)
-    if not spec.spill_to_disk or _size(result) <= MAX_INLINE_CHARS:
+    if ctx.spill_disabled or not spec.spill_to_disk or _size(result) <= MAX_INLINE_CHARS:
         return McpCallResult(item=item, result=result)
     try:
         path = _write_result(result)

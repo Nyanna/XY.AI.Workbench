@@ -141,7 +141,7 @@ def pack_process_result(result: ProcessResult, ctx: ToolContext, *, normalize_ou
       block-scalar compatibility (see :func:`_normalize_stream`).
     * ``omit_zero_exit_code`` — leave ``exit_code`` out if the process exited with 0.
     * ``max_stream_chars`` — safety limit on the characters of STDOUT/STDERR
-      returned inline. A longer stream is written to a temp file; the output then
+      returned inline (ignored when ``ctx.spill_disabled``). A longer stream is written to a temp file; the output then
       carries ``<stream>_file`` plus ``<stream>_file_stats`` (and
       ``<stream>_file_outline`` when the ``ast_outline`` tool is enabled) instead of
       the text, and a warning says so. ``None`` disables the limit.
@@ -150,6 +150,8 @@ def pack_process_result(result: ProcessResult, ctx: ToolContext, *, normalize_ou
     ``stdout`` is present unless spilled; ``stderr`` whenever it is non-empty. A
     non-zero ``exit_code`` is a normal outcome, not a failure of the tool call.
     """
+    if ctx is not None and ctx.spill_disabled:
+        max_stream_chars = None
     stdout = result.stdout
     stderr = result.stderr
     if normalize_output:

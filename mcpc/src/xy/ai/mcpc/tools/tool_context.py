@@ -25,6 +25,7 @@ class ToolContext:
     validate_tool_call: 'Callable[[str, dict[str, Any]], Tool] | None' = None
     dispatch_tool_call: 'Callable[[str, dict[str, Any]], dict[str, Any]] | None' = None
     environment: 'AppEnvironment | None' = None
+    spill_disabled: bool = False
 
     def has_feature(self, feature: 'ToolFeature') -> bool:
         """Whether an enabled tool of this session supports *feature* (False without registry)."""

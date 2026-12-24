@@ -437,6 +437,13 @@ def test_call_returns_oversized_result_inline_when_spill_disabled(tmp_path: Path
     assert result.structured_content['results'][0]['result'] == BIG_DOCUMENT
     assert not result.warnings
 
+def test_call_returns_oversized_result_inline_when_spill_disabled_for_request(tmp_path: Path, server: FakeServer, catalog: McpCatalog, session: Session):
+    _write_config(tmp_path, {'m': _http(server)})
+    context = ToolContext(session=session, arguments={'items': [_call_item(tmp_path, 'm/big')]}, spill_disabled=True)
+    result = McpCallTool(catalog).handle(context)
+    assert result.structured_content['results'][0]['result'] == BIG_DOCUMENT
+    assert not result.warnings
+
 def test_call_per_mcp_spill_setting_overrides_default(tmp_path: Path, server: FakeServer, catalog: McpCatalog, session: Session):
     _write_config(tmp_path, {'m': _http(server, spill_to_disk=False)}, spill_to_disk=True)
     result = _run(McpCallTool(catalog), session, _call_item(tmp_path, 'm/big'))

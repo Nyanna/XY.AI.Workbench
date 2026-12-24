@@ -1,6 +1,6 @@
 # TODO
-- im scripting Kontext kann man auch größe ausgaben direkt laden
 - Tool sder console hinzufügen können nach aktivierung
+- WIe steuern welches Tool das modell wo benutzt? Unterschiedliche sichbarkeiten?
 
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
@@ -29,10 +29,6 @@
 ### Tools
 - Auch AST für JS/TS/HTML(mit tidy, normalized)
 - Weitere Tools für Research: Semantic Scholar, arXiv API Access
-- MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
-  - direkt json als argumente übergeben
-  - dynamischen schemavalidierung beim proxy
-  - mit cache für schemata pro connection
 
 ## Ideas
 

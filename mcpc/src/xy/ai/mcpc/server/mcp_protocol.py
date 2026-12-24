@@ -43,12 +43,14 @@ class McpProtocol:
         self._handlers = {'initialize': self._handle_initialize, 'ping': self._handle_ping,
                           'tools/list': self._handle_tools_list, 'tools/call': self._handle_tools_call}
 
-    def handle_request(self, session: Session, request: JsonRpcRequest, *, skip_control: bool=False) -> Any:
+    def handle_request(self, session: Session, request: JsonRpcRequest, *, skip_control: bool=False, skip_spill: bool=False) -> Any:
         """Handle a JSON-RPC *request* and return its ``result`` payload.
 
         ``skip_control`` suppresses tool interception for this request,
         regardless of whether a :class:`ToolControlManager` is configured.
         It is set when the caller sends ``X-MCPC-CONTROL: off``.
+        ``skip_spill`` returns oversized tool output inline for this request
+        (``X-MCPC-SPILL: off``).
         """
         handler = self._handlers.get(request.method)
         if handler is None:
@@ -57,7 +59,7 @@ class McpProtocol:
             raise errors.JsonRpcError(errors.NOT_INITIALIZED,
                                       "Session is not initialized; send an 'initialize' request first")
         if request.method == 'tools/call':
-            return self._handle_tools_call(session, request.params, skip_control=skip_control)
+            return self._handle_tools_call(session, request.params, skip_control=skip_control, skip_spill=skip_spill)
         return handler(session, request.params)
 
     def handle_notification(self, session: Session, request: JsonRpcRequest) -> None:
@@ -112,7 +114,7 @@ class McpProtocol:
         _validate_arguments(tool.input_schema, arguments)
         return tool
 
-    def _handle_tools_call(self, session: Session, params: dict[str, Any], *, skip_control: bool=False) -> dict[str, Any]:
+    def _handle_tools_call(self, session: Session, params: dict[str, Any], *, skip_control: bool=False, skip_spill: bool=False) -> dict[str, Any]:
         name = params.get('name')
         if not isinstance(name, str) or not name:
             raise errors.invalid_params('"name" is required')
@@ -148,6 +150,7 @@ class McpProtocol:
                               arguments=arguments,
                               registry=self.registry,
                               environment=self.environment,
+                              spill_disabled=skip_spill,
                               validate_tool_call=lambda child,
                               args: self._validate_tool_call(session,
                                                              child,
@@ -156,7 +159,8 @@ class McpProtocol:
                               args: self._handle_tools_call(session,
                                                             {'name': child,
                                                              'arguments': args},
-                                                            skip_control=skip_control))
+                                                            skip_control=skip_control,
+                                                            skip_spill=skip_spill))
         '# Tool execution errors are reported inside the result (isError=true).'
         try:
             result = normalize_result(tool.handler(context))

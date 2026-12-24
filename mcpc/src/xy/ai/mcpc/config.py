@@ -51,6 +51,9 @@ class ServerConfig:
     tools_header: str = 'X-MCPC-TOOLS'
     '# : Header carrying additional .mcpcignore allow lines for the session.'
     allow_header: str = 'X-MCPC-ALLOW'
+    '# : Header that disables spilling of oversized tool output for a single request'
+    '# : when set to ``"off"``; the output is then returned inline.'
+    spill_header: str = 'X-MCPC-SPILL'
     '# : Central directory into which per-session communication logs are written.'
     log_dir: Path = field(default=Path('.claude/logs'))
     '# : Directory into which the CLI-session manager replicates the input/output'
@@ -168,6 +171,8 @@ class ServerConfig:
             kwargs['tools_header'] = env['MCPC_TOOLS_HEADER']
         if 'MCPC_ALLOW_HEADER' in env:
             kwargs['allow_header'] = env['MCPC_ALLOW_HEADER']
+        if 'MCPC_SPILL_HEADER' in env:
+            kwargs['spill_header'] = env['MCPC_SPILL_HEADER']
         if 'MCPC_AGENT_SESSION_TTL' in env:
             kwargs['agent_session_ttl_seconds'] = float(env['MCPC_AGENT_SESSION_TTL'])
         '# type: ignore[arg-type]'

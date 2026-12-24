@@ -101,6 +101,10 @@ def apply_control_header(comm_log, session_id: str, session, raw: str | None) ->
         session.set_control_disabled(disabled)
         comm_log.log(session_id, EVENT, {'event': 'session.control', 'disabled': disabled})
 
+def is_spill_disabled(raw: str | None) -> bool:
+    """Whether an ``X-MCPC-SPILL`` value (``"off"``) turns spilling off for one request."""
+    return raw is not None and raw.strip().lower() == 'off'
+
 class StreamableHttpHandler(BaseHTTPRequestHandler):
     """Handles a single HTTP connection for the MCP endpoint."""
     protocol_version = 'HTTP/1.1'
@@ -286,6 +290,7 @@ class StreamableHttpHandler(BaseHTTPRequestHandler):
 
     def _handle_request(self, session_id: str, session, request) -> None:
         skip_control = session.control_disabled
+        skip_spill = is_spill_disabled(self._param(self.config.spill_header, 'spill'))
         '# type: ignore[attr-defined]'
         control_manager = getattr(self.server.environment, 'control_manager', None)
         stop_watch = threading.Event()
@@ -305,7 +310,7 @@ class StreamableHttpHandler(BaseHTTPRequestHandler):
                 daemon=True)
             watcher.start()
         try:
-            result = self.protocol.handle_request(session, request, skip_control=skip_control)
+            result = self.protocol.handle_request(session, request, skip_control=skip_control, skip_spill=skip_spill)
             response = jsonrpc.success_response(request.id, result)
         except errors.JsonRpcError as exc:
             response = jsonrpc.error_response(request.id, exc)

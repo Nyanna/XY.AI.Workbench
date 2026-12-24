@@ -10,6 +10,8 @@ type Tool = { name: string; description?: string; inputSchema: JsonObject; outpu
 type Dispatch = (name: string, args: string) => Promise<string>;
 
 const sessionHeader = 'X-MCPC-SESSION-ID';
+const spillHeader = 'X-MCPC-SPILL';
+const toolsHeader = 'X-MCPC-TOOLS';
 const protocolVersion = '2025-11-25';
 const notInitialized = -32002;
 const validationOptions = { allErrors: true, ownProperties: true, addUsedSchema: false, strict: false, validateFormats: false };
@@ -58,7 +60,7 @@ export class McpcClient {
   readonly #draft7 = new Ajv(validationOptions);
   readonly #validators = new Map<Tool, ValidateFunction>();
   readonly #initializing = new Map<string, Promise<string>>();
-  readonly #catalogs = new Map<string, Promise<Map<string, Tool>>>();
+  #catalog: Promise<Map<string, Tool>> | undefined;;
 
   constructor(url: string) {
     this.#url = new URL(url);
@@ -69,12 +71,12 @@ export class McpcClient {
   }
 
   async install(context: Context, sessionId: string): Promise<void> {
-    let discovery = this.#catalogs.get(sessionId);
+    let discovery = this.#catalog;
     if (!discovery) {
-      const pending = discovery = this.#discover(sessionId);
-      this.#catalogs.set(sessionId, pending);
+      const pending = discovery = this.#discover();
+      this.#catalog = pending;
       pending.catch(() => {
-        if (this.#catalogs.get(sessionId) === pending) this.#catalogs.delete(sessionId);
+        if (this.#catalog === pending) this.#catalog = undefined;
       });
     }
     const catalog = await discovery;
@@ -89,18 +91,10 @@ export class McpcClient {
     });
   }
 
-  async #discover(sessionId: string): Promise<Map<string, Tool>> {
-    const headers = { [sessionHeader]: sessionId };
-    let version: string | undefined;
-    const list = async (params: JsonObject): Promise<unknown> => {
-      try {
-        return await this.#request(headers, 'tools/list', params, version);
-      } catch (error) {
-        if (version !== undefined || !(error instanceof RpcError) || error.code !== notInitialized) throw error;
-        version = await this.#initialize(headers);
-        return this.#request(headers, 'tools/list', params, version);
-      }
-    };
+  async #discover(): Promise<Map<string, Tool>> {
+    const headers = { [sessionHeader]: randomUUID(), [toolsHeader]: 'all' };
+    const version = await this.#initialize(headers);
+    const list = (params: JsonObject): Promise<unknown> => this.#request(headers, 'tools/list', params, version);
     const catalog = new Map<string, Tool>();
     const cursors = new Set<string>();
     let cursor: string | undefined;
@@ -144,7 +138,7 @@ export class McpcClient {
       throw new TypeError(`Invalid arguments for ${tool.name}: ${ajv.errorsText(validate.errors, { dataVar: 'arguments' })}`);
     }
 
-    const headers = { [sessionHeader]: sessionId };
+    const headers = { [sessionHeader]: sessionId, [spillHeader]: 'off' };
     const params = { name: tool.name, arguments: args };
     const pending = this.#initializing.get(sessionId);
     if (pending) return this.#request(headers, 'tools/call', params, await pending);

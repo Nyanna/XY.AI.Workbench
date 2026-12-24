@@ -77,6 +77,21 @@ def test_spilled_stdout_and_stderr_use_minimal_file_stats(tmp_path, monkeypatch)
         assert report[f'{stream}_file_stats'] == {'size_bytes': len(text.encode(
             'utf-8')), 'lines': lines, 'words': words, 'modified': _modified(path), 'words_per_line_avg': avg}
 
+def test_spill_disabled_context_returns_streams_inline(tmp_path, monkeypatch):
+    monkeypatch.setattr(tempfile, 'tempdir', str(tmp_path))
+    ctx = ToolContext(session=Session(id='spill-disabled'), arguments={}, spill_disabled=True)
+    report = pack_process_result(
+        ProcessResult(
+            1,
+            'eins zwei\n',
+            'Fehler\n'),
+        ctx,
+        max_stream_chars=1,
+        index=0).to_dict()
+    assert report['stdout'] == 'eins zwei\n' and report['stderr'] == 'Fehler\n'
+    assert not any((key.endswith('_file') for key in report))
+    assert not list(tmp_path.iterdir())
+
 def test_persisted_result_uses_minimal_file_stats(tmp_path):
     path = tmp_path / 'result.md'
     ctx = ToolContext(session=Session(id='file-stats-persist'), arguments={})

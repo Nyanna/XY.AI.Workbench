@@ -41,7 +41,7 @@ async function start(t: TestContext, directory: string, mcpUrl?: string) {
 }
 
 async function startMcpc(t: TestContext) {
-  const requests: { method: string; session: string; filter: unknown; control: unknown; params: Record<string, unknown> }[] = [];
+  const requests: { method: string; session: string; filter: unknown; control: unknown; spill: unknown; params: Record<string, unknown> }[] = [];
   const initialized = new Set(['existing-a', 'existing-b']);
   const inputSchema = {
     type: 'object', additionalProperties: false, required: ['items'],
@@ -53,7 +53,7 @@ async function startMcpc(t: TestContext) {
     for await (const chunk of req.setEncoding('utf8')) body += chunk;
     const { id, method, params } = JSON.parse(body) as { id?: string; method: string; params: Record<string, unknown> };
     const session = String(req.headers['x-mcpc-session-id']);
-    requests.push({ method, session, filter: req.headers['x-mcpc-tools'], control: req.headers['x-mcpc-control'], params });
+    requests.push({ method, session, filter: req.headers['x-mcpc-tools'], control: req.headers['x-mcpc-control'], spill: req.headers['x-mcpc-spill'], params });
     if (method === 'notifications/initialized') {
       initialized.add(session);
       res.writeHead(202).end();
@@ -120,7 +120,7 @@ test('loads the MCPC catalog once and calls tools with the original session ID',
   assert.ok(listRequests.every(req => req.session === listRequests[0]!.session && req.filter === 'all'));
   const calls = requests.filter(req => req.method === 'tools/call');
   assert.deepEqual(calls.map(req => req.session).sort(), ['existing-a', 'existing-b', 'existing-b']);
-  assert.ok(calls.every(req => req.filter === undefined && req.control === undefined));
+  assert.ok(calls.every(req => req.filter === undefined && req.control === undefined && req.spill === 'off'));
   assert.ok(!requests.some(req => req.method === 'initialize' && sessions.includes(req.session)));
 });
 
@@ -209,7 +209,7 @@ test('captures console methods and reports the full length of truncated output',
   const long = await evaluate(`console.log('x'.repeat(12_000))`);
   assert.equal(long.length, 12_000);
   assert.equal(long.truncated, true);
-  assert.equal(long.console, 'x'.repeat(10_000));
+  assert.equal(long.console, 'x'.repeat(3_000));
 });
 
 test('loads the HTML after restarting and resets the runtime on PUT', async t => {

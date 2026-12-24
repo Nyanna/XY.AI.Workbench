@@ -2,5 +2,21 @@
   "commands": {
     "runBuild": {"script": "scripts/build-compact.sh", "spill_to_disk": false},
     "runTests": {"script": "scripts/test-compact.sh", "spill_to_disk": false}
+  },
+  "mcps": {
+    "arxiv": {
+      "protocol": "openapi",
+      "host": "https://export.arxiv.org",
+      "schema": "/home/user/xyan/xy.ai.workbench/docs/archive/openapi/arxiv-query-api-openapi.yml"
+    },
+    "semantic_scholar": {
+      "protocol": "openapi",
+      "host": "https://api.semanticscholar.org/graph/v1",
+      "schema": "/home/user/xyan/xy.ai.workbench/docs/archive/openapi/semantic_scholar.yaml"
+    },
+    "rustrover": {
+      "protocol": "sse",
+      "url": "http://127.0.0.1:64522/sse"
+    }
   }
 }
