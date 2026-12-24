@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { request } from 'node:http';
+import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -16,8 +16,8 @@ async function temporaryDirectory(t: TestContext): Promise<string> {
   return directory;
 }
 
-async function start(t: TestContext, directory: string) {
-  const server = await new JavaScriptConsoleServer(directory).start(0);
+async function start(t: TestContext, directory: string, mcpUrl?: string) {
+  const server = await new JavaScriptConsoleServer(directory, mcpUrl).start(0);
   const address = server.address();
   assert.ok(address && typeof address !== 'string');
   const base = `http://127.0.0.1:${address.port}`;
@@ -39,6 +39,109 @@ async function start(t: TestContext, directory: string) {
   };
   return { base, close, evaluate, headers, server };
 }
+
+async function startMcpc(t: TestContext) {
+  const requests: { method: string; session: string; filter: unknown; control: unknown; params: Record<string, unknown> }[] = [];
+  const initialized = new Set(['existing-a', 'existing-b']);
+  const inputSchema = {
+    type: 'object', additionalProperties: false, required: ['items'],
+    properties: { items: { type: 'array', minItems: 1, items: { $ref: '#/$defs/item' } } },
+    $defs: { item: { type: 'object', required: ['text'], properties: { text: { type: 'string', minLength: 2 } } } },
+  };
+  const server = createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req.setEncoding('utf8')) body += chunk;
+    const { id, method, params } = JSON.parse(body) as { id?: string; method: string; params: Record<string, unknown> };
+    const session = String(req.headers['x-mcpc-session-id']);
+    requests.push({ method, session, filter: req.headers['x-mcpc-tools'], control: req.headers['x-mcpc-control'], params });
+    if (method === 'notifications/initialized') {
+      initialized.add(session);
+      res.writeHead(202).end();
+      return;
+    }
+    let result: unknown;
+    let error: { code: number; message: string } | undefined;
+    if (method === 'initialize') result = { protocolVersion: '2025-11-25' };
+    else if (!initialized.has(session)) error = { code: -32002, message: 'Session is not initialized' };
+    else if (method === 'tools/list') {
+      result = params['cursor'] === 'page-2'
+        ? { tools: ['console', 'tool-with-dash'].map(name => ({ name, inputSchema: { type: 'object', maxProperties: 0 } })) }
+        : { tools: [{ name: 'echo', description: 'Echo arguments', inputSchema }], nextCursor: 'page-2' };
+    } else if (method === 'tools/call' && params['name'] === 'console') {
+      error = { code: -32602, message: 'Tool not enabled for this session' };
+    } else if (method === 'tools/call') {
+      result = {
+        content: [{ type: 'text', text: 'result' }],
+        structuredContent: { session, args: params['arguments'] },
+        isError: params['name'] === 'tool-with-dash',
+      };
+    } else error = { code: -32601, message: 'Unknown method' };
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ jsonrpc: '2.0', id, result, error }));
+  });
+  const listening = once(server, 'listening');
+  server.listen(0, '127.0.0.1');
+  await listening;
+  t.after(() => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  return { requests, url: `http://127.0.0.1:${address.port}/mcp` };
+}
+
+test('loads the MCPC catalog once and calls tools with the original session ID', async t => {
+  const { requests, url } = await startMcpc(t);
+  const { evaluate, base } = await start(t, await temporaryDirectory(t), url);
+  const sessions = ['existing-a', 'existing-b'];
+  const results = await Promise.all(sessions.map(session => evaluate(`
+    const reply = await echo({ items: [{ text: 'hello' }] });
+    console.log(JSON.stringify(reply));
+    console.log(reply instanceof Object, echo instanceof Function);
+    console.log(echo.description, echo.inputSchema.required[0], Object.keys(mcpTools).join(','));
+  `, session)));
+  for (const [index, result] of results.entries()) {
+    assert.equal(result.exception, null);
+    const [json, realm, metadata] = result.console.split('\n');
+    assert.deepEqual(JSON.parse(json!), {
+      content: [{ type: 'text', text: 'result' }],
+      structuredContent: { session: sessions[index], args: { items: [{ text: 'hello' }] } },
+      isError: false,
+    });
+    assert.equal(realm, 'true true');
+    assert.equal(metadata, 'Echo arguments items echo,console,tool-with-dash');
+  }
+  const replaced = await fetch(base + '/document', {
+    method: 'PUT', headers: { 'Session-Id': 'existing-b', 'Content-Type': 'text/html' }, body: '<main>new</main>',
+  });
+  assert.equal(replaced.status, 204);
+  const next = await evaluate(`console.log((await globalThis['tool-with-dash']()).isError)`, 'existing-b');
+  assert.equal(next.exception, null);
+  assert.equal(next.console, 'true');
+  const listRequests = requests.filter(req => req.method === 'tools/list');
+  assert.deepEqual(listRequests.map(req => req.params), [{}, { cursor: 'page-2' }]);
+  assert.ok(listRequests.every(req => req.session === listRequests[0]!.session && req.filter === 'all'));
+  const calls = requests.filter(req => req.method === 'tools/call');
+  assert.deepEqual(calls.map(req => req.session).sort(), ['existing-a', 'existing-b', 'existing-b']);
+  assert.ok(calls.every(req => req.filter === undefined && req.control === undefined));
+  assert.ok(!requests.some(req => req.method === 'initialize' && sessions.includes(req.session)));
+});
+
+test('validates MCPC arguments locally, preserves RPC errors, and initializes new sessions in place', async t => {
+  const { requests, url } = await startMcpc(t);
+  const { evaluate } = await start(t, await temporaryDirectory(t), url);
+  const invalid = await evaluate(`echo.inputSchema.properties.items.minItems = 0;
+    await echo({ items: [{ text: 'x' }] });`, 'existing-a');
+  assert.match(invalid.exception ?? '', /Invalid arguments for echo: arguments\/items\/0\/text/);
+  assert.ok(!requests.some(req => req.method === 'tools/call'));
+
+  const rpcError = await evaluate(`await mcpTools.console()`, 'existing-b');
+  assert.match(rpcError.exception ?? '', /MCPC error: Tool not enabled for this session/);
+  const result = await evaluate(`console.log((await echo({ items: [{ text: 'ok' }] })).structuredContent.session)`, 'new-session');
+  assert.equal(result.exception, null);
+  assert.equal(result.console, 'new-session');
+  assert.deepEqual(requests.filter(req => req.session === 'new-session').map(req => req.method), [
+    'tools/call', 'initialize', 'notifications/initialized', 'tools/call',
+  ]);
+});
+
 
 test('shares the window, DOM and bindings across evaluations of one session', async t => {
   const { evaluate } = await start(t, await temporaryDirectory(t));

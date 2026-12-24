@@ -10,6 +10,8 @@ import type { Context } from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { wrapTopLevelAwait } from './TopLevelAwait.ts';
 
+type InstallBindings = (context: Context) => Promise<void>;
+
 const outputLimit = 10_000;
 const scriptOptions = { filename: 'console.js' };
 const runOptions = { timeout: 1_000 };
@@ -34,8 +36,10 @@ class ConsolePage {
   readonly context: Context;
   readonly close: () => void;
   #transcript?: Transcript;
+  #installBindings?: InstallBindings;
 
-  constructor(html: string) {
+  constructor(html: string, installBindings?: InstallBindings) {
+    this.#installBindings = installBindings;
     this.dom = new JSDOM(html, { runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
     this.context = this.dom.getInternalVMContext();
     this.close = this.dom.window.close.bind(this.dom.window);
@@ -75,6 +79,10 @@ class ConsolePage {
     this.#transcript = new Transcript();
     let exception: string | null = null;
     try {
+      if (this.#installBindings) {
+        await this.#installBindings(this.context);
+        this.#installBindings = undefined;
+      }
       let wrapped: string | undefined;
       if (/\bawait\b/.test(source)) {
         try {
@@ -119,26 +127,28 @@ function formatException(error: unknown): string {
 
 export class DocumentSession {
   readonly #file: string;
+  readonly #installBindings?: InstallBindings;
   #page: ConsolePage;
   #savedHtml: string | undefined;
   #observer?: MutationObserver;
   #writing = Promise.resolve();
   #busy = false;
 
-  private constructor(file: string, html?: string) {
+  private constructor(file: string, html?: string, installBindings?: InstallBindings) {
     this.#file = file;
-    this.#page = new ConsolePage(html ?? '<!doctype html>');
+    this.#installBindings = installBindings;
+    this.#page = new ConsolePage(html ?? '<!doctype html>', installBindings);
     this.#savedHtml = html;
   }
 
-  static async open(file: string): Promise<DocumentSession> {
+  static async open(file: string, installBindings?: InstallBindings): Promise<DocumentSession> {
     let html: string | undefined;
     try {
       html = await readFile(file, 'utf8');
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
-    const session = new DocumentSession(file, html);
+    const session = new DocumentSession(file, html, installBindings);
     try {
       await session.#save(session.html);
       session.#observe();
@@ -164,7 +174,7 @@ export class DocumentSession {
   }
 
   async replace(html: string): Promise<void> {
-    const page = new ConsolePage(html);
+    const page = new ConsolePage(html, this.#installBindings);
     this.#busy = true;
     try {
       await this.#save(page.dom.serialize());

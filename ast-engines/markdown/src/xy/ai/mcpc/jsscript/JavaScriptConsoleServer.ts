@@ -4,6 +4,7 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DocumentSession } from './DocumentSession.ts';
+import { McpcClient } from './McpcClient.ts';
 import { ConsoleDocumentServer } from './openapi/ConsoleDocumentServer.ts';
 import { Error as ErrorBody } from './openapi/components/Error.ts';
 import { Evaluation } from './openapi/request/console/post/json/Evaluation.ts';
@@ -34,11 +35,13 @@ class HtmlDocument extends GetResponse {
 
 export class JavaScriptConsoleServer extends ConsoleDocumentServer {
   readonly #directory: string;
+  readonly #mcpc?: McpcClient;
   readonly #sessions = new Map<string, Slot>();
 
-  constructor(directory = join(tmpdir(), `xy-ai-js-console-${process.getuid?.() ?? 'local'}`)) {
+  constructor(directory = join(tmpdir(), `xy-ai-js-console-${process.getuid?.() ?? 'local'}`), mcpUrl?: string) {
     super();
     this.#directory = directory;
+    if (mcpUrl !== undefined) this.#mcpc = new McpcClient(mcpUrl);
   }
 
   override start(port = 8790): Promise<Server> {
@@ -135,7 +138,9 @@ export class JavaScriptConsoleServer extends ConsoleDocumentServer {
 
   async #session({ id, slot }: RequestScope): Promise<DocumentSession> {
     const filename = `${createHash('sha256').update(id).digest('hex')}.html`;
-    return slot.session ??= await DocumentSession.open(join(this.#directory, filename));
+    const mcpc = this.#mcpc;
+    return slot.session ??= await DocumentSession.open(join(this.#directory, filename),
+      mcpc && (context => mcpc.install(context, id)));
   }
 }
 

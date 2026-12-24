@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 test('starts both HTTP servers in the same process on different ports', async t => {
-  const child = spawn(process.execPath, [fileURLToPath(new URL('./Main.ts', import.meta.url)), '0', '0'], {
+  const child = spawn(process.execPath, [fileURLToPath(new URL('./Main.ts', import.meta.url)), '0', '0', '--mcp-url=http://127.0.0.1:1/mcp'], {
     env: { ...process.env, HOST: '127.0.0.1', WORKERS: '0' },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
