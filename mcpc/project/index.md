@@ -1,6 +1,6 @@
 
 Projektverzeichnis: `/home/user/xyan/xy.ai.workbench/mcpc`
-tests: `/home/user/xyan/xy.ai.workbench/mcpc/tests` (nur nach aufforderung schreiben)
+Tests: `/home/user/xyan/xy.ai.workbench/mcpc/tests` (nur nach aufforderung schreiben)
 
 Regeln:
 - Projektsprache ist Englisch.

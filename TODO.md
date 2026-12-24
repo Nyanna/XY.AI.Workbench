@@ -1,4 +1,7 @@
 # TODO
+- im scripting Kontext kann man auch größe ausgaben direkt laden
+- Tool sder console hinzufügen können nach aktivierung
+
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
   - größer ID space, gerichteter graph, referencen.

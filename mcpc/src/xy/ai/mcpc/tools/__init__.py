@@ -30,6 +30,9 @@ from xy.ai.mcpc.tools.file_stats import register_file_stats_tool
 from xy.ai.mcpc.tools.rag import register_rag_tool
 from xy.ai.mcpc.tools.multi_call import register_multi_call_tool
 from xy.ai.mcpc.tools.js_script import register as register_js_script_tool
+from xy.ai.mcpc.tools.mcp_search import register as register_mcp_search_tool
+from xy.ai.mcpc.tools.mcp_usage import register as register_mcp_usage_tool
+from xy.ai.mcpc.tools.mcp_call import register as register_mcp_call_tool
 '#: Tool-set alias grouping the function-registry discovery/usage/exec tools.'
 TOOLS_ALIAS = 'tools'
 _TOOLS_ALIAS_MEMBERS = ('tool_search', 'tool_usage', 'tool_call')
@@ -65,6 +68,9 @@ def register_tools(registry: ToolRegistry, environment: AppEnvironment) -> None:
     register_tool_search_tool(registry, functions)
     register_tool_usage_tool(registry, functions)
     register_tool_call_tool(registry, functions)
+    register_mcp_search_tool(registry)
+    register_mcp_usage_tool(registry)
+    register_mcp_call_tool(registry)
     register_js_script_tool(registry, environment)
     register_multi_call_tool(registry)
     registry.register_alias(TOOLS_ALIAS, _TOOLS_ALIAS_MEMBERS)
