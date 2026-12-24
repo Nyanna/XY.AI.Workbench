@@ -12,7 +12,7 @@ import { wrapTopLevelAwait } from './TopLevelAwait.ts';
 
 type InstallBindings = (context: Context) => Promise<void>;
 
-const outputLimit = 10_000;
+const outputLimit = 3_000;
 const scriptOptions = { filename: 'console.js' };
 const runOptions = { timeout: 1_000 };
 const inspectOptions = { colors: false, customInspect: false };

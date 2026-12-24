@@ -58,7 +58,7 @@ export class McpcClient {
   readonly #draft7 = new Ajv(validationOptions);
   readonly #validators = new Map<Tool, ValidateFunction>();
   readonly #initializing = new Map<string, Promise<string>>();
-  #catalog?: Promise<Map<string, Tool>>;
+  readonly #catalogs = new Map<string, Promise<Map<string, Tool>>>();
 
   constructor(url: string) {
     this.#url = new URL(url);
@@ -69,10 +69,15 @@ export class McpcClient {
   }
 
   async install(context: Context, sessionId: string): Promise<void> {
-    const catalog = await (this.#catalog ??= this.#discover().catch(error => {
-      this.#catalog = undefined;
-      throw error;
-    }));
+    let discovery = this.#catalogs.get(sessionId);
+    if (!discovery) {
+      const pending = discovery = this.#discover(sessionId);
+      this.#catalogs.set(sessionId, pending);
+      pending.catch(() => {
+        if (this.#catalogs.get(sessionId) === pending) this.#catalogs.delete(sessionId);
+      });
+    }
+    const catalog = await discovery;
     const install = installTools.runInContext(context) as (catalog: string, dispatch: Dispatch) => void;
     install(JSON.stringify([...catalog.values()]), async (name, args) => {
       try {
@@ -84,14 +89,23 @@ export class McpcClient {
     });
   }
 
-  async #discover(): Promise<Map<string, Tool>> {
-    const headers = { [sessionHeader]: randomUUID(), 'X-MCPC-TOOLS': 'all' };
-    const version = await this.#initialize(headers);
+  async #discover(sessionId: string): Promise<Map<string, Tool>> {
+    const headers = { [sessionHeader]: sessionId };
+    let version: string | undefined;
+    const list = async (params: JsonObject): Promise<unknown> => {
+      try {
+        return await this.#request(headers, 'tools/list', params, version);
+      } catch (error) {
+        if (version !== undefined || !(error instanceof RpcError) || error.code !== notInitialized) throw error;
+        version = await this.#initialize(headers);
+        return this.#request(headers, 'tools/list', params, version);
+      }
+    };
     const catalog = new Map<string, Tool>();
     const cursors = new Set<string>();
     let cursor: string | undefined;
     do {
-      const result = await this.#request(headers, 'tools/list', cursor === undefined ? {} : { cursor }, version);
+      const result = await list(cursor === undefined ? {} : { cursor });
       if (!isObject(result) || !Array.isArray(result['tools'])) throw new Error('Invalid MCPC tools/list result');
       for (const tool of result['tools']) {
         if (!isObject(tool) || typeof tool['name'] !== 'string' || !tool['name'] || !isObject(tool['inputSchema'])) {
