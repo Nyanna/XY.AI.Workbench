@@ -1,7 +1,14 @@
 # TODO
+
 - Tool sder console hinzufügen können nach aktivierung
-- WIe steuern welches Tool das modell wo benutzt? Unterschiedliche sichbarkeiten?
- - mit enable tool in session commands claude und modell getrennt
+ - WIe steuern welches Tool das modell wo benutzt? Unterschiedliche sichbarkeiten?
+ - mit enable tool in session commands claude und modell getrennt, edit_tools oder header
+ 
+- Auch AST für JS/TS/HTML(mit tidy, normalized)
+- **Markdown-Table** Autoformat-Support -> Tool oder rechtsklickhandler
+- neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool
+	- der platzhalten wird mit dem give_answer ersetzt
+- Soft-Prompt Tool für komprimiert erstellen mit LLMLingua und LLM-Selbstkompression vielleicht für RAG
 
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
@@ -25,16 +32,3 @@
 - RAG
   - AST engine für chunking nutzen
   - 2 stage system der results, liefern zeilen, zeilen, chunks/ast oder outline?
-  - **Soft-Prompts** komprimiert erstellen mit LLMLingua und LLM-Selbstkompression vielleicht für RAG
-
-### Tools
-- Auch AST für JS/TS/HTML(mit tidy, normalized)
-- Weitere Tools für Research: Semantic Scholar, arXiv API Access
-
-## Ideas
-
-- **Markdown-Table** Autoformat-Support
-- **Phases**: Research (human augmented) → Retrieval (Preprocess-Agent: Dateien, Specs, Schemas, Studien, APIs) → Planning (High-Tier) → Execution (Dumb-Agent)
-	- Idee alle retrieval calls in einer session zu mergen, so lassen sich kontext dumps erstellen udn wiederverwenden, spart retreval und lopps
-- neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool
-	- der platzhalten wird mit dem give_answer ersetzt

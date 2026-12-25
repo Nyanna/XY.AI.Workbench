@@ -125,14 +125,15 @@ public class MCPClient {
   }
 
   public JsonNode callTool(String name, JsonNode arguments, JsonNode toolCallId, String sessionKey, Collection<String> sessionTools, String mcpcIgnoreAdditions) {
-    Session session = sessionKey == null ? defaultSession : callSessions.computeIfAbsent(sessionKey, k -> new Session(toSessionUuid(k)));
-    String tools = sessionKey == null ? ALL_TOOLS : toolsHeader(name, sessionTools);
+    boolean hasToolCallId = toolCallId != null && !toolCallId.isMissingNode() && !toolCallId.isNull();
+    boolean allTools = sessionKey == null || !hasToolCallId;
+    Session session = allTools ? defaultSession : callSessions.computeIfAbsent(sessionKey, k -> new Session(toSessionUuid(k)));
+    String tools = allTools ? ALL_TOOLS : toolsHeader(name, sessionTools);
     synchronized (session) {
       ObjectNode params = mapper.createObjectNode();
       params.put("name", name);
       params.set("arguments", arguments != null && arguments.isObject() ? arguments : mapper.createObjectNode());
       JsonNode result = sendRequest(session, tools, "tools/call", params, mcpcIgnoreAdditions);
-      boolean hasToolCallId = toolCallId != null && !toolCallId.isMissingNode() && !toolCallId.isNull();
       boolean isError = result.path("isError").asBoolean(false);
       if (!hasToolCallId && isError)
         throw new IllegalArgumentException("MCP Error: " + extractErrorText(result));
