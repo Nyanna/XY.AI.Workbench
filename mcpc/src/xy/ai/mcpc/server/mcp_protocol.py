@@ -40,8 +40,13 @@ class McpProtocol:
         self.config = config
         self.registry = registry
         self.environment = environment
-        self._handlers = {'initialize': self._handle_initialize, 'ping': self._handle_ping,
-                          'tools/list': self._handle_tools_list, 'tools/call': self._handle_tools_call}
+        self._handlers = {
+            'initialize': self._handle_initialize,
+            'ping': self._handle_ping,
+            'tools/list': self._handle_tools_list,
+            'tools/call': self._handle_tools_call,
+            'tools/enable': self._handle_tools_enable,
+            'tools/disable': self._handle_tools_disable}
 
     def handle_request(self, session: Session, request: JsonRpcRequest, *, skip_control: bool=False, skip_spill: bool=False) -> Any:
         """Handle a JSON-RPC *request* and return its ``result`` payload.
@@ -105,6 +110,27 @@ class McpProtocol:
         if start + page_size < len(tools):
             result['nextCursor'] = _encode_cursor(start + page_size)
         return result
+
+    def _handle_tools_enable(self, session: Session, params: dict[str, Any]) -> dict[str, Any]:
+        return self._change_tools(session, params, enable=True)
+
+    def _handle_tools_disable(self, session: Session, params: dict[str, Any]) -> dict[str, Any]:
+        return self._change_tools(session, params, enable=False)
+
+    def _change_tools(self, session: Session, params: dict[str, Any], *, enable: bool) -> dict[str, Any]:
+        raw = params.get('ids')
+        if not isinstance(raw, str):
+            raise errors.invalid_params('"ids" must be a comma separated string')
+        ids = [part.strip() for part in raw.split(',') if part.strip()]
+        if not ids:
+            raise errors.invalid_params('"ids" must contain at least one tool id')
+        unknown = [i for i in ids if i not in self.registry and i != 'all' and (not self.registry.is_alias(i))]
+        if unknown:
+            raise errors.invalid_params(f'Unknown tools: {', '.join(unknown)}', {'ids': unknown})
+        current = self.registry.expand_aliases(session.enabled_tools) - {_NO_TOOLS}
+        changed = self.registry.expand_aliases(ids)
+        session.set_enabled_tools(current | changed if enable else current - changed)
+        return {'tools': sorted(session.enabled_tools)}
 
     def _validate_tool_call(self, session: Session, name: str, arguments: dict[str, Any]) -> Tool:
         tool = self.registry.get(name)
@@ -211,6 +237,7 @@ def _validate_arguments(schema: dict[str, Any], arguments: dict[str, Any]) -> No
     ``properties`` and array ``items``. Other JSON Schema keywords are ignored.
     """
     _validate_value(schema, arguments, '')
+_NO_TOOLS = 'None'
 _TYPE_CHECKS: dict[str, Any] = {'string': str, 'number': (
     int, float), 'integer': int, 'boolean': bool, 'object': dict, 'array': list}
 

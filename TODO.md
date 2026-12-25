@@ -1,5 +1,5 @@
 # TODO
-
+enable und alls comment zurückmelden
 - Tool sder console hinzufügen können nach aktivierung
  - WIe steuern welches Tool das modell wo benutzt? Unterschiedliche sichbarkeiten?
  - mit enable tool in session commands claude und modell getrennt, edit_tools oder header

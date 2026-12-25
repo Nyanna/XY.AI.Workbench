@@ -36,6 +36,7 @@ public class MCPClient {
   private static final String PROTOCOL_VERSION = "2025-06-18";
   private static final Duration TIMEOUT = Duration.ofSeconds(600);
   private static final String ALL_TOOLS = "all";
+  private static final String NO_TOOLS = "None";
 
   /**
    * Server-side session as seen by the client; guarded by its own monitor while in use.
@@ -95,11 +96,42 @@ public class MCPClient {
     synchronized (defaultSession) {
       if (toolCache != null)
         return toolCache;
-      JsonNode result = sendRequest(defaultSession, ALL_TOOLS, "tools/list", mapper.createObjectNode());
+      JsonNode result = sendRequest(defaultSession, ALL_TOOLS, "tools/list", mapper.createObjectNode(), null);
       JsonNode tools = result.path("tools");
       ArrayNode list = tools.isArray() ? (ArrayNode) tools : mapper.createArrayNode();
       toolCache = list;
       return list;
+    }
+  }
+
+  /**
+   * Enables the given tool ids in the session of {@code sessionKey} and returns the resulting enabled tool names.
+   */
+  public JsonNode enableTools(String sessionKey, Collection<String> ids) {
+    return changeTools("tools/enable", sessionKey, ids);
+  }
+
+  /**
+   * Disables the given tool ids in the session of {@code sessionKey} and returns the resulting enabled tool names.
+   */
+  public JsonNode disableTools(String sessionKey, Collection<String> ids) {
+    return changeTools("tools/disable", sessionKey, ids);
+  }
+
+  private JsonNode changeTools(String method, String sessionKey, Collection<String> ids) {
+    if (sessionKey == null)
+      throw new IllegalArgumentException("No session key given");
+    Set<String> names = new LinkedHashSet<>();
+    if (ids != null)
+      for (String id : ids) if (id != null && !id.isBlank())
+        names.add(id.strip());
+    if (names.isEmpty())
+      throw new IllegalArgumentException("No tool ids given");
+    Session session = callSessions.computeIfAbsent(sessionKey, k -> new Session(toSessionUuid(k)));
+    synchronized (session) {
+      ObjectNode params = mapper.createObjectNode();
+      params.put("ids", String.join(",", names));
+      return sendRequest(session, NO_TOOLS, method, params, null);
     }
   }
 
@@ -227,10 +259,6 @@ public class MCPClient {
 
   private void notifyConnected() {
     for (IConnectObserver observer : connectObservers) observer.onConnect(this);
-  }
-
-  private JsonNode sendRequest(Session session, String tools, String method, JsonNode params) {
-    return sendRequest(session, tools, method, params, null);
   }
 
   private JsonNode sendRequest(Session session, String tools, String method, JsonNode params, String allow) {

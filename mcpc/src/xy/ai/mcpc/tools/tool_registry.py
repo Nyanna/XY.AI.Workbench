@@ -235,6 +235,9 @@ class ToolRegistry:
         """
         self._aliases.setdefault(alias, set()).update(members)
 
+    def is_alias(self, name: str) -> bool:
+        return name in self._aliases
+
     def expand_aliases(self, names: 'Iterable[str]') -> set[str]:
         """Expand any alias names in *names* to their member tool names.
 
