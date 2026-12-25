@@ -14,6 +14,9 @@ import xy.ai.conscious.harness.Prompt;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.Model.KeyPattern;
 import com.fasterxml.jackson.databind.node.TextNode;
+import java.util.ArrayList;
+import java.util.List;
+import xy.ai.conscious.core.IEditorInterface;
 
 public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
   private final MCPClient client;
@@ -51,6 +54,14 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
           "";
       };
       return new MCPResponse(req.id, "MCP connection closed" + restart);
+    }
+    if (req.command instanceof ToolCommand tc && tc.action() != ToolCommand.Action.SCHEMA) {
+      boolean enable = tc.action() == ToolCommand.Action.ENABLE;
+      if (mon != null)
+        mon.setTaskName("MCP: " + (enable ? "enable" : "disable") + " tools — " + tc.parameter(0));
+      String key = sessionKeyOf(req.getPrompt());
+      JsonNode enabled = enable ? client.enableTools(key, tc.ids()) : client.disableTools(key, tc.ids());
+      return new MCPResponse(req.id, IEditorInterface.LINE_COMMENT + " tools " + (enable ? "enabled" : "disabled") + ": " + String.join(", ", tc.ids()) + "\n" + IEditorInterface.LINE_COMMENT + " active tools: " + toolNames(enabled));
     }
     if (req.command instanceof ToolCommand tc) {
       String name = tc.parameter(0);
@@ -91,6 +102,15 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
     ObjectNode payload = ((ObjectNode) result).deepCopy();
     JsonNode toolCallId = payload.remove("id");
     return new MCPResponse(req.id, control.renderToolResult(toolCallId, payload));
+  }
+
+  private static String toolNames(JsonNode result) {
+    JsonNode list = result != null && result.isObject() ? result.path("tools") : result;
+    if (list == null || !list.isArray())
+      return result == null ? "" : result.asText(result.toString());
+    List<String> names = new ArrayList<>();
+    for (JsonNode n : list) names.add(n.isObject() ? n.path("name").asText() : n.asText());
+    return String.join(", ", names);
   }
 
   /**

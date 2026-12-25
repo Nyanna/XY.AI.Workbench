@@ -11,6 +11,7 @@ import xy.ai.conscious.autoapprove.rules.IApprovalRule;
 import xy.ai.conscious.autoapprove.rules.Vote;
 import xy.ai.conscious.commands.AnswerCommand;
 import xy.ai.conscious.commands.CallCommand;
+import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.core.LOG;
 import xy.ai.conscious.harness.Prompt;
 import xy.ai.conscious.model.AIAnswer;
@@ -99,7 +100,7 @@ public class AutoApprover {
     if (decision.result() != ApprovalResult.Deny || item == null || (item.kind() != Kind.ToolResult && item.kind() != Kind.ControlResult))
       return;
     String text = AnswerParser.omitResult(ans.answer, item);
-    ans.answer = text != null ? text : "#: denied: result " + item.id() + " omitted";
+    ans.answer = text != null ? text : IEditorInterface.LINE_COMMENT + " denied: result " + item.id() + " omitted";
   }
 
   public Optional<FollowUp> onIdle(String sessionId) {
@@ -261,7 +262,7 @@ public class AutoApprover {
     if (warnings.isEmpty())
       return;
     StringBuilder sb = new StringBuilder();
-    for (String w : warnings) sb.append("#: warning: ").append(oneLine(w)).append('\n');
+    for (String w : warnings) sb.append(IEditorInterface.LINE_COMMENT + " warning: ").append(oneLine(w)).append('\n');
     ans.answer = sb + (ans.answer == null ? "" : ans.answer);
   }
 

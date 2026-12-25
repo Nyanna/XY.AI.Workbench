@@ -1,9 +1,10 @@
 /src
+/test
 /connector/src
+/connector/test
 /ast-engines/rust
 /ast-engines/rustir
 /ast-engines/rustir-driver
 /ast-engines/rust-check
 /mcpc
 /rag
-/test

@@ -1,6 +1,7 @@
 package xy.ai.conscious.autoapprove;
 
 import xy.ai.conscious.autoapprove.rules.Verdict;
+import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.model.AIAnswer;
 
 public class CacheReadLossRuleTest {
@@ -12,7 +13,7 @@ public class CacheReadLossRuleTest {
     AIAnswer lost = result("loss", 0);
     Decision decision = approver.evaluate(lost, 0);
     if (decision.result() != Decision.pass("loss").result() || decision.followUp() != null
-        || decision.warnings().size() != 1 || !lost.answer.startsWith("#: warning: ")
+        || decision.warnings().size() != 1 || !lost.answer.startsWith(IEditorInterface.LINE_COMMENT + " warning: ")
         || decision.votes().stream().noneMatch(v -> v.vote().verdict() == Verdict.Hold))
       throw new AssertionError("Expected a pass with a cache-loss warning on the third turn");
 

@@ -1,18 +1,12 @@
 # TODO
-enable und alls comment zurückmelden
-- Tool sder console hinzufügen können nach aktivierung
- - WIe steuern welches Tool das modell wo benutzt? Unterschiedliche sichbarkeiten?
- - mit enable tool in session commands claude und modell getrennt, edit_tools oder header
- - Tool Optionsbereich mit Settings
- - MCP schema um settings erweitern statt argumente, oder aber argumente bekommen ein metafeld für inferenz deaktivieren
- - Oder besser, separater endpoint für tool settings
- 
 - **Markdown-Table** Autoformat-Support -> Tool oder rechtsklickhandler
 	- rechtklick im Editor "Markdown" -> "Format Table"
 - Soft-Prompt Tool für komprimiert erstellen mit LLMLingua und LLM-Selbstkompression vielleicht für RAG
 	- und rechtklick modus "MCPC" -> "Compress Lingua"
 - neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool
 	- der platzhalten wird mit dem give_answer ersetzt, welcher Kontext und wie auswählen? Kontext File in dir? Neuer "Context Mode"
+	- muss durch prozessor verarbeitet werden, keine tool nur one shot, braucht neue include Tags um ein Kontext tempalte z.b. <include currentFile> aufbauen und defineiren zu können oder ein <include Outline>, ein tool result könnte auch mehrere replace kommandos mit zeilennumemr sein, also ganze datei verändern
+	- wo ist grenze von oneshot zur session?
 	
 - Auch AST für JS/TS/HTML(mit tidy, normalized)
 
