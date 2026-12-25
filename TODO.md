@@ -1,6 +1,4 @@
 # TODO
-- **Markdown-Table** Autoformat-Support -> Tool oder rechtsklickhandler
-	- rechtklick im Editor "Markdown" -> "Format Table"
 - Soft-Prompt Tool für komprimiert erstellen mit LLMLingua und LLM-Selbstkompression vielleicht für RAG
 	- und rechtklick modus "MCPC" -> "Compress Lingua"
 - neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool

@@ -23,6 +23,8 @@ import org.eclipse.core.runtime.IPath;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IFileEditorInput;
 import org.eclipse.ui.IURIEditorInput;
+
+import xy.ai.workbench.editor.actions.MarkdownTables;
 import xy.ai.workbench.editor.drag.IncludeDropSupport;
 import xy.ai.workbench.editor.intern.OffsetRulerColumn;
 import xy.ai.workbench.editor.intern.IdleMeasurement;
@@ -32,6 +34,14 @@ import xy.ai.conscious.harness.PromptHandler;
 import xy.ai.workbench.editor.intern.TokenFactorTracker;
 import xy.ai.workbench.editor.mdast.MarkdownDocument;
 import org.eclipse.jface.text.IPainter;
+import java.util.function.BiFunction;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IMenuManager;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.text.BadLocationException;
+import org.eclipse.jface.text.ITextSelection;
+import org.eclipse.jface.text.TextUtilities;
+import org.eclipse.ui.texteditor.ITextEditorActionConstants;
 
 public class AITextEditor extends TextEditor {
   private static final int RULER_MAX_FILESIZE = 512 * 1024;
@@ -155,6 +165,49 @@ public class AITextEditor extends TextEditor {
   @Override
   protected boolean getInitialWordWrapStatus() {
     return true;
+  }
+
+  @Override
+  protected void editorContextMenuAboutToShow(IMenuManager menu) {
+    super.editorContextMenuAboutToShow(menu);
+    boolean enabled = isEditable() && MarkdownTables.containsTable(selectedText());
+    MenuManager markdown = new MenuManager("Markdown", "xy.ai.workbench.editor.markdown");
+    markdown.add(tableAction("Format Table", enabled, MarkdownTables::format));
+    markdown.add(tableAction("Table to list", enabled, MarkdownTables::toList));
+    menu.appendToGroup(ITextEditorActionConstants.GROUP_EDIT, markdown);
+  }
+
+  private String selectedText() {
+    ISourceViewer viewer = getSourceViewer();
+    if (viewer != null && viewer.getSelectionProvider().getSelection() instanceof ITextSelection selection)
+      return selection.getText();
+    return "";
+  }
+
+  private Action tableAction(String label, boolean enabled, BiFunction<String, String, String> transform) {
+    Action action = new Action(label) {
+
+      @Override
+      public void run() {
+        replaceSelection(transform);
+      }
+    };
+    action.setEnabled(enabled);
+    return action;
+  }
+
+  private void replaceSelection(BiFunction<String, String, String> transform) {
+    ISourceViewer viewer = getSourceViewer();
+    IDocument document = viewer == null ? null : viewer.getDocument();
+    if (document == null || !(viewer.getSelectionProvider().getSelection() instanceof ITextSelection selection))
+      return;
+    String result = transform.apply(selection.getText(), TextUtilities.getDefaultLineDelimiter(document));
+    try {
+      document.replace(selection.getOffset(), selection.getLength(), result);
+    } catch (BadLocationException e) {
+      return;
+    }
+    viewer.setSelectedRange(selection.getOffset(), result.length());
   }
 
   public EditorManager getUpdateManager() {
