@@ -3,12 +3,18 @@
 - Tool sder console hinzufügen können nach aktivierung
  - WIe steuern welches Tool das modell wo benutzt? Unterschiedliche sichbarkeiten?
  - mit enable tool in session commands claude und modell getrennt, edit_tools oder header
+ - Tool Optionsbereich mit Settings
+ - MCP schema um settings erweitern statt argumente, oder aber argumente bekommen ein metafeld für inferenz deaktivieren
+ - Oder besser, separater endpoint für tool settings
  
-- Auch AST für JS/TS/HTML(mit tidy, normalized)
 - **Markdown-Table** Autoformat-Support -> Tool oder rechtsklickhandler
-- neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool
-	- der platzhalten wird mit dem give_answer ersetzt
+	- rechtklick im Editor "Markdown" -> "Format Table"
 - Soft-Prompt Tool für komprimiert erstellen mit LLMLingua und LLM-Selbstkompression vielleicht für RAG
+	- und rechtklick modus "MCPC" -> "Compress Lingua"
+- neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool
+	- der platzhalten wird mit dem give_answer ersetzt, welcher Kontext und wie auswählen? Kontext File in dir? Neuer "Context Mode"
+	
+- Auch AST für JS/TS/HTML(mit tidy, normalized)
 
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR

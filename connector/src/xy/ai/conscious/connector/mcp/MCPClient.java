@@ -236,11 +236,11 @@ public class MCPClient {
   private JsonNode sendRequest(Session session, String tools, String method, JsonNode params, String allow) {
     ensureConnected(session, tools);
     try {
-      return send(session, tools, request(method, params), true, allow);
+      return send(session, null, request(method, params), true, allow);
     } catch (SessionNotInitializedException e) {
       // MCPC rejected the request before dispatching it, so it is safe to retry once.
       ensureConnected(session, tools);
-      return send(session, tools, request(method, params), true, allow);
+      return send(session, null, request(method, params), true, allow);
     }
   }
 
@@ -251,7 +251,9 @@ public class MCPClient {
       String allowParam = toAllowQuery(allow);
       if (allowParam != null)
         url += "?allow=" + URLEncoder.encode(allowParam, StandardCharsets.UTF_8);
-      HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(url)).timeout(TIMEOUT).header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream").header("X-MCPC-TOOLS", tools).header("X-MCPC-CONTROL", "off").header("X-MCPC-SESSION-ID", session.id);
+      HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(url)).timeout(TIMEOUT).header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream").header("X-MCPC-CONTROL", "off").header("X-MCPC-SESSION-ID", session.id);
+      if (tools != null)
+        builder.header("X-MCPC-TOOLS", tools);
       String mcpSessionId = session.mcpSessionId;
       if (mcpSessionId != null)
         builder.header("Mcp-Session-Id", mcpSessionId);
