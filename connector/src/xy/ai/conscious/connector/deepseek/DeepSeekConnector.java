@@ -104,8 +104,9 @@ public class DeepSeekConnector implements IAIConnector<DeepSeekRequest, DeepSeek
     requestBody.getResponseProperties().setModel(new AnyOfBodyModel(TextNode.valueOf(fc.model.apiName)));
     CreateResponseAllOfPart part = requestBody.getCreateResponseAllOfPart();
     part.setMaxOutputTokens(new AnyOfMaxOutputTokens(LongNode.valueOf(fc.maxOutputTokens)));
-    if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
-      part.setInstructions(new xy.ai.workbench.connector.openapi.deepseek.operators.AnyOfInstructions(TextNode.valueOf(fc.systemPrompt)));
+    String systemText = sessionProcessor.renderSystemPrompt(fc);
+    if (systemText != null && !systemText.isBlank())
+      part.setInstructions(new xy.ai.workbench.connector.openapi.deepseek.operators.AnyOfInstructions(TextNode.valueOf(systemText)));
     ModelResponseProperties modelProps = requestBody.getCreateModelResponsePropertiesAllOf().getModelResponseProperties();
     String reqId = Integer.toString(new Random().nextInt(Integer.MAX_VALUE));
     // don't set User ID, segmentation prevents caching

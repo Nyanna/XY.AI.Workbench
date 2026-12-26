@@ -87,8 +87,9 @@ public class ClaudeConnector implements IAIConnector<ClaudeRequest, ClaudeRespon
     params.setModel(new AnyOfModel(TextNode.valueOf(fc.model.apiName)));
     params.setMaxTokens(fc.maxOutputTokens);
     SystemList system = new SystemList();
-    if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
-      system.add(textBlock(fc.systemPrompt));
+    String systemText = sessionProcessor.renderSystemPrompt(fc);
+    if (systemText != null && !systemText.isBlank())
+      system.add(textBlock(systemText));
     if (prompt.inputs != null && !prompt.inputs.isEmpty()) {
       // Session text (markers/includes) is parsed deterministically; unmarked plain
       // text still ends up as one system message per input, same as before.

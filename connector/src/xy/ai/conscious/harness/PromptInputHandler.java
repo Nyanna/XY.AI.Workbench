@@ -41,26 +41,26 @@ public class PromptInputHandler {
     cfg.promptTriggered();
     return buildPrompt(arg, batch, FrozenConfig.from(cfg), null);
   }
-  
+
   private void captureOperatorContext(PromptArguments arg) {
-	    arg.setEditor(editorListener.getLastTextEditor());
-	    if (arg.getEditor() == null)
-	        throw new IllegalArgumentException("Result editor unset");
-	    arg.absoluteFilePath = editorListener.resolveAbsoluteFilePath();
-	    arg.project = editorListener.resolveProjectPath();
+    arg.setEditor(editorListener.getLastTextEditor());
+    if (arg.getEditor() == null)
+      throw new IllegalArgumentException("Result editor unset");
+    arg.absoluteFilePath = editorListener.resolveAbsoluteFilePath();
+    arg.project = editorListener.resolveProjectPath();
   }
-  
+
   private void readOperatorInput(PromptArguments arg) {
-	    arg.processorEnabled = cfg.isInputEnabled(InputMode.Converter);
-	    boolean useSelection = cfg.isInputEnabled(InputMode.Selection);
-	    if (!useSelection && !arg.processorEnabled)
-	      return;
-	    Selection selected = useSelection ? editorListener.getSelection() : editorListener.getFileContent();
-	    checkPromptTags(selected);
-	    if (useSelection)
-	      detectSelection(selected, arg, true);
-	    else
-	      detectFullFile(selected, arg);
+    arg.processorEnabled = cfg.isInputEnabled(InputMode.Converter);
+    boolean useSelection = cfg.isInputEnabled(InputMode.Selection);
+    if (!useSelection && !arg.processorEnabled)
+      return;
+    Selection selected = useSelection ? editorListener.getSelection() : editorListener.getFileContent();
+    checkPromptTags(selected);
+    if (useSelection)
+      detectSelection(selected, arg, true);
+    else
+      detectFullFile(selected, arg);
   }
 
   private static void checkPromptTags(Selection selection) {
@@ -69,10 +69,9 @@ public class PromptInputHandler {
     for (String line : selection.selection()) if (IEditorInterface.containsPromptTag(line))
       throw new IllegalStateException("Prompt accidentally triggered on a line containing a prompt tag");
   }
-  
-  
+
   private Prompt buildPrompt(PromptArguments arg, boolean batch, FrozenConfig frozen, Prompt origin) {
-    if (arg.inputs.isEmpty() && (frozen.systemPrompt == null || frozen.systemPrompt.isBlank()) && arg.command == null)
+    if (arg.inputs.isEmpty() && !frozen.hasSystemPrompt() && arg.command == null)
       throw new IllegalArgumentException("Input and System Prompt and Command Empty");
     if (arg.command instanceof CallCommand)
       arg.origin = origin != null ? origin : new Prompt(List.of(), batch, frozen.copy(), contextOf(arg));
@@ -91,9 +90,6 @@ public class PromptInputHandler {
       detectSelection(sel, arg, false);
     return buildPrompt(arg, origin.batch, origin.config.copy(), origin);
   }
-
-
-
 
   /**
    * The session context of the arguments: where the prompt belongs to, without inputs and command.

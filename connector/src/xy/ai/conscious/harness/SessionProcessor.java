@@ -47,15 +47,15 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
   private static final ObjectMapper JSON = new ObjectMapper();
   private final YamlRenderer yaml = new YamlRenderer();
   private final IncludeProcessor<M> includeProcessor;
+  private final IncludeResolver includeResolver;
+  private final SystemPromptRenderer systemPromptRenderer;
 
   public SessionProcessor(IIncludeAdapter adapter) {
     this.includeProcessor = new IncludeProcessor<>(adapter);
+    this.includeResolver = new IncludeResolver(adapter);
+    this.systemPromptRenderer = new SystemPromptRenderer(includeResolver);
   }
 
-  /**
-   * Processes each list entry as an independent root document (matches the
-   * {@code inputs} lists connectors build requests from).
-   */
   public List<M> process(List<String> inputs, boolean enabled, SessionCallbacks<M> callbacks) {
     List<M> out = new ArrayList<>();
     if (inputs == null)
@@ -63,7 +63,7 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
     if (!enabled) {
       String joined = inputs.stream().filter(i -> i != null && !i.isBlank()).collect(java.util.stream.Collectors.joining("\n"));
       if (!joined.isBlank())
-        out.add(callbacks.message(Role.User, joined));
+        addPlain(includeResolver.resolve(joined), callbacks, out);
       return out;
     }
     for (String input : inputs) if (input != null && !input.isBlank())
@@ -71,15 +71,11 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
     return out;
   }
 
-  /**
-   * Processes a single root document, optionally anchored at {@code rootPath} for
-   * include-cycle detection against itself.
-   */
   public List<M> process(String input, boolean enabled, Path rootPath, SessionCallbacks<M> callbacks) {
     List<M> out = new ArrayList<>();
     if (!enabled) {
       if (input != null && !input.isBlank())
-        out.add(callbacks.message(Role.User, input));
+        addPlain(includeResolver.resolve(input), callbacks, out);
       return out;
     }
     List<Path> chain = rootPath == null ? List.of() : List.of(rootPath.toAbsolutePath().normalize());
@@ -179,6 +175,15 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
       i++;
     }
     flush(buff, role, call, out);
+  }
+
+  public String renderSystemPrompt(FrozenConfig config) {
+    return systemPromptRenderer.render(config);
+  }
+
+  private void addPlain(String text, SessionCallbacks<M> callbacks, List<M> out) {
+    if (!text.isBlank())
+      out.add(callbacks.message(Role.User, text));
   }
 
   private void flush(StringBuilder buffer, Role role, SessionCallbacks<M> call, List<M> out) {

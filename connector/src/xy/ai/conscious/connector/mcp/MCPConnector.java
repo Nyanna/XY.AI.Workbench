@@ -38,7 +38,7 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
     Command command = prompt.arg.command;
     if (!(command instanceof ExitCommand) && !(command instanceof ToolCommand) && !(command instanceof CallCommand) && !(command instanceof CallEditCommand))
       throw new IllegalArgumentException(String.format("No command detected. [%s]", command == null ? "none" : command.getClass().getSimpleName()));
-    return new MCPRequest(UUID.randomUUID().toString(), prompt.config.systemPrompt, prompt.config.tools, prompt.config.mcpcIgnoreAdditions, command, prompt.arg.yaml);
+    return new MCPRequest(UUID.randomUUID().toString(), prompt.config.rawSystemPrompt(), prompt.config.tools, prompt.config.mcpcIgnoreAdditions, command, prompt.arg.yaml);
   }
 
   @Override

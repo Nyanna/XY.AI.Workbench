@@ -125,8 +125,9 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     part.setParallelToolCalls(new AnyOfParallelToolCalls(BooleanNode.FALSE));
     // stateless: reasoning items are replayed from the session via encrypted_content
     part.setStore(new AnyOfParallelToolCalls(BooleanNode.FALSE));
-    if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
-      part.setInstructions(new AnyOfParam(TextNode.valueOf(fc.systemPrompt)));
+    String systemText = sessionProcessor.renderSystemPrompt(fc);
+    if (systemText != null && !systemText.isBlank())
+      part.setInstructions(new AnyOfParam(TextNode.valueOf(systemText)));
     ModelResponseProperties modelProps = requestBody.getCreateModelResponsePropertiesAllOf().getModelResponseProperties();
     if (!oauth) {
       modelProps.setSafetyIdentifier(new AnyOfParam(TextNode.valueOf(reqId)));

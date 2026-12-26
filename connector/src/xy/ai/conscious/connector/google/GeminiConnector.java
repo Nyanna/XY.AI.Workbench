@@ -80,8 +80,9 @@ public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiRespon
     OneOfBody body = new OneOfBody(JSON.createObjectNode());
     CreateModelInteractionParams request = body.getCreateModelInteractionParams();
     setModel(request, fc.model.apiName);
-    if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
-      request.setSystemInstruction(fc.systemPrompt);
+    String systemText = sessionProcessor.renderSystemPrompt(fc);
+    if (systemText != null && !systemText.isBlank())
+      request.setSystemInstruction(systemText);
     GenerationConfig generation = new GenerationConfig();
     if (fc.maxOutputTokens != null)
       generation.setMaxOutputTokens(fc.maxOutputTokens);

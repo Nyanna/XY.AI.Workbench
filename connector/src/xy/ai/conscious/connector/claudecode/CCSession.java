@@ -11,10 +11,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
 import xy.ai.conscious.core.LOG;
 import xy.ai.conscious.model.TimeStats;
 import xy.ai.conscious.model.TokenStats;
+import xy.ai.conscious.harness.FrozenConfig;
+import xy.ai.conscious.harness.SystemPromptRenderer;
 
 public class CCSession {
   private final String uuid;
@@ -117,13 +118,13 @@ public class CCSession {
     return getState() != SessionState.Expired;
   }
 
-  private synchronized void start() throws IOException {
+  private synchronized void start(FrozenConfig config, SystemPromptRenderer renderer) throws IOException {
     if (process != null) {
       if (process.isAlive())
         return;
       terminate();
     }
-    List<String> cmd = parameters.buildBaseCommand();
+    List<String> cmd = parameters.buildBaseCommand(renderer.render(config));
     if (resume)
       cmd.add("--resume");
     else
@@ -168,20 +169,20 @@ public class CCSession {
     }
   }
 
-  public synchronized void prepare() throws IOException {
+  public synchronized void prepare(FrozenConfig config, SystemPromptRenderer renderer) throws IOException {
     if (lastSentAt != null && isExpired()) {
       if (isProcessAlive())
         terminate();
       throw new IllegalStateException("Session has expired and can no longer be used");
     }
     // idempotent
-    start();
+    start(config, renderer);
     if (stdin == null)
       throw new IllegalStateException("STDIN unavailable after start(); process=" + process + ", uuid=" + uuid);
   }
-  
+
   public synchronized void writeLine(String jsonLine) throws IOException {
-	Objects.requireNonNull(jsonLine, "line to write must not be null");
+    Objects.requireNonNull(jsonLine, "line to write must not be null");
     mirrorLine(jsonLine);
     stdin.println(jsonLine);
     stdin.flush();
@@ -206,12 +207,16 @@ public class CCSession {
     return readLine(stderr, "STDERR");
   }
 
-  /** Non-blocking probe: is there anything to read on STDOUT? */
+  /**
+   * Non-blocking probe: is there anything to read on STDOUT?
+   */
   public boolean hasOutput() {
     return hasData(stdout, "STDOUT");
   }
 
-  /** Non-blocking probe: is there anything to read on STDERR? */
+  /**
+   * Non-blocking probe: is there anything to read on STDERR?
+   */
   public boolean hasError() {
     return hasData(stderr, "STDERR");
   }

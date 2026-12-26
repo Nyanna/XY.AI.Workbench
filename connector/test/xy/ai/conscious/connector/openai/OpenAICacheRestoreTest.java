@@ -25,6 +25,7 @@ import xy.ai.conscious.model.Capabilities;
 import xy.ai.conscious.model.Model;
 import java.io.File;
 import xy.ai.conscious.api.ext.IFileCache;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class OpenAICacheRestoreTest {
   @TempDir
@@ -128,12 +129,20 @@ class OpenAICacheRestoreTest {
   }
 
   @Test
-  void converterOffLeavesIncludeAsTextAndKeepsTheBranchKey() throws IOException {
-    String input = include(dir.resolve("missing.md"));
-    Prompt prompt = prompt(dir.resolve("branch.md"), input, false, false, config(100L));
+  void converterOffExpandsIncludeAndKeepsTheBranchKey() throws IOException {
+    Path source = write("source.md", "included");
+    Prompt prompt = prompt(dir.resolve("branch.md"), "before\n" + include(source) + "\nafter", false, false, config(100L));
     OpenAIRequest request = request(prompt);
     assertCacheKey(prompt.sessionId(), request);
-    assertEquals(input, request.request.node().path("input").path(0).path("content").asText());
+    JsonNode items = request.request.node().path("input");
+    assertEquals(1, items.size());
+    assertEquals("before\nincluded\nafter", items.path(0).path("content").asText());
+  }
+
+  @Test
+  void converterOffAbortsOnMissingInclude() throws IOException {
+    Prompt prompt = prompt(dir.resolve("branch.md"), include(dir.resolve("missing.md")), false, false, config(100L));
+    assertThrows(IllegalStateException.class, () -> request(prompt));
   }
 
   @Test

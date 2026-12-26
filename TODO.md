@@ -7,11 +7,6 @@
 - RAG
   - AST engine für chunking nutzen
   - 2 stage system der results, liefern zeilen, zeilen, chunks/ast oder outline?
-  
-- neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool
-	- der platzhalten wird mit dem give_answer ersetzt, welcher Kontext und wie auswählen? Kontext File in dir? Neuer "Context Mode"
-	- muss durch prozessor verarbeitet werden, keine tool nur one shot, braucht neue include Tags um ein Kontext tempalte z.b. <include currentFile> aufbauen und defineiren zu können oder ein <include Outline>, ein tool result könnte auch mehrere replace kommandos mit zeilennumemr sein, also ganze datei verändern
-	- Include tags in systeminput verarbeiten
 	
 - Auch AST für JS/TS/HTML(mit tidy, normalized)
 

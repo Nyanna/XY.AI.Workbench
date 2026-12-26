@@ -28,6 +28,8 @@ import xy.ai.conscious.model.Model.KeyPattern;
 import java.util.function.Consumer;
 import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import xy.ai.conscious.harness.IncludeResolver;
+import xy.ai.conscious.harness.SystemPromptRenderer;
 
 public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
   private static final int DEAD_TIMEOUT = 180_000;
@@ -40,10 +42,12 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
   private final SessionCallbacks<String> callbacks = new SessionRequestCallbacks();
   private final CCSessionManager sessionManager;
   private final IncludeProcessor<String> includeProcessor;
+  private final SystemPromptRenderer systemPromptRenderer;
 
   public CCConnector(CCSessionManager sessionManager, IIncludeAdapter includeAdapter, MCPCEndpoint mcpc) {
     this.sessionManager = sessionManager;
     this.includeProcessor = new IncludeProcessor<>(includeAdapter);
+    this.systemPromptRenderer = new SystemPromptRenderer(new IncludeResolver(includeAdapter));
     this.mcpc = mcpc;
     this.controlClient = new CCControlClient(mcpc);
   }
@@ -96,7 +100,7 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
     ts.start();
     String relativeFilePath = req.arg.project.relativize(Paths.get(req.arg.absoluteFilePath)).toString();
     FrozenConfig fc = req.config;
-    CCSessionParameters params = new CCSessionParameters(req.arg.project, fc.systemPrompt, fc.tools, fc.model, fc.reasoning, fc.profile, fc.keys, fc.cacheMode, relativeFilePath);
+    CCSessionParameters params = new CCSessionParameters(req.arg.project, fc.rawSystemPrompt(), fc.tools, fc.model, fc.reasoning, fc.profile, fc.keys, fc.cacheMode, relativeFilePath);
     params.setTitle(req.title);
     Command command = req.arg.command;
     // A follow-up (e.g. auto-approved answer) stays in the session it originates from; only a fresh,
@@ -144,7 +148,7 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
         promptJson = requestBuilder.buildPromptJson(req.promptText);
       }
       sub.setTaskName("Waiting for answer");
-      session.prepare();
+      session.prepare(fc, systemPromptRenderer);
       return readUntilResult(req, session, promptJson, sub.subProgress(), ts);
     } catch (IOException e) {
       throw new IllegalStateException("Claude Code CLI error", e);
