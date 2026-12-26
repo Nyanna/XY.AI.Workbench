@@ -1,6 +1,7 @@
 package xy.ai.conscious.harness;
 
 import java.util.List;
+import xy.ai.conscious.core.OutputMode;
 import xy.ai.conscious.tools.Hash;
 
 /**
@@ -39,5 +40,15 @@ public class Prompt {
   public String sessionIdForPath(String absoluteFilePath) {
     String input = absoluteFilePath + "|" + batch + "|" + config.getHash();
     return Hash.hash(input);
+  }
+
+  /**
+   * Returns a copy bound to another file and output mode; the session id is derived from the new path.
+   */
+  public Prompt withTarget(String absoluteFilePath, OutputMode mode) {
+    PromptArguments copy = arg.copy();
+    copy.absoluteFilePath = absoluteFilePath;
+    copy.setEditor(null);
+    return new Prompt(inputs, batch, config.withOutputMode(mode), copy);
   }
 }

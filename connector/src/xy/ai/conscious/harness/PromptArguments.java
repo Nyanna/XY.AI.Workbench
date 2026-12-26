@@ -27,4 +27,18 @@ public class PromptArguments {
   public Object getEditor() {
     return editor != null ? editor.get() : null;
   }
+
+  public PromptArguments copy() {
+    PromptArguments c = new PromptArguments();
+    c.inputs = new ArrayList<>(inputs);
+    c.absoluteFilePath = absoluteFilePath;
+    c.project = project;
+    c.command = command;
+    c.yaml = yaml;
+    c.setEditor(getEditor());
+    c.processorEnabled = processorEnabled;
+    c.sessionUuid = sessionUuid;
+    c.origin = origin;
+    return c;
+  }
 }

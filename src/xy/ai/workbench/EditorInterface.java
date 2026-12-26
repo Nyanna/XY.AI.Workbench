@@ -1,10 +1,12 @@
 package xy.ai.workbench;
 
 import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import org.eclipse.core.filesystem.EFS;
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.runtime.CoreException;
@@ -73,83 +75,113 @@ public class EditorInterface implements IEditorInterface {
 
   @Override
   public void insertTag(IExecutor exec, IModelRequest req, IProgress mon) {
+    OutputMode outputMode = req.getPrompt().config.outputMode;
     exec.syncExec(() -> {
-      OutputMode outputMode = req.getPrompt().config.outputMode;
-      if (OutputMode.New_File.equals(outputMode)) {
-        IContainer parent = resolveContainer(req.getPrompt().arg);
-        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd.HHmmss"));
-        IFile newFile = parent.getFile(new Path(timestamp + ".md"));
+      PromptArguments arg = req.getPrompt().arg;
+      ITextEditor resolved = markerScanner.findOpenEditor(arg != null ? arg.getEditor() : null, arg != null ? arg.absoluteFilePath : null);
+      if (resolved == null && (arg == null || arg.absoluteFilePath == null))
+        resolved = editorListener.getLastTextEditor();
+      final ITextEditor textEditor = resolved;
+      if (textEditor == null) {
+        insertTagIntoFile(arg != null ? arg.absoluteFilePath : null, outputMode, generateTag(req));
+        return;
+      }
+      IDocument doc = textEditor.getDocumentProvider().getDocument(textEditor.getEditorInput());
+      ISelection selection = textEditor.getSelectionProvider().getSelection();
+      ITextSelection tsel = selection instanceof ITextSelection ? (ITextSelection) selection : null;
+      boolean follow = markerScanner.shouldAutoFollow(textEditor, doc);
+      try {
         String tag = generateTag(req);
-        try {
-          InputStream source = new ByteArrayInputStream(tag.getBytes("UTF-8"));
-          if (!newFile.exists())
-            newFile.create(source, true, null);
-          else
-            newFile.setContents(source, true, true, null);
-          newFile.touch(null);
-          IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
-          IDE.openEditor(page, newFile);
-        } catch (PartInitException e) {
-          LOG.info("Error opening new editor file", e);
-        } catch (CoreException e) {
-          LOG.info("Error writting file", e);
-        } catch (UnsupportedEncodingException e) {
-          LOG.info("Error unsupported encoding", e);
+        switch(outputMode) {
+          case Chat:
+            String replace = String.format("\n%s\n%s\n%s\n", AGENT, tag, USER);
+            doc.replace(doc.getLength(), 0, replace);
+            if (follow)
+              exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
+            break;
+          case Append:
+            doc.replace(doc.getLength(), 0, "\n" + tag);
+            if (follow)
+              exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
+            break;
+          case Replace:
+            if (tsel != null)
+              doc.replace(tsel.getOffset(), tsel.getLength(), tag);
+            break;
+          case Cursor:
+            if (tsel != null)
+              doc.replace(tsel.getOffset(), 0, tag);
+            break;
         }
-      } else {
-        PromptArguments arg = req.getPrompt().arg;
-        ITextEditor resolved = markerScanner.findOpenEditor(arg != null ? arg.getEditor() : null, arg != null ? arg.absoluteFilePath : null);
-        if (resolved == null && (arg == null || arg.absoluteFilePath == null))
-          resolved = editorListener.getLastTextEditor();
-        final ITextEditor textEditor = resolved;
-        if (textEditor == null) {
-          insertTagIntoFile(arg != null ? arg.absoluteFilePath : null, outputMode, generateTag(req));
-          return;
-        }
-        IDocument doc = textEditor.getDocumentProvider().getDocument(textEditor.getEditorInput());
-        ISelection selection = textEditor.getSelectionProvider().getSelection();
-        ITextSelection tsel = selection instanceof ITextSelection ? (ITextSelection) selection : null;
-        boolean follow = markerScanner.shouldAutoFollow(textEditor, doc);
-        try {
-          String tag = generateTag(req);
-          switch(outputMode) {
-            case Chat:
-              String replace = String.format("\n%s\n%s\n%s\n", AGENT, tag, USER);
-              doc.replace(doc.getLength(), 0, replace);
-              if (follow)
-                exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
-              break;
-            case Append:
-              doc.replace(doc.getLength(), 0, "\n" + tag);
-              if (follow)
-                exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
-              break;
-            case Replace:
-              if (tsel != null)
-                doc.replace(tsel.getOffset(), tsel.getLength(), tag);
-              break;
-            case Cursor:
-              if (tsel != null)
-                doc.replace(tsel.getOffset(), 0, tag);
-              break;
-            case New_File:
-              throw new UnsupportedOperationException();
-          }
-          textEditor.doSave(new NullProgressMonitor());
-        } catch (BadLocationException e) {
-          LOG.info("Error adding text", e);
-        }
+        textEditor.doSave(new NullProgressMonitor());
+      } catch (BadLocationException e) {
+        LOG.info("Error adding text", e);
       }
     });
   }
 
-  private IContainer resolveContainer(PromptArguments arg) {
-    if (arg != null && arg.absoluteFilePath != null) {
-      IFile file = ResourcesPlugin.getWorkspace().getRoot().getFileForLocation(Path.fromOSString(arg.absoluteFilePath));
-      if (file != null)
-        return file.getParent();
+  @Override
+  public String createTargetFile(IExecutor exec, String originPath) {
+    String[] created = new String[1];
+    Exception[] failure = new Exception[1];
+    exec.syncExec(() -> {
+      try {
+        created[0] = createTimestampedFile(originPath);
+      } catch (CoreException | IOException | RuntimeException e) {
+        failure[0] = e;
+        return;
+      }
+      openFile(created[0]);
+    });
+    if (created[0] == null)
+      throw new IllegalStateException("Unable to create the target file" + (originPath != null ? " next to " + originPath : ""), failure[0]);
+    return created[0];
+  }
+
+  private void openFile(String path) {
+    try {
+      IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+      IFile file = ResourcesPlugin.getWorkspace().getRoot().getFileForLocation(Path.fromOSString(path));
+      if (file != null && file.isAccessible())
+        IDE.openEditor(page, file);
+      else
+        IDE.openEditorOnFileStore(page, EFS.getLocalFileSystem().getStore(Paths.get(path).toUri()));
+    } catch (PartInitException | RuntimeException e) {
+      LOG.info("Error opening new editor file", e);
     }
-    return editorListener.getLastContainer();
+  }
+
+  private String createTimestampedFile(String originPath) throws CoreException, IOException {
+    IContainer parent = resolveContainer(originPath);
+    java.nio.file.Path dir = directoryOf(parent, originPath);
+    if (dir == null)
+      throw new IOException("No directory available for the new file");
+    String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd.HHmmss"));
+    java.nio.file.Path target = dir.resolve(stamp + ".md");
+    for (int i = 1; Files.exists(target); i++) target = dir.resolve(stamp + "-" + i + ".md");
+    if (parent != null && parent.isAccessible()) {
+      IFile file = parent.getFile(new Path(target.getFileName().toString()));
+      file.create(new ByteArrayInputStream(new byte[0]), true, null);
+    } else {
+      Files.createDirectories(dir);
+      Files.createFile(target);
+    }
+    return target.toString();
+  }
+
+  private static java.nio.file.Path directoryOf(IContainer parent, String originPath) {
+    if (parent != null && parent.getLocation() != null)
+      return parent.getLocation().toFile().toPath();
+    if (originPath != null)
+      return Paths.get(originPath).toAbsolutePath().getParent();
+    return null;
+  }
+
+  private IContainer resolveContainer(String originPath) {
+    if (originPath == null)
+      return editorListener.getLastContainer();
+    IFile file = ResourcesPlugin.getWorkspace().getRoot().getFileForLocation(Path.fromOSString(originPath));
+    return file != null ? file.getParent() : null;
   }
 
   private void insertTagIntoFile(String absoluteFilePath, OutputMode mode, String tag) {

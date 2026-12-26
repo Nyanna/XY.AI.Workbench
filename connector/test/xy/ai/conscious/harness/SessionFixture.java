@@ -123,6 +123,16 @@ public final class SessionFixture {
       }
     };
     final PromptHandler handler = new PromptHandler(cfg, editor, connector, null, this, null);
+    String createdPath = PROJECT.resolve("created.md").toString();
+    RuntimeException createFailure;
+
+    @Override
+    public String createTargetFile(IExecutor exec, String originPath) {
+      events.add("create:" + originPath);
+      if (createFailure != null)
+        throw createFailure;
+      return createdPath;
+    }
 
     void runNext() throws Exception {
       jobs.remove().run(new IProgress() {

@@ -59,6 +59,10 @@ public class FrozenConfig {
     return new FrozenConfig(keys, model, profile, reasoning, tools, systemPrompt, topP, temperature, maxOutputTokens, reasoningBudget, cacheMode, outputMode, mcpcIgnoreAdditions, ruleSettings);
   }
 
+  public FrozenConfig withOutputMode(OutputMode mode) {
+    return new FrozenConfig(keys, model, profile, reasoning, tools, systemPrompt, topP, temperature, maxOutputTokens, reasoningBudget, cacheMode, mode, mcpcIgnoreAdditions, ruleSettings);
+  }
+
   public static FrozenConfig from(ConfigManager cfg) {
     String systemPrompt = null;
     if (cfg.isInputEnabled(InputMode.SystemPrompt)) {

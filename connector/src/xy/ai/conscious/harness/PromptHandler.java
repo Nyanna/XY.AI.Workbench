@@ -20,6 +20,7 @@ import xy.ai.conscious.connector.AdaptingConnector;
 import xy.ai.conscious.core.ConfigManager;
 import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.core.LOG;
+import xy.ai.conscious.core.OutputMode;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.IModelRequest;
 import xy.ai.conscious.model.IModelResponse;
@@ -87,11 +88,14 @@ public class PromptHandler {
       String path = preset.arg.absoluteFilePath;
       boolean reserved = false;
       try {
+        sub.setTaskName("Create target file");
+        Prompt prompt = createTargetFile(exec, preset);
+        path = prompt.arg.absoluteFilePath;
         sub.setTaskName("Prepare inputs");
         reserved = activeFiles.add(path);
         if (!reserved)
           throw new IllegalStateException("A prompt is already active for " + path);
-        var req = prepareRequest(preset, sub);
+        var req = prepareRequest(prompt, sub);
         sub.worked();
         sub.setTaskName("Insert Tag");
         editIfc.insertTag(exec, req, sub);
@@ -131,7 +135,7 @@ public class PromptHandler {
   private void queueSync(IExecutor exec, IProgress mon) {
     IProgress sub = mon.setTask("Enqueue batch prompt", 3);
     sub.setTaskName("Prepare inputs");
-    Prompt prompt = input.buildPrompt(exec, true);
+    Prompt prompt = createTargetFile(exec, input.buildPrompt(exec, true));
     var req = prepareRequest(prompt, sub.subProgress());
     sub.setTaskName("Insert Tag");
     editIfc.insertTag(exec, req, sub.subProgress());
@@ -144,6 +148,13 @@ public class PromptHandler {
       queueSync(exec, mon);
       batch.submitBatches(mon);
     });
+  }
+
+  private Prompt createTargetFile(IExecutor exec, Prompt prompt) {
+    if (!OutputMode.New_File.equals(prompt.config.outputMode))
+      return prompt;
+    String created = editIfc.createTargetFile(exec, prompt.arg.absoluteFilePath);
+    return prompt.withTarget(created, OutputMode.Append);
   }
 
   private IModelRequest prepareRequest(Prompt prompt, IProgress mon) {
