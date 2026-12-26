@@ -20,6 +20,8 @@ public class IncludeCommandRegistry<M> {
     register(new ContextPromptIncludeCommand<>(adapter));
     register(new FilesIncludeCommand<>(adapter));
     register(new FileIncludeCommand<>(adapter));
+    register(new EditorIncludeCommand<>(adapter));
+    register(new CursorIncludeCommand<>(adapter));
     register(new SearchIncludeCommand<>(adapter));
   }
 

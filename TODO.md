@@ -1,10 +1,18 @@
 # TODO
-- Soft-Prompt Tool für komprimiert erstellen mit LLMLingua und LLM-Selbstkompression vielleicht für RAG
+- Semantische Kompression RAG/Prompt: Soft-Prompt Tool für komprimiert erstellen mit LLMLingua und LLM-Selbstkompression vielleicht für RAG
 	- und rechtklick modus "MCPC" -> "Compress Lingua"
+	- Provence/XProvence, LLMLingua-2
+	- streichen von sätzen bzw. Zeilen
+	- tokenkompression in sätzen und reranking
+- RAG
+  - AST engine für chunking nutzen
+  - 2 stage system der results, liefern zeilen, zeilen, chunks/ast oder outline?
+  
 - neuer modus, platzhalter semantik für code, KI bekommt kontext und ein give_answer tool
 	- der platzhalten wird mit dem give_answer ersetzt, welcher Kontext und wie auswählen? Kontext File in dir? Neuer "Context Mode"
 	- muss durch prozessor verarbeitet werden, keine tool nur one shot, braucht neue include Tags um ein Kontext tempalte z.b. <include currentFile> aufbauen und defineiren zu können oder ein <include Outline>, ein tool result könnte auch mehrere replace kommandos mit zeilennumemr sein, also ganze datei verändern
-	- wo ist grenze von oneshot zur session?
+	- Include tags in systeminput verarbeiten
+	- ürüfe welche session ID der new file modus erzeugt und ob er direkt die datei öffnet, wird nicht direkt erzeugt
 	
 - Auch AST für JS/TS/HTML(mit tidy, normalized)
 
@@ -27,6 +35,3 @@
 	* Knoten verschieben (Zum Beispiel tiefere Schichten mit weniger Reichweite oder Sichtbarkeit)
   * IR ständig via Server im speicher halten für referenz und symbolsuche
 
-- RAG
-  - AST engine für chunking nutzen
-  - 2 stage system der results, liefern zeilen, zeilen, chunks/ast oder outline?

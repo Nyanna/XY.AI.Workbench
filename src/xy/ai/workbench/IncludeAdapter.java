@@ -35,6 +35,10 @@ import xy.ai.conscious.harness.IIncludeAdapter;
 import xy.ai.workbench.eclipse.AbstractQueryListener;
 import java.io.EOFException;
 import java.nio.charset.Charset;
+import org.eclipse.jface.text.ITextSelection;
+import org.eclipse.jface.viewers.ISelectionProvider;
+import org.eclipse.ui.texteditor.IDocumentProvider;
+import org.eclipse.ui.texteditor.ITextEditor;
 
 public class IncludeAdapter implements IIncludeAdapter {
   public static final String CONTEXT_PROMPT_TXT = "context.prompt.txt";
@@ -127,6 +131,30 @@ public class IncludeAdapter implements IIncludeAdapter {
       LOG.error("Exception", e);
     }
     return matches;
+  }
+
+  @Override
+  public EditorState activeEditor() {
+    EditorState[] result = new EditorState[1];
+    PlatformUI.getWorkbench().getDisplay().syncExec(() -> result[0] = readActiveEditor());
+    return result[0];
+  }
+
+  private EditorState readActiveEditor() {
+    ITextEditor editor = editorListener.getLastTextEditor();
+    IDocumentProvider provider = editor != null ? editor.getDocumentProvider() : null;
+    IDocument doc = provider != null ? provider.getDocument(editor.getEditorInput()) : null;
+    if (doc == null)
+      return null;
+    ISelectionProvider selectionProvider = editor.getSelectionProvider();
+    ISelection selection = selectionProvider != null ? selectionProvider.getSelection() : null;
+    int offset = 0;
+    int length = 0;
+    if (selection instanceof ITextSelection textSelection) {
+      offset = textSelection.getOffset();
+      length = textSelection.getLength();
+    }
+    return new EditorState(editorListener.resolveAbsoluteFilePath(), doc.get(), offset, length);
   }
 
   public void initializeBindings() {

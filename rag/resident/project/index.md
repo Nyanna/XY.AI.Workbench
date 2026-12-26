@@ -1,9 +1,8 @@
 
-Projektverzeichnis: `/home/user/xyan/xy.ai.workbench/rag/resident`
-Modell (multilingual-e5-small): `./model/multilingual-e5-small`
-Hygiene/Arch Tests: `./tests`
-Ausgabeverzeichnis ist `./.bin`, nicht `target`
-Weiterführend: `/home/user/xyan/xy.ai.workbench/rag/resident/README.md`
+Modell (multilingual-e5-small): `/home/user/xyan/xy.ai.workbench/rag/resident/model/multilingual-e5-small`
+Hygiene/Arch Tests: `/home/user/xyan/xy.ai.workbench/rag/resident/tests`
+Ausgabeverzeichnis ist `/home/user/xyan/xy.ai.workbench/rag/resident/.bin`, nicht `target`
+weiterführend: `/home/user/xyan/xy.ai.workbench/rag/resident/README.md`
 
 Umgebung:
 - nvcc: /usr/local/cuda-13.3/bin/nvcc (CUDA 13.3, V13.3.73)
@@ -21,6 +20,6 @@ Regeln:
 mod tests;
 ```
 
-Vordefinierte Tool Kommandos ("run_command")
+Vordefinierte Tool Kommandos ("run_command", `/home/user/xyan/xy.ai.workbench/rag/resident`)
 - "runTests": Führt einen Cargo Testlauf durch.
 - "read.Cargo.toml": Gibt den Inhalt der `Cargo.toml` wieder.

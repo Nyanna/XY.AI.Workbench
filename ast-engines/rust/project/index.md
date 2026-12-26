@@ -1,8 +1,7 @@
 
-Projektverzeichnis: `/home/user/xyan/xy.ai.workbench/ast-engines/rust`
-Eigene zusätzliche Hygiene/Arch Tests: `./tests`
-Ausgabeverzeichnis ist `./.bin`, nicht `target`
-Generierter Server Stub: `/home/user/xyan/xy.ai.workbench/ast-engines/rust/src/generated` (nicht editieren)
+Eigene zusätzliche Hygiene/Arch Tests: `/home/user/xyan/xy.ai.workbench/ast-engines/rust/tests`
+Ausgabeverzeichnis ist `/home/user/xyan/xy.ai.workbench/ast-engines/rust/.bin`, nicht `target`
+generierter Server Stub: `/home/user/xyan/xy.ai.workbench/ast-engines/rust/src/generated` (nicht editieren)
 
 Regeln:
 - Projektsprache ist Englisch.
@@ -14,6 +13,6 @@ Regeln:
 mod tests;
 ```
 
-Vordefinierte Tool Kommandos ("run_command")
+Vordefinierte Tool Kommandos ("run_command", `/home/user/xyan/xy.ai.workbench/ast-engines/rust`)
 - "runTests": Führt einen Cargo Testlauf durch.
 - "read.Cargo.toml": Gibt den Inhalt der `Cargo.toml` wieder.

@@ -1,7 +1,6 @@
 
-Projektverzeichnis: `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check`
-Eigene zusätzliche Hygiene/Arch Tests: `./tests`
-Ausgabeverzeichnis ist `./.bin`, nicht `target`
+Eigene zusätzliche Hygiene/Arch Tests: `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check/tests`
+Ausgabeverzeichnis ist `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check/.bin`, nicht `target`
 Weiterführend: `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check/README.md`
 
 Regeln:
@@ -14,6 +13,6 @@ Regeln:
 mod tests;
 ```
 
-Vordefinierte Tool Kommandos ("run_command")
+Vordefinierte Tool Kommandos ("run_command", `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check`)
 - "runTests": Führt einen Cargo Testlauf durch.
 - "read.Cargo.toml": Gibt den Inhalt der `Cargo.toml` wieder.

@@ -1,5 +1,4 @@
 
-Projekt: `/home/user/xyan/xy.ai.workbench/ast-engines/rustir`
 Hygiene/Arch Tests: `/home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests`
 
 Regeln:
@@ -12,7 +11,7 @@ Regeln:
 mod tests;
 ```
 
-Vordefinierte Tool Kommandos ("run_command")
+Vordefinierte Tool Kommandos ("run_command", `/home/user/xyan/xy.ai.workbench/ast-engines/rustir`)
 - "runTests": Führt einen Cargo Testlauf durch.
 - "read.Cargo.toml": Gibt den Inhalt der `Cargo.toml` wieder.
 - "renderResident": Führt das Rendering durch den IR durch

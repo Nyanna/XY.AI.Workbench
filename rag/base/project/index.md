@@ -1,7 +1,6 @@
 
-Projektverzeichnis: `/home/user/xyan/xy.ai.workbench/rag/base`
-Hygiene/Arch Tests: `./tests`
-Ausgabeverzeichnis ist `./.bin`, nicht `target`
+Hygiene/Arch Tests: `/home/user/xyan/xy.ai.workbench/rag/base/tests`
+Ausgabeverzeichnis ist `/home/user/xyan/xy.ai.workbench/rag/base/.bin`, nicht `target`
 
 Regeln:
 - Projektsprache ist Englisch.
@@ -13,7 +12,7 @@ Regeln:
 mod tests;
 ```
 
-Vordefinierte Tool Kommandos ("run_command")
+Vordefinierte Tool Kommandos ("run_command", `/home/user/xyan/xy.ai.workbench/rag/base`)
 - "runTests": Führt einen Cargo Testlauf durch.
 - "buildRelease": Erstellt das Release Binary.
 - "read.Cargo.toml": Gibt den Inhalt der `Cargo.toml` wieder.

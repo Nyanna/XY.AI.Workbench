@@ -14,7 +14,7 @@ class IncludeSyntax {
 
     FILE, DIRECTORY, FIXED
   }
-  private static final Map<String, Argument> ARGUMENTS = Map.of("file", Argument.FILE, "files", Argument.FILE, "directory", Argument.DIRECTORY, "contextprompt", Argument.DIRECTORY, "search", Argument.FIXED);
+  private static final Map<String, Argument> ARGUMENTS = Map.of("file", Argument.FILE, "files", Argument.FILE, "directory", Argument.DIRECTORY, "contextprompt", Argument.DIRECTORY, "search", Argument.FIXED, "editor", Argument.FIXED, "cursor", Argument.FIXED);
   private static final Map<String, List<String>> FIXED_VALUES = Map.of("search", List.of("files", "matches"));
   private final Set<String> kinds = new IncludeCommandRegistry<Object>(null).kinds();
 

@@ -3,12 +3,6 @@ package xy.ai.conscious.harness;
 import java.util.List;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Resolves the non-generic include kinds ({@code contextprompt}, {@code files},
- * {@code file}, {@code search}) recognized by {@link SessionProcessor}, keeping
- * the processor itself free of any host-specific (e.g. Eclipse) retrieval
- * logic.
- */
 public interface IIncludeAdapter {
 
   /**
@@ -59,6 +53,22 @@ public interface IIncludeAdapter {
    * {@code [include search](matches)}: the typed matches of the current search.
    */
   List<Match> searchMatches();
+
+  /**
+   * {@code [include editor]()} and {@code [include cursor](n)}: a snapshot of the
+   * active text editor, or {@code null} if there is none.
+   */
+  default EditorState activeEditor() {
+    return null;
+  }
+
+  /**
+   * Snapshot of an editor: absolute {@code path} (may be {@code null}), the full
+   * {@code content} and the selection as document offset and length (a cursor
+   * has length 0).
+   */
+  record EditorState(String path, String content, int selectionOffset, int selectionLength) {
+  }
 
   /**
    * A single resolved file: {@code id} (path/name, used as the {@link ToolResult}
