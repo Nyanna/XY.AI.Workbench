@@ -8,7 +8,8 @@
   - AST engine für chunking nutzen
   - 2 stage system der results, liefern zeilen, zeilen, chunks/ast oder outline?
 	
-- Auch AST für JS/TS/HTML(mit tidy, normalized)
+- Bessere changes in Auch AST für JS/TS/HTML(mit tidy, normalized)
+	- HTML hat stark verschachteltest Format, ob hier AST überhaupt sinnvoll ist? Vielleicht XPATH, oder reiner baum
 
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR

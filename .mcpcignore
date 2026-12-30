@@ -6,5 +6,6 @@
 /ast-engines/rustir
 /ast-engines/rustir-driver
 /ast-engines/rust-check
+/ast-engines/java
 /mcpc
 /rag

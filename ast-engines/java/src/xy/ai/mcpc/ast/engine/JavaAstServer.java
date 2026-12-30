@@ -74,7 +74,8 @@ public final class JavaAstServer extends AppendInfoNodesValidateServer {
   private record Resolved(CompilationUnit cu, Path path) {
   }
 
-  private Resolved resolve(String pathStr, String sourceOverride) {
+  private Resolved resolve(String pathStr, String rawSourceOverride) {
+    String sourceOverride = rawSourceOverride == null ? null : DocumentCache.normalizeLineEndings(rawSourceOverride);
     if (pathStr != null && !pathStr.isBlank()) {
       Path path = Paths.get(pathStr);
       if (Files.exists(path)) {

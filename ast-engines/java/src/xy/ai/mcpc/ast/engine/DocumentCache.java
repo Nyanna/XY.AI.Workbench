@@ -48,7 +48,7 @@ public final class DocumentCache {
       long size = attrs.size();
       if (entry != null && entry.mtimeMillis() == mtimeMillis && entry.size() == size)
         return new Entry(entry.cu(), entry.source());
-      String source = Files.readString(path, StandardCharsets.UTF_8);
+      String source = normalizeLineEndings(Files.readString(path, StandardCharsets.UTF_8));
       String digest = sha256(source);
       if (entry != null && entry.contentHash().equals(digest)) {
         entries.put(key, new CacheEntry(mtimeMillis, size, digest, entry.cu(), entry.source()));
@@ -99,5 +99,9 @@ public final class DocumentCache {
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException(e);
     }
+  }
+
+  public static String normalizeLineEndings(String text) {
+    return text.indexOf('\r') < 0 ? text : text.replace("\r\n", "\n").replace('\r', '\n');
   }
 }
