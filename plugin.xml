@@ -152,19 +152,19 @@
 				</property>
 			</options>
   		</viewer>
-	   <viewerContentBinding viewerId="xy.ai.workbench.view.AIExplorer">
-	      <includes>
-	         <contentExtension pattern="xy.ai.workbench.view.content.AIContent"/>
-	         <contentExtension pattern="xy.ai.workbench.view.filter.GitIgnore"/>
-	         <contentExtension pattern="xy.ai.workbench.view.filter.Project"/>
-	         <contentExtension pattern="xy.ai.workbench.view.linkHelper.AILinkHelper"/>
-	      </includes>
-	      <excludes>
-		      <contentExtension
-		          pattern="^(?!xy\.ai\.workbench\.view\.(content\.AIContent|filter\.(GitIgnore|Project)|linkHelper\.AILinkHelper)$).*">
-		      </contentExtension>
-	      </excludes>
-	   </viewerContentBinding>
+			<viewerContentBinding viewerId="xy.ai.workbench.view.AIExplorer">
+			   <includes>
+			      <contentExtension pattern="xy.ai.workbench.view.content.AIContent"/>
+			      <contentExtension pattern="xy.ai.workbench.view.filter.GitIgnore"/>
+			      <contentExtension pattern="xy.ai.workbench.view.filter.Project"/>
+			      <contentExtension pattern="xy.ai.workbench.view.linkHelper.AILinkHelper"/>
+			      <contentExtension pattern="org.eclipse.ui.navigator.resources.filters.workingSet"/>
+			   </includes>
+			   <excludes>
+			      <contentExtension
+			          pattern="^(?!(xy\.ai\.workbench\.view\.(content\.AIContent|filter\.(GitIgnore|Project)|linkHelper\.AILinkHelper)|org\.eclipse\.ui\.navigator\.resources\.filters\.workingSet)$).*"/>
+			   </excludes>
+			</viewerContentBinding>
 	</extension>
 	
 	<extension point="org.eclipse.ui.navigator.linkHelper">
